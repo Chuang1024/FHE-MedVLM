@@ -442,6 +442,11 @@ def generate_report(data: Path, artifacts: Path, repo: Path) -> dict:
             k: m.get("environment", {}).get(k)
             for k in ("gpu_name", "cuda_mem_free_gib_at_start", "torch", "cuda_runtime", "transformers", "python", "nvidia_smi")
         }
+        # Aggregate only: never publish per-sample IDs from failure examples.
+        if isinstance(out.get("summary"), dict):
+            for _c, _s in out["summary"].items():
+                if isinstance(_s, dict):
+                    _s.pop("failure_examples", None)
         return out
 
     public_summary = {

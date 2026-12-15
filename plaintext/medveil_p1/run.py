@@ -1132,6 +1132,9 @@ def run_test(
     # Test labels are loaded only here, after freeze, for evaluation.
     test_labels_all = parse_labels(data / "ISBI2016_ISIC_Part3_Test_GroundTruth.csv", "test")
     labels = {i: test_labels_all[i] for i in ids}
+    # Private local labels for independent verification; never copied to the
+    # public report/summary (ISIC IDs are public, but this is per-case data).
+    write_json(artifacts / RUNS / "test_labels_primary.json", labels)
     image_paths = {i: str(split["images"][i]) for i in ids}
     env = collect_environment()
     write_json(artifacts / RUNS / "env_test.json", env)

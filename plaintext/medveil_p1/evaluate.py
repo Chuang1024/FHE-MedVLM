@@ -117,7 +117,7 @@ def _call_once(
         "forward_s": float(forward_s),
         "total_s": float(total_s),
         "image_path": str(image_path) if image_path else None,
-        "prompt_text": scored.get("prompt_text", None),
+        "prompt_text": texts[0],
     }
 
 
@@ -152,6 +152,7 @@ def _base_record(model_kind: str, condition: str, sample_id: str, permutation: i
         "total_s": None,
         "amortized_total_s": None,
         "image_path": None,
+        "prompt_text": None,
     }
 
 
@@ -283,6 +284,7 @@ def run_condition(
                         "forward_s": data["forward_s"],
                         "total_s": data["total_s"],
                         "amortized_total_s": data["total_s"] / len(sample_ids),
+                        "prompt_text": data["prompt_text"],
                     }
                 )
                 _apply_scores(rec, data["logp_A"], data["logp_B"], perm)
@@ -328,6 +330,7 @@ def run_condition(
                         "total_s": data["total_s"],
                         "amortized_total_s": data["total_s"],
                         "image_path": data["image_path"],
+                        "prompt_text": data["prompt_text"],
                     }
                 )
                 _apply_scores(rec, data["logp_A"], data["logp_B"], perm)
@@ -399,6 +402,7 @@ def derive_s_records(
                     "score": src_rec["score"],
                     "pred": src_rec["pred"],
                     "tie": src_rec["tie"],
+                    "prompt_text": src_rec.get("prompt_text"),
                 }
             )
             out.append(rec)
