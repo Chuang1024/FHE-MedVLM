@@ -1,0 +1,630 @@
+{
+  "freeze_version": "medveil-p1-isic16-proxy-v1",
+  "created_utc": "2026-12-15T16:46:12Z",
+  "git_commit": "940ae64a4d26b4fdd74cbd64347860a2f62de364",
+  "module": "plaintext/medveil_p1",
+  "code_sha256": {
+    "config.py": "829a9200b7869b3eed8524e2f7f8bf92c8b203775577337d4a88cd9e2c1fdd8c",
+    "protocol.py": "b394fba1fe961db12bdfc748f60ce2a3dc742ebdc9039834642e4730ada5524d",
+    "isic.py": "6550e9d6e107fcd82b81bf85d84e20a151e11768fb5706c79845991e83be31d8",
+    "features.py": "4c003424ebe07cc227a91fe276486f28e40b4967be7a9ad84caf48377651be15",
+    "prompts.py": "996181e880ae10b91ee699b2794df43ed6fd4dc370e7a7b018cf98b04f799ad9",
+    "scoring.py": "4833f1d45fd71d6b78af38849f7b4f1a518000b917c7288c4ed43d4add7ec30b",
+    "stats.py": "46e1864f73a90c9999285b27e1b90b6ddb292ba879fd90df281ad30d297e7306",
+    "evaluate.py": "b5b4e65cc623b63b3e2952ee7b3ab6895dece33a4172ed021b0f2ac8a755385b",
+    "run.py": "70c7a75f5a1e4ebb4277c594b35b8607a447c2353935251235367a731aedcebd"
+  },
+  "environment": {
+    "hostname": "autodl-container-pdst3hvswl-b531ac6a",
+    "platform": "Linux-5.15.0-78-generic-x86_64-with-glibc2.35",
+    "python": "3.12.3",
+    "torch": "2.8.0+cu128",
+    "cuda_runtime": "12.8",
+    "transformers": "4.51.3",
+    "nvidia_smi": "0, NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887 MiB, 97246 MiB, 595.104.02",
+    "cuda_mem_free_gib_at_start": 94.42,
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition"
+  },
+  "data_counts": {
+    "official_train": 900,
+    "official_test": 379,
+    "primary_test": 375,
+    "test_quarantined": 4,
+    "debug": 16,
+    "train_label_counts": {
+      "benign": 727,
+      "malignant": 173
+    },
+    "test_label_counts": {
+      "benign": 304,
+      "malignant": 75
+    },
+    "primary_test_label_counts": {
+      "benign": 302,
+      "malignant": 73
+    },
+    "debug_label_counts": {
+      "benign": 8,
+      "malignant": 8
+    }
+  },
+  "source_sha256": {
+    "ISBI2016_ISIC_Part1_Training_Data.zip": "ad5b48fb7d9073f901d7ea353cc965360c003eabbce1c1f9cdd1c3c42bd90ba2",
+    "ISBI2016_ISIC_Part1_Training_GroundTruth.zip": "81cff572b1cc0e6198ddddc1c8e14ea13dc9b10bfa316ee1877a4b183ddd876a",
+    "ISBI2016_ISIC_Part1_Test_Data.zip": "5cb5766aecc0c2981b6fae544de790908c9e2465186e94965bfe88b413f63c99",
+    "ISBI2016_ISIC_Part1_Test_GroundTruth.zip": "065df24f07424aea8fdfe9f392d70d1ff8fba21a66736e1d51dc8b108492020e",
+    "ISBI2016_ISIC_Part3_Training_GroundTruth.csv": "0ffadd63b7cec650cddfbe5df54d1d3167453fe6004c2bbf05824184b0c4d405",
+    "ISBI2016_ISIC_Part3_Test_GroundTruth.csv": "8f7718bfe5ed110e0235b0d9afc40fe89e52610c5687cc9cd7dd0c23352b82ce"
+  },
+  "features": {
+    "field_keys": [
+      "area_ratio",
+      "circularity",
+      "bbox_aspect",
+      "lr_reflection",
+      "tb_reflection",
+      "mean_luma",
+      "std_luma",
+      "lab_color_contrast"
+    ],
+    "field_names": [
+      "面积占比",
+      "轮廓圆度",
+      "外接框长宽比",
+      "左右反射差",
+      "上下反射差",
+      "区域平均亮度",
+      "亮度标准差",
+      "区域与周围背景平均色差"
+    ],
+    "actual_fields": 8,
+    "bins": {
+      "field_keys": [
+        "area_ratio",
+        "circularity",
+        "bbox_aspect",
+        "lr_reflection",
+        "tb_reflection",
+        "mean_luma",
+        "std_luma",
+        "lab_color_contrast"
+      ],
+      "quantile_method": "linear",
+      "quantiles": [
+        0.3333333333333333,
+        0.6666666666666666
+      ],
+      "thresholds": {
+        "area_ratio": [
+          0.1307676338855131,
+          0.31867900275721184
+        ],
+        "circularity": [
+          0.6082682817134918,
+          0.7926492013325007
+        ],
+        "bbox_aspect": [
+          0.9710342329657773,
+          1.2065731737619154
+        ],
+        "lr_reflection": [
+          17.04777399698893,
+          25.06564458211263
+        ],
+        "tb_reflection": [
+          16.779157638549805,
+          24.962115605672192
+        ],
+        "mean_luma": [
+          119.81478627522786,
+          143.5706075032552
+        ],
+        "std_luma": [
+          21.654996236165363,
+          31.455806096394852
+        ],
+        "lab_color_contrast": [
+          19.73021062215169,
+          29.63503074645996
+        ]
+      },
+      "fit_n_nonmissing": {
+        "area_ratio": 900,
+        "circularity": 900,
+        "bbox_aspect": 900,
+        "lr_reflection": 900,
+        "tb_reflection": 900,
+        "mean_luma": 900,
+        "std_luma": 900,
+        "lab_color_contrast": 900
+      },
+      "fit_rows": 900,
+      "rule": "x<=q1 -> 低; q1<x<=q2 -> 中; x>q2 -> 高; missing -> ?",
+      "level_counts_train": {
+        "n": 900,
+        "counts": {
+          "area_ratio": {
+            "低": 300,
+            "中": 300,
+            "高": 300,
+            "?": 0
+          },
+          "circularity": {
+            "低": 300,
+            "中": 300,
+            "高": 300,
+            "?": 0
+          },
+          "bbox_aspect": {
+            "低": 300,
+            "中": 300,
+            "高": 300,
+            "?": 0
+          },
+          "lr_reflection": {
+            "低": 300,
+            "中": 300,
+            "高": 300,
+            "?": 0
+          },
+          "tb_reflection": {
+            "低": 300,
+            "中": 300,
+            "高": 300,
+            "?": 0
+          },
+          "mean_luma": {
+            "低": 300,
+            "中": 300,
+            "高": 300,
+            "?": 0
+          },
+          "std_luma": {
+            "低": 300,
+            "中": 300,
+            "高": 300,
+            "?": 0
+          },
+          "lab_color_contrast": {
+            "低": 300,
+            "中": 300,
+            "高": 300,
+            "?": 0
+          }
+        }
+      },
+      "level_counts_test": {
+        "n": 379,
+        "counts": {
+          "area_ratio": {
+            "低": 107,
+            "中": 141,
+            "高": 131,
+            "?": 0
+          },
+          "circularity": {
+            "低": 124,
+            "中": 124,
+            "高": 131,
+            "?": 0
+          },
+          "bbox_aspect": {
+            "低": 110,
+            "中": 143,
+            "高": 126,
+            "?": 0
+          },
+          "lr_reflection": {
+            "低": 128,
+            "中": 115,
+            "高": 136,
+            "?": 0
+          },
+          "tb_reflection": {
+            "低": 118,
+            "中": 118,
+            "高": 143,
+            "?": 0
+          },
+          "mean_luma": {
+            "低": 127,
+            "中": 129,
+            "高": 123,
+            "?": 0
+          },
+          "std_luma": {
+            "低": 125,
+            "中": 109,
+            "高": 145,
+            "?": 0
+          },
+          "lab_color_contrast": {
+            "低": 120,
+            "中": 121,
+            "高": 138,
+            "?": 0
+          }
+        }
+      },
+      "level_counts_test_primary": {
+        "n": 375,
+        "counts": {
+          "area_ratio": {
+            "低": 105,
+            "中": 141,
+            "高": 129,
+            "?": 0
+          },
+          "circularity": {
+            "低": 121,
+            "中": 123,
+            "高": 131,
+            "?": 0
+          },
+          "bbox_aspect": {
+            "低": 109,
+            "中": 141,
+            "高": 125,
+            "?": 0
+          },
+          "lr_reflection": {
+            "低": 126,
+            "中": 115,
+            "高": 134,
+            "?": 0
+          },
+          "tb_reflection": {
+            "低": 116,
+            "中": 117,
+            "高": 142,
+            "?": 0
+          },
+          "mean_luma": {
+            "低": 127,
+            "中": 127,
+            "高": 121,
+            "?": 0
+          },
+          "std_luma": {
+            "低": 123,
+            "中": 107,
+            "高": 145,
+            "?": 0
+          },
+          "lab_color_contrast": {
+            "低": 117,
+            "中": 121,
+            "高": 137,
+            "?": 0
+          }
+        }
+      },
+      "field_names": [
+        "面积占比",
+        "轮廓圆度",
+        "外接框长宽比",
+        "左右反射差",
+        "上下反射差",
+        "区域平均亮度",
+        "亮度标准差",
+        "区域与周围背景平均色差"
+      ],
+      "note": "Tertiles fitted on official Training only; test labels unused."
+    },
+    "attribute_counts": {
+      "actual_fields": 8,
+      "levels_run": [
+        8
+      ],
+      "deduplicated": {
+        "8": "all",
+        "16": "skipped_exceeds_actual",
+        "32": "skipped_exceeds_actual"
+      },
+      "full_runs": 1,
+      "order_seeds": [
+        11,
+        23,
+        37,
+        53,
+        71
+      ],
+      "order_seed_note": "vacuous for 8=all (restoring standard order gives the same prompt); no subset/order runs; no padding to 48"
+    },
+    "formulas_ref": "plaintext/medveil_p1/features.py (frozen docstring + implementations)"
+  },
+  "prompts": {
+    "system": "你正在参加离线皮肤图像研究基准。请根据本次提供的证据完成一道强制二选一题。字段未知表示没有该项信息。不得把未知当作未见。只输出一个大写字母 A 或 B，不写解释。",
+    "field_names": [
+      "面积占比",
+      "轮廓圆度",
+      "外接框长宽比",
+      "左右反射差",
+      "上下反射差",
+      "区域平均亮度",
+      "亮度标准差",
+      "区域与周围背景平均色差"
+    ],
+    "coding_explanation": "编码含义：低、中、高 为按训练集三分位点划分的区间，? 为未知或未评估。",
+    "option_orders": [
+      {
+        "A": "良性",
+        "B": "恶性"
+      },
+      {
+        "A": "恶性",
+        "B": "良性"
+      }
+    ],
+    "evidence": {
+      "Q": "",
+      "I": "请根据所附图片作答。",
+      "C": "记录顺序 + 编码含义 + 按上述顺序给出的记录 (compact, 低/中/高/?)",
+      "S": "same as C with the frozen deranged source row",
+      "U": "same as C with all ?",
+      "CP": "记录顺序 + 编码含义 + 字段与值：name=value,..."
+    }
+  },
+  "models": {
+    "lingshu": {
+      "repo": "lingshu-medical-mllm/Lingshu-7B",
+      "hf_revision": "b98aecd41dfd9d7545a6b8e2f4743ae8471bd7a9",
+      "modelscope_revision": "ca43209a43c6ea536a67229381c1c67e1674ebc4",
+      "source": "ModelScope (official mirror)",
+      "license": "MIT",
+      "dtype": "bfloat16",
+      "tokenizer_json_sha256": "9c5ae00e602b8860cbd784ba82a8aa14e8feecec692e7076590d014d7b7fdafa",
+      "chat_template_sha256": "a0bc6f6fc7a29a80017a433e8f03a1cc1236e838a944a2d034295a60c4f2fddb",
+      "eval": true,
+      "sampling": false,
+      "processor": "official Qwen2_5_VLProcessor"
+    },
+    "qwen": {
+      "repo": "Qwen/Qwen2.5-7B-Instruct",
+      "hf_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelscope_revision": "16c174980d8a1492910551634b4969e69cdc2444",
+      "source": "ModelScope (official mirror)",
+      "license": "Apache-2.0",
+      "dtype": "bfloat16",
+      "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+      "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+      "tokenizer_boundary": {
+        "kind": "qwen",
+        "mode": "single_token",
+        "base_len": 89,
+        "candidates": {
+          "A": {
+            "tokenizer_ids": [
+              32
+            ],
+            "suffix_ids": [
+              32
+            ],
+            "single_token": true,
+            "prefix_match": true
+          },
+          "B": {
+            "tokenizer_ids": [
+              33
+            ],
+            "suffix_ids": [
+              33
+            ],
+            "single_token": true,
+            "prefix_match": true
+          }
+        },
+        "candidate_ids": {
+          "A": [
+            32
+          ],
+          "B": [
+            33
+          ]
+        },
+        "chat_template_sha256": "703f6079a44c440125f8e2a37720b3cc2518588dc706ef26d903da2393dbeb06",
+        "chat_template_hash": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f",
+        "tokenizer_class": "Qwen2TokenizerFast",
+        "tokenizer_json_sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539",
+        "method": "tokenizer-only; model-stage boundary check re-verifies with the loaded processor"
+      },
+      "eval": true,
+      "sampling": false,
+      "loaded_after_releasing_lingshu": true,
+      "conditions": [
+        "Q",
+        "C",
+        "S",
+        "U",
+        "CP"
+      ],
+      "no_I": true
+    }
+  },
+  "decoding": {
+    "candidates": [
+      "A",
+      "B"
+    ],
+    "boundary": {
+      "mode": "single_token",
+      "text": {
+        "mode": "single_token",
+        "label": "text",
+        "base_len": 89,
+        "candidates": {
+          "A": {
+            "tokenizer_ids": [
+              32
+            ],
+            "suffix_ids": [
+              32
+            ],
+            "full_len": 90,
+            "base_len": 89,
+            "prefix_match": true,
+            "single_token": true
+          },
+          "B": {
+            "tokenizer_ids": [
+              33
+            ],
+            "suffix_ids": [
+              33
+            ],
+            "full_len": 90,
+            "base_len": 89,
+            "prefix_match": true,
+            "single_token": true
+          }
+        },
+        "tokenizer_class": "Qwen2TokenizerFast",
+        "chat_template_sha256": "a0bc6f6fc7a29a80017a433e8f03a1cc1236e838a944a2d034295a60c4f2fddb"
+      },
+      "image": {
+        "mode": "single_token",
+        "label": "image",
+        "base_len": 4115,
+        "candidates": {
+          "A": {
+            "tokenizer_ids": [
+              32
+            ],
+            "suffix_ids": [
+              32
+            ],
+            "full_len": 4116,
+            "base_len": 4115,
+            "prefix_match": true,
+            "single_token": true
+          },
+          "B": {
+            "tokenizer_ids": [
+              33
+            ],
+            "suffix_ids": [
+              33
+            ],
+            "full_len": 4116,
+            "base_len": 4115,
+            "prefix_match": true,
+            "single_token": true
+          }
+        },
+        "tokenizer_class": "Qwen2TokenizerFast",
+        "chat_template_sha256": "a0bc6f6fc7a29a80017a433e8f03a1cc1236e838a944a2d034295a60c4f2fddb",
+        "image_tokens": 4015
+      },
+      "candidate_strings": [
+        "A",
+        "B"
+      ],
+      "candidate_ids": {
+        "A": [
+          32
+        ],
+        "B": [
+          33
+        ]
+      },
+      "both_candidates_checked": true,
+      "label_independent": true,
+      "note": "literal 'A'/'B' appended after assistant generation prompt; no leading-space variant chosen"
+    },
+    "semantic_score": "mean over the two option orders of [log p(malignant option) - log p(benign option)]",
+    "score_perm0": "logp_B - logp_A (A=benign, B=malignant)",
+    "score_perm1": "logp_A - logp_B (A=malignant, B=benign)",
+    "tie": "exact average score == 0.0 -> benign",
+    "flip": "primary: predicted label differs between option orders; also report score-sign flips and ties"
+  },
+  "seeds": {
+    "debug_selection": 20261215,
+    "s_derangement": 20261216,
+    "bootstrap": 20261217,
+    "attribute_order": [
+      11,
+      23,
+      37,
+      53,
+      71
+    ]
+  },
+  "S": {
+    "seed": 20261216,
+    "n": 375,
+    "algorithm": "uniform random permutation with fixed-point rejection (Python random.Random)",
+    "direction": "S_i uses the C row of source_of[i]",
+    "mapping_sha256": "e9ae0e4112a2226987408046a42fa16425bf9dde686eeb56a7242d012c075c35"
+  },
+  "stats": {
+    "positive_class": "malignant",
+    "metrics": "BA=(sens+spec)/2; AUROC Mann-Whitney midranks (all-equal -> 0.5); sens/spec; confusion [actual][predicted], rows/cols benign,malignant",
+    "constant_Q_U": "Q/U prompts are identical across samples; semantic scores constant; BA=0.5 and AUROC=0.5 by tie convention; flip rate informational",
+    "failures": {
+      "retry_max": 2,
+      "retry_causes": [
+        "exception",
+        "OOM/cuda error",
+        "NaN/invalid",
+        "isolation/vision failure"
+      ],
+      "retry_on_prediction": false,
+      "report": "per-condition failures, complete-pair n, no silent drops"
+    },
+    "bootstrap": {
+      "unit": "image (no subject IDs; exploratory)",
+      "replicates": 10000,
+      "seed": 20261217,
+      "same_indices_all_conditions": true,
+      "paired": true,
+      "both_classes_required": true,
+      "single_class": "redraw",
+      "ci": "percentile 2.5/97.5",
+      "pairwise": [
+        "C-I",
+        "C-S",
+        "C-U",
+        "I-Q",
+        "CP-C"
+      ]
+    },
+    "discordance": [
+      "I correct / C wrong",
+      "I wrong / C correct",
+      "both correct",
+      "both wrong",
+      "common denominator"
+    ],
+    "pattern_ambiguity": "coded 8-tuple from C, ? separate; test primary; train supplementary; descriptive only; no classifier trained",
+    "tolerance_pp": 5.0,
+    "tolerance_locked_before_test": true,
+    "decision_rules": {
+      "visual_benefit": "95% CI lower(I-Q) > 0",
+      "attribute_benefit": "95% CI lower(C-S) > 0 AND 95% CI lower(C-U) > 0",
+      "tolerance_pass": "95% CI lower(C-I) > -5 pp",
+      "insufficient": "C-I CI spans -5 pp",
+      "clear_gap": "C-I 95% CI upper < -5 pp",
+      "close_discussion": "visual benefit AND both attribute benefits AND tolerance_pass",
+      "I_weak_note": "if visual benefit is not established, state reference-model capability is limited",
+      "paired_format_diagnostic": "Cpaired-C point >= 5 pp AND 95% CI lower > 0 => format/readout limitation; primary remains compact C",
+      "research_only": true
+    },
+    "qwen_review": {
+      "after_releasing_lingshu": true,
+      "same_test_and_s_mapping": true,
+      "conditions": [
+        "Q",
+        "C",
+        "S",
+        "U",
+        "CP"
+      ],
+      "paired_interpretation": "Cpaired only",
+      "comparison": "Qwen minus Lingshu pure-text; model-replacement effect, not visual loss",
+      "no_I": true
+    }
+  },
+  "debug_ids_sha256": "26c3989194756f69ed3e86cc59b0e2a8c3fa1fb654ee4d4151c32ce25cc17907",
+  "freeze_sha256": "6c950beaaa968cfcb58b2617cf98672a3e109eccf6113f7ee82a23ed534655bc",
+  "note": "Sanitised public freeze: full private freeze (test IDs, S mapping, per-case hashes) stays under artifacts/ and is not committed."
+}

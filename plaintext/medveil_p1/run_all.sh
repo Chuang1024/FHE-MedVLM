@@ -46,9 +46,11 @@ echo "[medveil-p1] repo=$REPO_ROOT"
 echo "[medveil-p1] data=$ISIC_DIR"
 echo "[medveil-p1] artifacts=$ARTIFACTS_DIR"
 "$PYTHON" -m plaintext.medveil_p1.selfcheck --data "$ISIC_DIR"
-"$PYTHON" -m plaintext.medveil_p1.run all \
-  --data "$ISIC_DIR" \
-  --lingshu "$LINGSHU_DIR" \
-  --qwen "$QWEN_DIR" \
-  --artifacts "$ARTIFACTS_DIR" \
-  --device "${DEVICE:-cuda}"
+# Run stages as separate processes: after the test stage exits, the CUDA
+# context and all Lingshu memory are released before Qwen is loaded.
+"$PYTHON" -m plaintext.medveil_p1.run prepare --data "$ISIC_DIR" --artifacts "$ARTIFACTS_DIR"
+"$PYTHON" -m plaintext.medveil_p1.run debug   --data "$ISIC_DIR" --lingshu "$LINGSHU_DIR" --artifacts "$ARTIFACTS_DIR" --device "${DEVICE:-cuda}"
+"$PYTHON" -m plaintext.medveil_p1.run freeze  --data "$ISIC_DIR" --lingshu "$LINGSHU_DIR" --qwen "$QWEN_DIR" --artifacts "$ARTIFACTS_DIR"
+"$PYTHON" -m plaintext.medveil_p1.run test    --data "$ISIC_DIR" --lingshu "$LINGSHU_DIR" --artifacts "$ARTIFACTS_DIR" --device "${DEVICE:-cuda}"
+"$PYTHON" -m plaintext.medveil_p1.run qwen    --data "$ISIC_DIR" --qwen "$QWEN_DIR" --artifacts "$ARTIFACTS_DIR" --device "${DEVICE:-cuda}"
+"$PYTHON" -m plaintext.medveil_p1.run report  --data "$ISIC_DIR" --artifacts "$ARTIFACTS_DIR"

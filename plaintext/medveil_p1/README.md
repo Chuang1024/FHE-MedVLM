@@ -102,7 +102,7 @@ PYTHON=$P1_ROOT/venv/bin/python \
 bash plaintext/medveil_p1/run_all.sh
 ```
 
-脚本先跑 `selfcheck`，再执行 `run all`（prepare → 16 样本 debug → freeze → 冻结后的测试集 → 释放 Lingshu 后 Qwen 复核 → 报告）。**不要在测试集上跑 `all` 之前手工看测试结果或调参**；`test` 阶段会校验冻结文件与代码哈希，代码/HEAD 变化会拒绝运行。
+脚本先跑 `selfcheck`，再以**独立进程**依次执行 prepare → 16 样本 debug → freeze → 冻结后的测试集 → Qwen 复核 → 报告（这样 test 进程退出后 Lingshu 的显存/CUDA 上下文完全释放，再加载 Qwen）。**不要在冻结后、测试/复核前手工改协议代码或调参**；`test` 与 `qwen` 阶段会校验冻结文件与代码哈希，代码/HEAD 变化会拒绝运行。
 
 分阶段（开发/审计用）：
 

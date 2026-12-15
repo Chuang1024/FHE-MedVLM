@@ -1,0 +1,4029 @@
+{
+  "protocol_version": "medveil-p1-isic16-proxy-v1",
+  "git_commit": "940ae64a4d26b4fdd74cbd64347860a2f62de364",
+  "freeze_sha256": "6c950beaaa968cfcb58b2617cf98672a3e109eccf6113f7ee82a23ed534655bc",
+  "data": {
+    "source": "ISIC 2016 Task 1 + Task 3 (CC-0)",
+    "counts": {
+      "official_train": 900,
+      "official_test": 379,
+      "primary_test": 375,
+      "test_quarantined": 4,
+      "debug": 16,
+      "train_label_counts": {
+        "benign": 727,
+        "malignant": 173
+      },
+      "test_label_counts": {
+        "benign": 304,
+        "malignant": 75
+      },
+      "primary_test_label_counts": {
+        "benign": 302,
+        "malignant": 73
+      },
+      "debug_label_counts": {
+        "benign": 8,
+        "malignant": 8
+      }
+    },
+    "source_sha256": {
+      "ISBI2016_ISIC_Part1_Training_Data.zip": "ad5b48fb7d9073f901d7ea353cc965360c003eabbce1c1f9cdd1c3c42bd90ba2",
+      "ISBI2016_ISIC_Part1_Training_GroundTruth.zip": "81cff572b1cc0e6198ddddc1c8e14ea13dc9b10bfa316ee1877a4b183ddd876a",
+      "ISBI2016_ISIC_Part1_Test_Data.zip": "5cb5766aecc0c2981b6fae544de790908c9e2465186e94965bfe88b413f63c99",
+      "ISBI2016_ISIC_Part1_Test_GroundTruth.zip": "065df24f07424aea8fdfe9f392d70d1ff8fba21a66736e1d51dc8b108492020e",
+      "ISBI2016_ISIC_Part3_Training_GroundTruth.csv": "0ffadd63b7cec650cddfbe5df54d1d3167453fe6004c2bbf05824184b0c4d405",
+      "ISBI2016_ISIC_Part3_Test_GroundTruth.csv": "8f7718bfe5ed110e0235b0d9afc40fe89e52610c5687cc9cd7dd0c23352b82ce"
+    },
+    "ddi_annotation_audit": {
+      "annotation_rows": 656,
+      "concept_columns": 48,
+      "excluded_flag": 20,
+      "eligible_rows": 636,
+      "zero_positive_concepts": 18,
+      "concepts_ge_50": 7,
+      "total_concept_positives": 1669,
+      "duplicate_image_ids": 0,
+      "missing_values": 0,
+      "public_documented_images": 656,
+      "public_documented_patients": 570,
+      "ddi_status": "gated; not accessed; main experiment not run",
+      "sources": [
+        "https://skincon-dataset.github.io/",
+        "https://skincon-dataset.github.io/files/annotations_ddi.csv",
+        "https://ddi-dataset.github.io/index.html",
+        "https://aimi.stanford.edu/datasets/ddi-diverse-dermatology-images",
+        "https://stanford.redivis.com/datasets/3r16-5mby7gfer",
+        "https://arxiv.org/abs/2302.00785",
+        "https://arxiv.org/abs/1605.01397",
+        "https://challenge.isic-archive.com/data/"
+      ]
+    },
+    "ddi_main_status": "not completed: authorised DDI access unavailable; no bypass"
+  },
+  "environment": {
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+    "cuda_mem_free_gib_at_start": 94.42,
+    "torch": "2.8.0+cu128",
+    "cuda_runtime": "12.8",
+    "transformers": "4.51.3",
+    "python": "3.12.3",
+    "nvidia_smi": "0, NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887 MiB, 97246 MiB, 595.104.02"
+  },
+  "model_revisions": {
+    "lingshu": {
+      "repo": "lingshu-medical-mllm/Lingshu-7B",
+      "hf_revision": "b98aecd41dfd9d7545a6b8e2f4743ae8471bd7a9",
+      "modelscope_revision": "ca43209a43c6ea536a67229381c1c67e1674ebc4",
+      "source": "ModelScope (official mirror)",
+      "license": "MIT",
+      "dtype": "bfloat16"
+    },
+    "qwen": {
+      "repo": "Qwen/Qwen2.5-7B-Instruct",
+      "hf_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelscope_revision": "16c174980d8a1492910551634b4969e69cdc2444",
+      "source": "ModelScope (official mirror)",
+      "license": "Apache-2.0",
+      "dtype": "bfloat16"
+    }
+  },
+  "seeds": {
+    "debug": 20261215,
+    "s": 20261216,
+    "bootstrap": 20261217
+  },
+  "bins": {
+    "thresholds": {
+      "area_ratio": [
+        0.1307676338855131,
+        0.31867900275721184
+      ],
+      "circularity": [
+        0.6082682817134918,
+        0.7926492013325007
+      ],
+      "bbox_aspect": [
+        0.9710342329657773,
+        1.2065731737619154
+      ],
+      "lr_reflection": [
+        17.04777399698893,
+        25.06564458211263
+      ],
+      "tb_reflection": [
+        16.779157638549805,
+        24.962115605672192
+      ],
+      "mean_luma": [
+        119.81478627522786,
+        143.5706075032552
+      ],
+      "std_luma": [
+        21.654996236165363,
+        31.455806096394852
+      ],
+      "lab_color_contrast": [
+        19.73021062215169,
+        29.63503074645996
+      ]
+    },
+    "rule": "x<=q1 -> 低; q1<x<=q2 -> 中; x>q2 -> 高; missing -> ?",
+    "quantile_method": "linear"
+  },
+  "lingshu_test_metrics": {
+    "n_primary": 375,
+    "n_common": 375,
+    "common_ids_sha256": "68b3b47e60b577134a91dadb5e1ff611176b2278ad89dcbf99e0939a73b67816",
+    "n_benign_common": 302,
+    "n_malignant_common": 73,
+    "positive_class": "malignant",
+    "conditions": {
+      "Q": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.5,
+        "auroc": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "confusion": {
+          "tn": 302,
+          "fp": 0,
+          "fn": 73,
+          "tp": 0,
+          "matrix_actual_by_predicted": [
+            [
+              302,
+              0
+            ],
+            [
+              73,
+              0
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.8053333333333333,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 0,
+        "ties_perm0": 0,
+        "ties_perm1": 0,
+        "flips": 0,
+        "flip_rate": 0.0,
+        "score_sign_flips": 0,
+        "score_sign_flip_rate": 0.0,
+        "pred_counts": {
+          "benign": 375,
+          "malignant": 0
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "Q"
+      },
+      "I": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.6871994919713327,
+        "auroc": 0.786469200762043,
+        "sensitivity": 0.5068493150684932,
+        "specificity": 0.8675496688741722,
+        "confusion": {
+          "tn": 262,
+          "fp": 40,
+          "fn": 36,
+          "tp": 37,
+          "matrix_actual_by_predicted": [
+            [
+              262,
+              40
+            ],
+            [
+              36,
+              37
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.7973333333333333,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 3,
+        "ties_perm0": 10,
+        "ties_perm1": 9,
+        "flips": 25,
+        "flip_rate": 0.06666666666666667,
+        "score_sign_flips": 25,
+        "score_sign_flip_rate": 0.06666666666666667,
+        "pred_counts": {
+          "benign": 298,
+          "malignant": 77
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "I"
+      },
+      "C": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.501678308990293,
+        "auroc": 0.5531615712600926,
+        "sensitivity": 0.3013698630136986,
+        "specificity": 0.7019867549668874,
+        "confusion": {
+          "tn": 212,
+          "fp": 90,
+          "fn": 51,
+          "tp": 22,
+          "matrix_actual_by_predicted": [
+            [
+              212,
+              90
+            ],
+            [
+              51,
+              22
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.624,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 11,
+        "ties_perm0": 16,
+        "ties_perm1": 0,
+        "flips": 323,
+        "flip_rate": 0.8613333333333333,
+        "score_sign_flips": 323,
+        "score_sign_flip_rate": 0.8613333333333333,
+        "pred_counts": {
+          "benign": 263,
+          "malignant": 112
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "C (compact)"
+      },
+      "S": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.467658532160029,
+        "auroc": 0.4831715503946294,
+        "sensitivity": 0.2465753424657534,
+        "specificity": 0.6887417218543046,
+        "confusion": {
+          "tn": 208,
+          "fp": 94,
+          "fn": 55,
+          "tp": 18,
+          "matrix_actual_by_predicted": [
+            [
+              208,
+              94
+            ],
+            [
+              55,
+              18
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.6026666666666667,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 11,
+        "ties_perm0": 16,
+        "ties_perm1": 0,
+        "flips": 323,
+        "flip_rate": 0.8613333333333333,
+        "score_sign_flips": 323,
+        "score_sign_flip_rate": 0.8613333333333333,
+        "pred_counts": {
+          "benign": 263,
+          "malignant": 112
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "S (derangement)"
+      },
+      "U": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.5,
+        "auroc": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "confusion": {
+          "tn": 302,
+          "fp": 0,
+          "fn": 73,
+          "tp": 0,
+          "matrix_actual_by_predicted": [
+            [
+              302,
+              0
+            ],
+            [
+              73,
+              0
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.8053333333333333,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 0,
+        "ties_perm0": 0,
+        "ties_perm1": 0,
+        "flips": 375,
+        "flip_rate": 1.0,
+        "score_sign_flips": 375,
+        "score_sign_flip_rate": 1.0,
+        "pred_counts": {
+          "benign": 375,
+          "malignant": 0
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "U (all unknown)"
+      },
+      "CP": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.6009706976322235,
+        "auroc": 0.622040279415767,
+        "sensitivity": 0.6986301369863014,
+        "specificity": 0.5033112582781457,
+        "confusion": {
+          "tn": 152,
+          "fp": 150,
+          "fn": 22,
+          "tp": 51,
+          "matrix_actual_by_predicted": [
+            [
+              152,
+              150
+            ],
+            [
+              22,
+              51
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.5413333333333333,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 7,
+        "ties_perm0": 10,
+        "ties_perm1": 18,
+        "flips": 95,
+        "flip_rate": 0.25333333333333335,
+        "score_sign_flips": 95,
+        "score_sign_flip_rate": 0.25333333333333335,
+        "pred_counts": {
+          "benign": 174,
+          "malignant": 201
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "Cpaired"
+      }
+    },
+    "bootstrap": {
+      "unit": "image (no subject IDs; exploratory)",
+      "replicates": 10000,
+      "seed": 20261217,
+      "n": 375,
+      "n_benign": 302,
+      "n_malignant": 73,
+      "single_class_redraws": 0,
+      "draws_total": 10000,
+      "ci_percentiles": [
+        2.5,
+        97.5
+      ],
+      "ba": {
+        "Q": {
+          "point": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "bootstrap_mean": 0.5
+        },
+        "I": {
+          "point": 0.6871994919713327,
+          "ci95": [
+            0.6266666666666667,
+            0.7472713605394883
+          ],
+          "bootstrap_mean": 0.6870486125875909
+        },
+        "C": {
+          "point": 0.501678308990293,
+          "ci95": [
+            0.444046584319017,
+            0.5617099054090734
+          ],
+          "bootstrap_mean": 0.5015774466584385
+        },
+        "S": {
+          "point": 0.467658532160029,
+          "ci95": [
+            0.4118697129459985,
+            0.525002406490649
+          ],
+          "bootstrap_mean": 0.46757100430757276
+        },
+        "U": {
+          "point": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "bootstrap_mean": 0.5
+        },
+        "CP": {
+          "point": 0.6009706976322235,
+          "ci95": [
+            0.5415669430800006,
+            0.6598552931047891
+          ],
+          "bootstrap_mean": 0.6014568947323401
+        }
+      },
+      "differences_pp": {
+        "C-I": {
+          "point": -18.55211829810397,
+          "ci95": [
+            -25.901335936510925,
+            -11.003760268970687
+          ],
+          "bootstrap_mean": -18.547116592915234
+        },
+        "C-S": {
+          "point": 3.401977683026397,
+          "ci95": [
+            -4.862206560950609,
+            12.062963504449629
+          ],
+          "bootstrap_mean": 3.4006442350865806
+        },
+        "C-U": {
+          "point": 0.1678308990292976,
+          "ci95": [
+            -5.595341568098298,
+            6.170990540907342
+          ],
+          "bootstrap_mean": 0.15774466584384927
+        },
+        "I-Q": {
+          "point": 18.719949197133268,
+          "ci95": [
+            12.666666666666671,
+            24.72713605394884
+          ],
+          "bootstrap_mean": 18.70486125875908
+        },
+        "CP-C": {
+          "point": 9.929238864193056,
+          "ci95": [
+            3.800741299210518,
+            16.234565088461498
+          ],
+          "bootstrap_mean": 9.98794480739016
+        }
+      }
+    },
+    "discordance": {
+      "I_vs_C": {
+        "I_correct_C_wrong": 91,
+        "I_wrong_C_correct": 26,
+        "both_correct": 208,
+        "both_wrong": 50,
+        "n": 375,
+        "a": "I",
+        "b": "C"
+      },
+      "C_vs_S": {
+        "C_correct_S_wrong": 87,
+        "C_wrong_S_correct": 79,
+        "both_correct": 147,
+        "both_wrong": 62,
+        "n": 375,
+        "a": "C",
+        "b": "S"
+      }
+    },
+    "decision": {
+      "tolerance_pp": 5.0,
+      "positive_class": "malignant",
+      "predicates": {
+        "visual_benefit_I-Q_lower_gt_0": true,
+        "attribute_benefit_C-S_lower_gt_0": false,
+        "attribute_benefit_C-U_lower_gt_0": false,
+        "C-I_lower_gt_-5pp": false,
+        "C-I_CI_spans_-5pp": false,
+        "C-I_upper_lt_-5pp": true,
+        "all_closeness_prerequisites": false,
+        "discuss_closeness": false,
+        "I_visual_benefit_not_established": false,
+        "Cpaired_clearly_better_than_C": true
+      },
+      "values": {
+        "I-Q": {
+          "point": 18.719949197133268,
+          "ci95": [
+            12.666666666666671,
+            24.72713605394884
+          ],
+          "bootstrap_mean": 18.70486125875908
+        },
+        "C-S": {
+          "point": 3.401977683026397,
+          "ci95": [
+            -4.862206560950609,
+            12.062963504449629
+          ],
+          "bootstrap_mean": 3.4006442350865806
+        },
+        "C-U": {
+          "point": 0.1678308990292976,
+          "ci95": [
+            -5.595341568098298,
+            6.170990540907342
+          ],
+          "bootstrap_mean": 0.15774466584384927
+        },
+        "C-I": {
+          "point": -18.55211829810397,
+          "ci95": [
+            -25.901335936510925,
+            -11.003760268970687
+          ],
+          "bootstrap_mean": -18.547116592915234
+        },
+        "CP-C": {
+          "point": 9.929238864193056,
+          "ci95": [
+            3.800741299210518,
+            16.234565088461498
+          ],
+          "bootstrap_mean": 9.98794480739016
+        }
+      },
+      "verdict": "prerequisites_not_met",
+      "note": "Research criteria only. For the ISIC proxy pretrial this is not the DDI main result and not a clinical criterion."
+    },
+    "pattern_ambiguity_test_primary": {
+      "n_samples": 375,
+      "unique_patterns": 318,
+      "patterns_both_classes": 11,
+      "samples_in_ambiguous_patterns": 28,
+      "ambiguous_class_split": {
+        "benign": 16,
+        "malignant": 12
+      },
+      "ambiguous_fraction_of_samples": 0.07466666666666667,
+      "top_ambiguous_patterns": [
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 3,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 2,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "中",
+            "高",
+            "中",
+            "中",
+            "中"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "低",
+            "中",
+            "中",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "中",
+            "中",
+            "低",
+            "低",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "低",
+            "中",
+            "中",
+            "中",
+            "中",
+            "低",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "低",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        }
+      ],
+      "top_patterns": [
+        {
+          "pattern": [
+            "低",
+            "高",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 3,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "低",
+            "低",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 4,
+          "benign": 4,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 2,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "中",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 3,
+          "benign": 0,
+          "malignant": 3,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "中",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 3,
+          "benign": 3,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "中",
+            "高",
+            "中",
+            "中",
+            "中"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 3,
+          "benign": 3,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "中",
+            "低",
+            "低",
+            "中",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 3,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "高",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 3,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "中",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 2,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "低",
+            "中",
+            "中",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 2,
+          "benign": 2,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "低",
+            "中",
+            "中",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 0,
+          "malignant": 2,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "中",
+            "中",
+            "低",
+            "低",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "中",
+            "中",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 2,
+          "benign": 2,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 2,
+          "malignant": 0,
+          "ambiguous": false
+        }
+      ],
+      "?": "? is treated as a separate level",
+      "note": "descriptive; no classifier trained; test-primary split"
+    },
+    "pattern_ambiguity_train_supplementary": {
+      "n_samples": 900,
+      "unique_patterns": 638,
+      "patterns_both_classes": 41,
+      "samples_in_ambiguous_patterns": 130,
+      "ambiguous_class_split": {
+        "benign": 74,
+        "malignant": 56
+      },
+      "ambiguous_fraction_of_samples": 0.14444444444444443,
+      "top_ambiguous_patterns": [
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 7,
+          "benign": 5,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 6,
+          "benign": 5,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "高",
+            "高",
+            "中"
+          ],
+          "n": 6,
+          "benign": 5,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "中",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 6,
+          "benign": 3,
+          "malignant": 3,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "高",
+            "高",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 5,
+          "benign": 2,
+          "malignant": 3,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 5,
+          "benign": 4,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 5,
+          "benign": 2,
+          "malignant": 3,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "高",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 3,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "中",
+            "中",
+            "低",
+            "低",
+            "中"
+          ],
+          "n": 4,
+          "benign": 3,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 4,
+          "benign": 3,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "中",
+            "高",
+            "中"
+          ],
+          "n": 4,
+          "benign": 1,
+          "malignant": 3,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "高",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 3,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "低",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 3,
+          "benign": 1,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "低",
+            "高",
+            "高",
+            "高",
+            "高",
+            "中"
+          ],
+          "n": 3,
+          "benign": 1,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "高",
+            "高",
+            "高",
+            "中",
+            "高",
+            "中"
+          ],
+          "n": 3,
+          "benign": 1,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "高",
+            "高",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 3,
+          "benign": 1,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "低",
+            "中",
+            "中",
+            "高",
+            "中",
+            "低"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "低",
+            "高",
+            "高",
+            "低",
+            "低",
+            "中",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高",
+            "中"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        }
+      ],
+      "top_patterns": [
+        {
+          "pattern": [
+            "低",
+            "高",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 9,
+          "benign": 9,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 7,
+          "benign": 5,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 6,
+          "benign": 5,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "低",
+            "低",
+            "中",
+            "低",
+            "低",
+            "中",
+            "低",
+            "低"
+          ],
+          "n": 6,
+          "benign": 6,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "高",
+            "高",
+            "中"
+          ],
+          "n": 6,
+          "benign": 5,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "中",
+            "低",
+            "低",
+            "中",
+            "低",
+            "低"
+          ],
+          "n": 6,
+          "benign": 6,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "中",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 6,
+          "benign": 3,
+          "malignant": 3,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "高",
+            "高",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 5,
+          "benign": 2,
+          "malignant": 3,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 5,
+          "benign": 4,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "高",
+            "高",
+            "高",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "低",
+            "中",
+            "低",
+            "低",
+            "低",
+            "中",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "低",
+            "低",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "低",
+            "低",
+            "高",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "低",
+            "高",
+            "中",
+            "低",
+            "低",
+            "中",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "低",
+            "高",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 5,
+          "benign": 2,
+          "malignant": 3,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "低",
+            "高",
+            "高",
+            "高",
+            "中",
+            "中",
+            "中"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "高",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 3,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "中",
+            "中",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 4,
+          "benign": 4,
+          "malignant": 0,
+          "ambiguous": false
+        }
+      ],
+      "?": "? is treated as a separate level",
+      "note": "descriptive; no classifier trained; test-primary split"
+    },
+    "s_derivation_validation": {
+      "checked_pairs": 750,
+      "expected_pairs": 750,
+      "prompt_and_input_hash_mismatches": 0,
+      "score_mismatches": 0,
+      "status_mismatches": 0,
+      "passed": true,
+      "direction": "S_i uses C[source_of[i]]"
+    },
+    "q_u_identity": {
+      "passed": true,
+      "q_prompt_hashes": [
+        "703f6079a44c440125f8e2a37720b3cc2518588dc706ef26d903da2393dbeb06",
+        "ef912bbf0bda0a1c9994ad2446c9369fc46e560050ed32bb0ad1dec17fb493a1"
+      ],
+      "u_prompt_hashes": [
+        "7e1cb84d32f2378a25092882cf385c9fca43a6d3120e6d3a3da11671cbb905c6",
+        "e87284b6ca6222407af2cfd18a412159509d06c10cc37c8ba41ab5a4d80fa3cf"
+      ],
+      "q_u_prompts_differ": true,
+      "per_perm": {
+        "Q_perm0": {
+          "n": 375,
+          "unique_prompt_hashes": 1,
+          "unique_input_hashes": 1,
+          "token_counts": [
+            89
+          ],
+          "vision_calls": [
+            0
+          ],
+          "image_tokens": [
+            0
+          ],
+          "reuse_scopes": [
+            "all_samples"
+          ],
+          "passed": true
+        },
+        "Q_perm1": {
+          "n": 375,
+          "unique_prompt_hashes": 1,
+          "unique_input_hashes": 1,
+          "token_counts": [
+            89
+          ],
+          "vision_calls": [
+            0
+          ],
+          "image_tokens": [
+            0
+          ],
+          "reuse_scopes": [
+            "all_samples"
+          ],
+          "passed": true
+        },
+        "U_perm0": {
+          "n": 375,
+          "unique_prompt_hashes": 1,
+          "unique_input_hashes": 1,
+          "token_counts": [
+            174
+          ],
+          "vision_calls": [
+            0
+          ],
+          "image_tokens": [
+            0
+          ],
+          "reuse_scopes": [
+            "all_samples"
+          ],
+          "passed": true
+        },
+        "U_perm1": {
+          "n": 375,
+          "unique_prompt_hashes": 1,
+          "unique_input_hashes": 1,
+          "token_counts": [
+            174
+          ],
+          "vision_calls": [
+            0
+          ],
+          "image_tokens": [
+            0
+          ],
+          "reuse_scopes": [
+            "all_samples"
+          ],
+          "passed": true
+        }
+      }
+    },
+    "label_invariance": {
+      "n_text_prompts": 3750,
+      "n_image_inputs": 8,
+      "label_variant_prompt_mismatches": 0,
+      "label_variant_input_mismatches": 0,
+      "record_vs_rebuild_mismatches": 0,
+      "passed": true,
+      "note": "labels are not passed to the renderer/processor; label flip cannot change prompts/inputs"
+    },
+    "runtime_memory": {
+      "Q": {
+        "baseline_allocated_bytes": 16644740608,
+        "baseline_reserved_bytes": 16844324864,
+        "peak_allocated_bytes": 16657639424,
+        "peak_reserved_bytes": 16871587840,
+        "incremental_allocated_bytes": 12898816,
+        "incremental_reserved_bytes": 27262976
+      },
+      "I": {
+        "baseline_allocated_bytes": 16644740608,
+        "baseline_reserved_bytes": 16844324864,
+        "peak_allocated_bytes": 30240652288,
+        "peak_reserved_bytes": 44197478400,
+        "incremental_allocated_bytes": 13595911680,
+        "incremental_reserved_bytes": 27353153536
+      },
+      "C": {
+        "baseline_allocated_bytes": 16644740608,
+        "baseline_reserved_bytes": 16844324864,
+        "peak_allocated_bytes": 16672288768,
+        "peak_reserved_bytes": 44197478400,
+        "incremental_allocated_bytes": 27548160,
+        "incremental_reserved_bytes": 27353153536
+      },
+      "U": {
+        "baseline_allocated_bytes": 16644740608,
+        "baseline_reserved_bytes": 16844324864,
+        "peak_allocated_bytes": 16671083520,
+        "peak_reserved_bytes": 44197478400,
+        "incremental_allocated_bytes": 26342912,
+        "incremental_reserved_bytes": 27353153536
+      },
+      "CP": {
+        "baseline_allocated_bytes": 16644740608,
+        "baseline_reserved_bytes": 16844324864,
+        "peak_allocated_bytes": 16675923968,
+        "peak_reserved_bytes": 44197478400,
+        "incremental_allocated_bytes": 31183360,
+        "incremental_reserved_bytes": 27353153536
+      },
+      "S": {
+        "derived": true,
+        "no_model_calls": true
+      }
+    },
+    "summary": {
+      "Q": {
+        "condition": "Q",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 2,
+        "reused_constant_prompt": true,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 89.0,
+          "min": 89.0,
+          "median": 89.0,
+          "max": 89.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 89.0,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "n": 2
+          },
+          "prep_s": {
+            "mean": 0.0006438385462388396,
+            "min": 0.0006272040773183107,
+            "median": 0.0006604730151593685,
+            "max": 0.0006604730151593685,
+            "n": 2
+          },
+          "forward_s": {
+            "mean": 0.02303027198649943,
+            "min": 0.022403318900614977,
+            "median": 0.02365722507238388,
+            "max": 0.02365722507238388,
+            "n": 2
+          },
+          "total_s": {
+            "mean": 0.02367411053273827,
+            "min": 0.023030522977933288,
+            "median": 0.02431769808754325,
+            "max": 0.02431769808754325,
+            "n": 2
+          },
+          "amortized_total_s": {
+            "mean": 6.313096142063538e-05,
+            "min": 6.141472794115544e-05,
+            "median": 6.484719490011533e-05,
+            "max": 6.484719490011533e-05,
+            "n": 2
+          },
+          "n_calls": 2
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "I": {
+        "condition": "I",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 750,
+        "reused_constant_prompt": false,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 2870.2746666666667,
+          "min": 594.0,
+          "median": 1099.0,
+          "max": 15706.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 2770.2746666666667,
+          "min": 494.0,
+          "median": 999.0,
+          "max": 15606.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 100.0,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.01324750987906009,
+            "min": 0.0010916038881987333,
+            "median": 0.0038116429932415485,
+            "max": 0.2660979558713734,
+            "n": 750
+          },
+          "prep_s": {
+            "mean": 0.2087368672893693,
+            "min": 0.018542060861364007,
+            "median": 0.040353571996092796,
+            "max": 2.813421701081097,
+            "n": 750
+          },
+          "forward_s": {
+            "mean": 1.3596352901076898,
+            "min": 0.10592073807492852,
+            "median": 0.21698628296144307,
+            "max": 12.576578625943512,
+            "n": 750
+          },
+          "total_s": {
+            "mean": 1.5816196672761191,
+            "min": 0.1255745436064899,
+            "median": 0.26080387900583446,
+            "max": 15.458621768979356,
+            "n": 750
+          },
+          "amortized_total_s": {
+            "mean": 1.5816196672761191,
+            "min": 0.1255745436064899,
+            "median": 0.26080387900583446,
+            "max": 15.458621768979356,
+            "n": 750
+          },
+          "n_calls": 750
+        },
+        "vision_calls": [
+          1
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "C": {
+        "condition": "C",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 750,
+        "reused_constant_prompt": false,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 178.73066666666668,
+          "min": 174.0,
+          "median": 179.0,
+          "max": 181.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 178.73066666666668,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "n": 750
+          },
+          "prep_s": {
+            "mean": 0.000492058758623898,
+            "min": 0.00045183603651821613,
+            "median": 0.0004892710130661726,
+            "max": 0.0008268160745501518,
+            "n": 750
+          },
+          "forward_s": {
+            "mean": 0.01723816285437594,
+            "min": 0.017134163063019514,
+            "median": 0.01722353301011026,
+            "max": 0.02087396290153265,
+            "n": 750
+          },
+          "total_s": {
+            "mean": 0.017730221612999836,
+            "min": 0.01761659700423479,
+            "median": 0.017710804007947445,
+            "max": 0.021605352871119976,
+            "n": 750
+          },
+          "amortized_total_s": {
+            "mean": 0.017730221612999836,
+            "min": 0.01761659700423479,
+            "median": 0.017710804007947445,
+            "max": 0.021605352871119976,
+            "n": 750
+          },
+          "n_calls": 750
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "S": {
+        "condition": "S",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 0,
+        "reused_constant_prompt": false,
+        "derived_from_C": true,
+        "token_count": {
+          "mean": 178.73066666666668,
+          "min": 174.0,
+          "median": 179.0,
+          "max": 181.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 178.73066666666668,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": null,
+          "prep_s": null,
+          "forward_s": null,
+          "total_s": null,
+          "amortized_total_s": null,
+          "n_calls": 0
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "U": {
+        "condition": "U",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 2,
+        "reused_constant_prompt": true,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 174.0,
+          "min": 174.0,
+          "median": 174.0,
+          "max": 174.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 174.0,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "n": 2
+          },
+          "prep_s": {
+            "mean": 0.0004857864696532488,
+            "min": 0.0004773030523210764,
+            "median": 0.0004942698869854212,
+            "max": 0.0004942698869854212,
+            "n": 2
+          },
+          "forward_s": {
+            "mean": 0.01720572612248361,
+            "min": 0.01719639915972948,
+            "median": 0.01721505308523774,
+            "max": 0.01721505308523774,
+            "n": 2
+          },
+          "total_s": {
+            "mean": 0.01769151259213686,
+            "min": 0.017673702212050557,
+            "median": 0.017709322972223163,
+            "max": 0.017709322972223163,
+            "n": 2
+          },
+          "amortized_total_s": {
+            "mean": 4.717736691236496e-05,
+            "min": 4.712987256546815e-05,
+            "median": 4.7224861259261765e-05,
+            "max": 4.7224861259261765e-05,
+            "n": 2
+          },
+          "n_calls": 2
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "CP": {
+        "condition": "CP",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 750,
+        "reused_constant_prompt": false,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 216.0,
+          "min": 216.0,
+          "median": 216.0,
+          "max": 216.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 216.0,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "n": 750
+          },
+          "prep_s": {
+            "mean": 0.0005111741609871387,
+            "min": 0.00047634588554501534,
+            "median": 0.0005099689587950706,
+            "max": 0.0006591479759663343,
+            "n": 750
+          },
+          "forward_s": {
+            "mean": 0.01794481566424171,
+            "min": 0.01785629615187645,
+            "median": 0.017939612036570907,
+            "max": 0.018394167069345713,
+            "n": 750
+          },
+          "total_s": {
+            "mean": 0.01845598982522885,
+            "min": 0.018359131179749966,
+            "median": 0.01844809716567397,
+            "max": 0.018999391235411167,
+            "n": 750
+          },
+          "amortized_total_s": {
+            "mean": 0.01845598982522885,
+            "min": 0.018359131179749966,
+            "median": 0.01844809716567397,
+            "max": 0.018999391235411167,
+            "n": 750
+          },
+          "n_calls": 750
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      }
+    },
+    "boundary": {
+      "mode": "single_token",
+      "text": {
+        "mode": "single_token",
+        "label": "text",
+        "base_len": 89,
+        "candidates": {
+          "A": {
+            "tokenizer_ids": [
+              32
+            ],
+            "suffix_ids": [
+              32
+            ],
+            "full_len": 90,
+            "base_len": 89,
+            "prefix_match": true,
+            "single_token": true
+          },
+          "B": {
+            "tokenizer_ids": [
+              33
+            ],
+            "suffix_ids": [
+              33
+            ],
+            "full_len": 90,
+            "base_len": 89,
+            "prefix_match": true,
+            "single_token": true
+          }
+        },
+        "tokenizer_class": "Qwen2TokenizerFast",
+        "chat_template_sha256": "a0bc6f6fc7a29a80017a433e8f03a1cc1236e838a944a2d034295a60c4f2fddb"
+      },
+      "image": {
+        "mode": "single_token",
+        "label": "image",
+        "base_len": 4115,
+        "candidates": {
+          "A": {
+            "tokenizer_ids": [
+              32
+            ],
+            "suffix_ids": [
+              32
+            ],
+            "full_len": 4116,
+            "base_len": 4115,
+            "prefix_match": true,
+            "single_token": true
+          },
+          "B": {
+            "tokenizer_ids": [
+              33
+            ],
+            "suffix_ids": [
+              33
+            ],
+            "full_len": 4116,
+            "base_len": 4115,
+            "prefix_match": true,
+            "single_token": true
+          }
+        },
+        "tokenizer_class": "Qwen2TokenizerFast",
+        "chat_template_sha256": "a0bc6f6fc7a29a80017a433e8f03a1cc1236e838a944a2d034295a60c4f2fddb",
+        "image_tokens": 4015
+      },
+      "candidate_strings": [
+        "A",
+        "B"
+      ],
+      "candidate_ids": {
+        "A": [
+          32
+        ],
+        "B": [
+          33
+        ]
+      },
+      "both_candidates_checked": true,
+      "label_independent": true,
+      "note": "literal 'A'/'B' appended after assistant generation prompt; no leading-space variant chosen"
+    },
+    "freeze_sha256": "6c950beaaa968cfcb58b2617cf98672a3e109eccf6113f7ee82a23ed534655bc",
+    "test_start": {
+      "test_inference_started_utc": "2026-12-15T16:46:23Z",
+      "freeze_sha256": "6c950beaaa968cfcb58b2617cf98672a3e109eccf6113f7ee82a23ed534655bc",
+      "git_commit": "940ae64a4d26b4fdd74cbd64347860a2f62de364",
+      "n_test_primary": 375,
+      "test_primary_sha256": "68b3b47e60b577134a91dadb5e1ff611176b2278ad89dcbf99e0939a73b67816",
+      "s_mapping_sha256": "e9ae0e4112a2226987408046a42fa16425bf9dde686eeb56a7242d012c075c35",
+      "test_labels_loaded_after_freeze": true
+    },
+    "git_commit": "940ae64a4d26b4fdd74cbd64347860a2f62de364",
+    "model": {
+      "repo": "lingshu-medical-mllm/Lingshu-7B",
+      "hf_revision": "b98aecd41dfd9d7545a6b8e2f4743ae8471bd7a9",
+      "modelscope_revision": "ca43209a43c6ea536a67229381c1c67e1674ebc4",
+      "source": "ModelScope (official mirror)",
+      "license": "MIT",
+      "dtype": "bfloat16"
+    },
+    "environment": {
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+      "cuda_mem_free_gib_at_start": 94.42,
+      "torch": "2.8.0+cu128",
+      "cuda_runtime": "12.8",
+      "transformers": "4.51.3",
+      "python": "3.12.3",
+      "nvidia_smi": "0, NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887 MiB, 97246 MiB, 595.104.02"
+    }
+  },
+  "qwen_test_metrics": {
+    "n_primary": 375,
+    "n_common": 375,
+    "common_ids_sha256": "68b3b47e60b577134a91dadb5e1ff611176b2278ad89dcbf99e0939a73b67816",
+    "n_benign_common": 302,
+    "n_malignant_common": 73,
+    "positive_class": "malignant",
+    "conditions": {
+      "Q": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.5,
+        "auroc": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "confusion": {
+          "tn": 302,
+          "fp": 0,
+          "fn": 73,
+          "tp": 0,
+          "matrix_actual_by_predicted": [
+            [
+              302,
+              0
+            ],
+            [
+              73,
+              0
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.8053333333333333,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 0,
+        "ties_perm0": 0,
+        "ties_perm1": 0,
+        "flips": 375,
+        "flip_rate": 1.0,
+        "score_sign_flips": 375,
+        "score_sign_flip_rate": 1.0,
+        "pred_counts": {
+          "benign": 375,
+          "malignant": 0
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "Q"
+      },
+      "C": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.5463349360428196,
+        "auroc": 0.5874081466025582,
+        "sensitivity": 0.6986301369863014,
+        "specificity": 0.39403973509933776,
+        "confusion": {
+          "tn": 119,
+          "fp": 183,
+          "fn": 22,
+          "tp": 51,
+          "matrix_actual_by_predicted": [
+            [
+              119,
+              183
+            ],
+            [
+              22,
+              51
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.4533333333333333,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 2,
+        "ties_perm0": 3,
+        "ties_perm1": 2,
+        "flips": 260,
+        "flip_rate": 0.6933333333333334,
+        "score_sign_flips": 260,
+        "score_sign_flip_rate": 0.6933333333333334,
+        "pred_counts": {
+          "benign": 141,
+          "malignant": 234
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "C (compact)"
+      },
+      "S": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.46979043817472554,
+        "auroc": 0.4741449696089994,
+        "sensitivity": 0.5753424657534246,
+        "specificity": 0.36423841059602646,
+        "confusion": {
+          "tn": 110,
+          "fp": 192,
+          "fn": 31,
+          "tp": 42,
+          "matrix_actual_by_predicted": [
+            [
+              110,
+              192
+            ],
+            [
+              31,
+              42
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.4053333333333333,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 2,
+        "ties_perm0": 3,
+        "ties_perm1": 2,
+        "flips": 260,
+        "flip_rate": 0.6933333333333334,
+        "score_sign_flips": 260,
+        "score_sign_flip_rate": 0.6933333333333334,
+        "pred_counts": {
+          "benign": 141,
+          "malignant": 234
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "S (derangement)"
+      },
+      "U": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.5,
+        "auroc": 0.5,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "confusion": {
+          "tn": 302,
+          "fp": 0,
+          "fn": 73,
+          "tp": 0,
+          "matrix_actual_by_predicted": [
+            [
+              302,
+              0
+            ],
+            [
+              73,
+              0
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.8053333333333333,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 0,
+        "ties_perm0": 0,
+        "ties_perm1": 0,
+        "flips": 375,
+        "flip_rate": 1.0,
+        "score_sign_flips": 375,
+        "score_sign_flip_rate": 1.0,
+        "pred_counts": {
+          "benign": 375,
+          "malignant": 0
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "U (all unknown)"
+      },
+      "CP": {
+        "n": 375,
+        "n_benign": 302,
+        "n_malignant": 73,
+        "ba": 0.6076612537421755,
+        "auroc": 0.6218815204572258,
+        "sensitivity": 0.6027397260273972,
+        "specificity": 0.6125827814569537,
+        "confusion": {
+          "tn": 185,
+          "fp": 117,
+          "fn": 29,
+          "tp": 44,
+          "matrix_actual_by_predicted": [
+            [
+              185,
+              117
+            ],
+            [
+              29,
+              44
+            ]
+          ],
+          "row_order": [
+            "benign",
+            "malignant"
+          ],
+          "col_order": [
+            "benign",
+            "malignant"
+          ]
+        },
+        "accuracy": 0.6106666666666667,
+        "n_valid_full_primary": 375,
+        "n_missing_full_primary": 0,
+        "ties_average": 3,
+        "ties_perm0": 0,
+        "ties_perm1": 6,
+        "flips": 151,
+        "flip_rate": 0.4026666666666667,
+        "score_sign_flips": 151,
+        "score_sign_flip_rate": 0.4026666666666667,
+        "pred_counts": {
+          "benign": 214,
+          "malignant": 161
+        },
+        "tie_rule": "exact average semantic score == 0.0 -> benign",
+        "condition_label": "Cpaired"
+      }
+    },
+    "bootstrap": {
+      "unit": "image (no subject IDs; exploratory)",
+      "replicates": 10000,
+      "seed": 20261217,
+      "n": 375,
+      "n_benign": 302,
+      "n_malignant": 73,
+      "single_class_redraws": 0,
+      "draws_total": 10000,
+      "ci_percentiles": [
+        2.5,
+        97.5
+      ],
+      "ba": {
+        "Q": {
+          "point": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "bootstrap_mean": 0.5
+        },
+        "C": {
+          "point": 0.5463349360428196,
+          "ci95": [
+            0.4862991267171823,
+            0.6058734046116591
+          ],
+          "bootstrap_mean": 0.5464967091394111
+        },
+        "S": {
+          "point": 0.46979043817472554,
+          "ci95": [
+            0.40614719570482144,
+            0.5333333333333333
+          ],
+          "bootstrap_mean": 0.47011227183988596
+        },
+        "U": {
+          "point": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "bootstrap_mean": 0.5
+        },
+        "CP": {
+          "point": 0.6076612537421755,
+          "ci95": [
+            0.5439509898023278,
+            0.6699672333738229
+          ],
+          "bootstrap_mean": 0.6078213743509537
+        }
+      },
+      "differences_pp": {
+        "C-S": {
+          "point": 7.654449786809403,
+          "ci95": [
+            -1.3158367319934066,
+            16.517780294910516
+          ],
+          "bootstrap_mean": 7.638443729952515
+        },
+        "C-U": {
+          "point": 4.6334936042819574,
+          "ci95": [
+            -1.3700873282817643,
+            10.587340461165914
+          ],
+          "bootstrap_mean": 4.649670913941112
+        },
+        "C-Q": {
+          "point": 4.6334936042819574,
+          "ci95": [
+            -1.3700873282817643,
+            10.587340461165914
+          ],
+          "bootstrap_mean": 4.649670913941112
+        },
+        "CP-C": {
+          "point": 6.132631769935593,
+          "ci95": [
+            0.9944329711771724,
+            11.071475812547245
+          ],
+          "bootstrap_mean": 6.132466521154257
+        }
+      }
+    },
+    "discordance": {
+      "I_vs_C": null,
+      "C_vs_S": {
+        "C_correct_S_wrong": 98,
+        "C_wrong_S_correct": 80,
+        "both_correct": 72,
+        "both_wrong": 125,
+        "n": 375,
+        "a": "C",
+        "b": "S"
+      }
+    },
+    "pattern_ambiguity_test_primary": {
+      "n_samples": 375,
+      "unique_patterns": 318,
+      "patterns_both_classes": 11,
+      "samples_in_ambiguous_patterns": 28,
+      "ambiguous_class_split": {
+        "benign": 16,
+        "malignant": 12
+      },
+      "ambiguous_fraction_of_samples": 0.07466666666666667,
+      "top_ambiguous_patterns": [
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 3,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 2,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "中",
+            "高",
+            "中",
+            "中",
+            "中"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "低",
+            "中",
+            "中",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "中",
+            "中",
+            "低",
+            "低",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "低",
+            "中",
+            "中",
+            "中",
+            "中",
+            "低",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "低",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        }
+      ],
+      "top_patterns": [
+        {
+          "pattern": [
+            "低",
+            "高",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 5,
+          "benign": 5,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 3,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "低",
+            "低",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 4,
+          "benign": 4,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 4,
+          "benign": 2,
+          "malignant": 2,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "中",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 3,
+          "benign": 0,
+          "malignant": 3,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "中",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 3,
+          "benign": 3,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "高",
+            "低",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "中",
+            "高",
+            "中",
+            "中",
+            "中"
+          ],
+          "n": 3,
+          "benign": 2,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "高",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 3,
+          "benign": 3,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "中",
+            "低",
+            "低",
+            "中",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 3,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "高",
+            "高",
+            "高",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 3,
+          "benign": 3,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "中",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 2,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "低",
+            "中",
+            "中",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 2,
+          "benign": 2,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "低",
+            "中",
+            "中",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "中",
+            "高",
+            "高",
+            "高",
+            "低",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 0,
+          "malignant": 2,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "中",
+            "中",
+            "低",
+            "低",
+            "中"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "中",
+            "低",
+            "低",
+            "高",
+            "低",
+            "低"
+          ],
+          "n": 2,
+          "benign": 1,
+          "malignant": 1,
+          "ambiguous": true
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "中",
+            "中",
+            "低",
+            "中",
+            "高"
+          ],
+          "n": 2,
+          "benign": 2,
+          "malignant": 0,
+          "ambiguous": false
+        },
+        {
+          "pattern": [
+            "中",
+            "低",
+            "低",
+            "高",
+            "高",
+            "中",
+            "高",
+            "高"
+          ],
+          "n": 2,
+          "benign": 2,
+          "malignant": 0,
+          "ambiguous": false
+        }
+      ],
+      "?": "? is treated as a separate level",
+      "note": "descriptive; no classifier trained; test-primary split"
+    },
+    "s_derivation_validation": {
+      "checked_pairs": 750,
+      "expected_pairs": 750,
+      "prompt_and_input_hash_mismatches": 0,
+      "score_mismatches": 0,
+      "status_mismatches": 0,
+      "passed": true,
+      "direction": "S_i uses C[source_of[i]]"
+    },
+    "q_u_identity": {
+      "passed": true,
+      "q_prompt_hashes": [
+        "703f6079a44c440125f8e2a37720b3cc2518588dc706ef26d903da2393dbeb06",
+        "ef912bbf0bda0a1c9994ad2446c9369fc46e560050ed32bb0ad1dec17fb493a1"
+      ],
+      "u_prompt_hashes": [
+        "7e1cb84d32f2378a25092882cf385c9fca43a6d3120e6d3a3da11671cbb905c6",
+        "e87284b6ca6222407af2cfd18a412159509d06c10cc37c8ba41ab5a4d80fa3cf"
+      ],
+      "q_u_prompts_differ": true,
+      "per_perm": {
+        "Q_perm0": {
+          "n": 375,
+          "unique_prompt_hashes": 1,
+          "unique_input_hashes": 1,
+          "token_counts": [
+            89
+          ],
+          "vision_calls": [
+            0
+          ],
+          "image_tokens": [
+            0
+          ],
+          "reuse_scopes": [
+            "all_samples"
+          ],
+          "passed": true
+        },
+        "Q_perm1": {
+          "n": 375,
+          "unique_prompt_hashes": 1,
+          "unique_input_hashes": 1,
+          "token_counts": [
+            89
+          ],
+          "vision_calls": [
+            0
+          ],
+          "image_tokens": [
+            0
+          ],
+          "reuse_scopes": [
+            "all_samples"
+          ],
+          "passed": true
+        },
+        "U_perm0": {
+          "n": 375,
+          "unique_prompt_hashes": 1,
+          "unique_input_hashes": 1,
+          "token_counts": [
+            174
+          ],
+          "vision_calls": [
+            0
+          ],
+          "image_tokens": [
+            0
+          ],
+          "reuse_scopes": [
+            "all_samples"
+          ],
+          "passed": true
+        },
+        "U_perm1": {
+          "n": 375,
+          "unique_prompt_hashes": 1,
+          "unique_input_hashes": 1,
+          "token_counts": [
+            174
+          ],
+          "vision_calls": [
+            0
+          ],
+          "image_tokens": [
+            0
+          ],
+          "reuse_scopes": [
+            "all_samples"
+          ],
+          "passed": true
+        }
+      }
+    },
+    "runtime_memory": {
+      "Q": {
+        "baseline_allocated_bytes": 15284841984,
+        "baseline_reserved_bytes": 15411970048,
+        "peak_allocated_bytes": 15297559040,
+        "peak_reserved_bytes": 15439233024,
+        "incremental_allocated_bytes": 12717056,
+        "incremental_reserved_bytes": 27262976
+      },
+      "C": {
+        "baseline_allocated_bytes": 15284841984,
+        "baseline_reserved_bytes": 15411970048,
+        "peak_allocated_bytes": 15311804416,
+        "peak_reserved_bytes": 15439233024,
+        "incremental_allocated_bytes": 26962432,
+        "incremental_reserved_bytes": 27262976
+      },
+      "U": {
+        "baseline_allocated_bytes": 15284841984,
+        "baseline_reserved_bytes": 15411970048,
+        "peak_allocated_bytes": 15311004672,
+        "peak_reserved_bytes": 15439233024,
+        "incremental_allocated_bytes": 26162688,
+        "incremental_reserved_bytes": 27262976
+      },
+      "CP": {
+        "baseline_allocated_bytes": 15284841984,
+        "baseline_reserved_bytes": 15411970048,
+        "peak_allocated_bytes": 15316399616,
+        "peak_reserved_bytes": 15439233024,
+        "incremental_allocated_bytes": 31557632,
+        "incremental_reserved_bytes": 27262976
+      },
+      "S": {
+        "derived": true,
+        "no_model_calls": true
+      }
+    },
+    "summary": {
+      "Q": {
+        "condition": "Q",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 2,
+        "reused_constant_prompt": true,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 89.0,
+          "min": 89.0,
+          "median": 89.0,
+          "max": 89.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 89.0,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "n": 2
+          },
+          "prep_s": {
+            "mean": 0.0007427470991387963,
+            "min": 0.0007317950949072838,
+            "median": 0.0007536991033703089,
+            "max": 0.0007536991033703089,
+            "n": 2
+          },
+          "forward_s": {
+            "mean": 0.023830227088183165,
+            "min": 0.023039245046675205,
+            "median": 0.024621209129691124,
+            "max": 0.024621209129691124,
+            "n": 2
+          },
+          "total_s": {
+            "mean": 0.02457297418732196,
+            "min": 0.02377104014158249,
+            "median": 0.025374908233061433,
+            "max": 0.025374908233061433,
+            "n": 2
+          },
+          "amortized_total_s": {
+            "mean": 6.55279311661919e-05,
+            "min": 6.33894403775533e-05,
+            "median": 6.766642195483049e-05,
+            "max": 6.766642195483049e-05,
+            "n": 2
+          },
+          "n_calls": 2
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "C": {
+        "condition": "C",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 750,
+        "reused_constant_prompt": false,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 178.73066666666668,
+          "min": 174.0,
+          "median": 179.0,
+          "max": 181.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 178.73066666666668,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "n": 750
+          },
+          "prep_s": {
+            "mean": 0.0007285770578309893,
+            "min": 0.0006778398528695107,
+            "median": 0.0007016279269009829,
+            "max": 0.0022325210738927126,
+            "n": 750
+          },
+          "forward_s": {
+            "mean": 0.020916692631940046,
+            "min": 0.02023847890086472,
+            "median": 0.02039648895151913,
+            "max": 0.04832013580016792,
+            "n": 750
+          },
+          "total_s": {
+            "mean": 0.021645269689771037,
+            "min": 0.02092837984673679,
+            "median": 0.021097230724990368,
+            "max": 0.05033445777371526,
+            "n": 750
+          },
+          "amortized_total_s": {
+            "mean": 0.021645269689771037,
+            "min": 0.02092837984673679,
+            "median": 0.021097230724990368,
+            "max": 0.05033445777371526,
+            "n": 750
+          },
+          "n_calls": 750
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "S": {
+        "condition": "S",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 0,
+        "reused_constant_prompt": false,
+        "derived_from_C": true,
+        "token_count": {
+          "mean": 178.73066666666668,
+          "min": 174.0,
+          "median": 179.0,
+          "max": 181.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 178.73066666666668,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": null,
+          "prep_s": null,
+          "forward_s": null,
+          "total_s": null,
+          "amortized_total_s": null,
+          "n_calls": 0
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "U": {
+        "condition": "U",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 2,
+        "reused_constant_prompt": true,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 174.0,
+          "min": 174.0,
+          "median": 174.0,
+          "max": 174.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 174.0,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "n": 2
+          },
+          "prep_s": {
+            "mean": 0.0007954183965921402,
+            "min": 0.0007858809549361467,
+            "median": 0.0008049558382481337,
+            "max": 0.0008049558382481337,
+            "n": 2
+          },
+          "forward_s": {
+            "mean": 0.02050304040312767,
+            "min": 0.020433879923075438,
+            "median": 0.020572200883179903,
+            "max": 0.020572200883179903,
+            "n": 2
+          },
+          "total_s": {
+            "mean": 0.02129845879971981,
+            "min": 0.02123883576132357,
+            "median": 0.02135808183811605,
+            "max": 0.02135808183811605,
+            "n": 2
+          },
+          "amortized_total_s": {
+            "mean": 5.679589013258616e-05,
+            "min": 5.6636895363529525e-05,
+            "median": 5.6954884901642797e-05,
+            "max": 5.6954884901642797e-05,
+            "n": 2
+          },
+          "n_calls": 2
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      },
+      "CP": {
+        "condition": "CP",
+        "records": 750,
+        "ok_records": 750,
+        "failed_records": 0,
+        "n_samples": 375,
+        "unique_model_calls": 750,
+        "reused_constant_prompt": false,
+        "derived_from_C": false,
+        "token_count": {
+          "mean": 216.0,
+          "min": 216.0,
+          "median": 216.0,
+          "max": 216.0,
+          "n": 750
+        },
+        "image_tokens": {
+          "mean": 0.0,
+          "min": 0.0,
+          "median": 0.0,
+          "max": 0.0,
+          "n": 750
+        },
+        "text_tokens": {
+          "mean": 216.0,
+          "note": "token_count includes image tokens for I"
+        },
+        "latency": {
+          "image_load_s": {
+            "mean": 0.0,
+            "min": 0.0,
+            "median": 0.0,
+            "max": 0.0,
+            "n": 750
+          },
+          "prep_s": {
+            "mean": 0.0005573508683592081,
+            "min": 0.0004410201217979193,
+            "median": 0.00046636792831122875,
+            "max": 0.0012687030248343945,
+            "n": 750
+          },
+          "forward_s": {
+            "mean": 0.0184345630640164,
+            "min": 0.017383474158123136,
+            "median": 0.017460988136008382,
+            "max": 0.022283107973635197,
+            "n": 750
+          },
+          "total_s": {
+            "mean": 0.01899191393237561,
+            "min": 0.01783756911754608,
+            "median": 0.017926273867487907,
+            "max": 0.023019231157377362,
+            "n": 750
+          },
+          "amortized_total_s": {
+            "mean": 0.01899191393237561,
+            "min": 0.01783756911754608,
+            "median": 0.017926273867487907,
+            "max": 0.023019231157377362,
+            "n": 750
+          },
+          "n_calls": 750
+        },
+        "vision_calls": [
+          0
+        ],
+        "candidate_modes": [
+          "single_token"
+        ]
+      }
+    },
+    "boundary": {
+      "mode": "single_token",
+      "text": {
+        "mode": "single_token",
+        "label": "text",
+        "base_len": 89,
+        "candidates": {
+          "A": {
+            "tokenizer_ids": [
+              32
+            ],
+            "suffix_ids": [
+              32
+            ],
+            "full_len": 90,
+            "base_len": 89,
+            "prefix_match": true,
+            "single_token": true
+          },
+          "B": {
+            "tokenizer_ids": [
+              33
+            ],
+            "suffix_ids": [
+              33
+            ],
+            "full_len": 90,
+            "base_len": 89,
+            "prefix_match": true,
+            "single_token": true
+          }
+        },
+        "tokenizer_class": "Qwen2TokenizerFast",
+        "chat_template_sha256": "cd8e9439f0570856fd70470bf8889ebd8b5d1107207f67a5efb46e342330527f"
+      },
+      "image": null,
+      "candidate_strings": [
+        "A",
+        "B"
+      ],
+      "candidate_ids": {
+        "A": [
+          32
+        ],
+        "B": [
+          33
+        ]
+      },
+      "both_candidates_checked": true,
+      "label_independent": true,
+      "note": "literal 'A'/'B' appended after assistant generation prompt; no leading-space variant chosen"
+    },
+    "model": {
+      "repo": "Qwen/Qwen2.5-7B-Instruct",
+      "hf_revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+      "modelscope_revision": "16c174980d8a1492910551634b4969e69cdc2444",
+      "source": "ModelScope (official mirror)",
+      "license": "Apache-2.0",
+      "dtype": "bfloat16"
+    },
+    "scope_note": "Qwen2.5-7B-Instruct text-only review: Q, C, S, U, Cpaired only; no I; no vision. Differences vs Lingshu pure-text are model-replacement effects, not visual-information loss.",
+    "environment": {
+      "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Workstation Edition",
+      "cuda_mem_free_gib_at_start": 94.42,
+      "torch": "2.8.0+cu128",
+      "cuda_runtime": "12.8",
+      "transformers": "4.51.3",
+      "python": "3.12.3",
+      "nvidia_smi": "0, NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 97887 MiB, 97246 MiB, 595.104.02"
+    }
+  },
+  "qwen_vs_lingshu": {
+    "n_common": 375,
+    "conditions": [
+      "Q",
+      "C",
+      "S",
+      "U",
+      "CP"
+    ],
+    "point_ba": {
+      "L_Q": 0.5,
+      "Q_Q": 0.5,
+      "L_C": 0.501678308990293,
+      "Q_C": 0.5463349360428196,
+      "L_S": 0.467658532160029,
+      "Q_S": 0.46979043817472554,
+      "L_U": 0.5,
+      "Q_U": 0.5,
+      "L_CP": 0.6009706976322235,
+      "Q_CP": 0.6076612537421755
+    },
+    "bootstrap": {
+      "unit": "image (no subject IDs; exploratory)",
+      "replicates": 10000,
+      "seed": 20261217,
+      "n": 375,
+      "n_benign": 302,
+      "n_malignant": 73,
+      "single_class_redraws": 0,
+      "draws_total": 10000,
+      "ci_percentiles": [
+        2.5,
+        97.5
+      ],
+      "ba": {
+        "L_Q": {
+          "point": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "bootstrap_mean": 0.5
+        },
+        "Q_Q": {
+          "point": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "bootstrap_mean": 0.5
+        },
+        "L_C": {
+          "point": 0.501678308990293,
+          "ci95": [
+            0.444046584319017,
+            0.5617099054090734
+          ],
+          "bootstrap_mean": 0.5015774466584385
+        },
+        "Q_C": {
+          "point": 0.5463349360428196,
+          "ci95": [
+            0.4862991267171823,
+            0.6058734046116591
+          ],
+          "bootstrap_mean": 0.5464967091394111
+        },
+        "L_S": {
+          "point": 0.467658532160029,
+          "ci95": [
+            0.4118697129459985,
+            0.525002406490649
+          ],
+          "bootstrap_mean": 0.46757100430757276
+        },
+        "Q_S": {
+          "point": 0.46979043817472554,
+          "ci95": [
+            0.40614719570482144,
+            0.5333333333333333
+          ],
+          "bootstrap_mean": 0.47011227183988596
+        },
+        "L_U": {
+          "point": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "bootstrap_mean": 0.5
+        },
+        "Q_U": {
+          "point": 0.5,
+          "ci95": [
+            0.5,
+            0.5
+          ],
+          "bootstrap_mean": 0.5
+        },
+        "L_CP": {
+          "point": 0.6009706976322235,
+          "ci95": [
+            0.5415669430800006,
+            0.6598552931047891
+          ],
+          "bootstrap_mean": 0.6014568947323401
+        },
+        "Q_CP": {
+          "point": 0.6076612537421755,
+          "ci95": [
+            0.5439509898023278,
+            0.6699672333738229
+          ],
+          "bootstrap_mean": 0.6078213743509537
+        }
+      },
+      "differences_pp": {
+        "Q_Q-L_Q": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_mean": 0.0
+        },
+        "Q_C-L_C": {
+          "point": 4.46566270525266,
+          "ci95": [
+            -1.7331567865858866,
+            10.7734519911899
+          ],
+          "bootstrap_mean": 4.491926248097262
+        },
+        "Q_S-L_S": {
+          "point": 0.21319060146965385,
+          "ci95": [
+            -5.759122786611723,
+            6.442631442631436
+          ],
+          "bootstrap_mean": 0.2541267532313287
+        },
+        "Q_U-L_U": {
+          "point": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "bootstrap_mean": 0.0
+        },
+        "Q_CP-L_CP": {
+          "point": 0.6690556109951951,
+          "ci95": [
+            -3.5135238624220717,
+            4.301797627872494
+          ],
+          "bootstrap_mean": 0.6364479618613578
+        }
+      }
+    },
+    "interpretation": "Qwen minus Lingshu pure-text BA (pp); model-replacement effect; different pretraining/data/tokenizer/chat template; not visual-information loss. Exploratory, image-level intervals.",
+    "no_I": true
+  },
+  "debug_passed": true
+}
