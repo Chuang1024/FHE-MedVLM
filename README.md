@@ -4,7 +4,11 @@ Single-server homomorphic inference for a small vision-language model.
 A shared encoder produces 16 pooled visual tokens and two attribute tokens.
 The decoder combines them with eight text positions to predict 32 next-token scores.
 
-## Run
+The [plaintext experiment](plaintext/README.md) pairs a pretrained ViT with
+Qwen on three visual attributes. It has separate dependencies and does not
+use encryption.
+
+## Run the CKKS demo
 
 Ubuntu 22.04 x86-64, Python 3.10, and `libgomp1` are required for the pinned OpenFHE wheel.
 

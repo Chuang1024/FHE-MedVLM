@@ -2,3 +2,6 @@ __pycache__/
 .venv/
 *.key
 *.pem
+*.pt
+*.safetensors
+ISBI2016_ISIC_*.zip
