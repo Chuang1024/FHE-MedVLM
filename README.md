@@ -8,6 +8,14 @@ The [plaintext experiment](plaintext/README.md) pairs a pretrained ViT with
 Qwen on three visual attributes. It has separate dependencies and does not
 use encryption.
 
+A separate, self-contained MedVeil P1 plaintext fallback lives in
+[`plaintext/medveil_p1/`](plaintext/medveil_p1/README.md): Lingshu-7B Q/I/C/S/U
+controls on ISIC 2016 with mask-derived proxy attributes (the DDI main
+experiment is blocked by gated data access; this is not the expert-attribute
+main study). See its [RESULTS.md](plaintext/medveil_p1/RESULTS.md) for the
+aggregate report and [DATA_AUDIT.md](plaintext/medveil_p1/DATA_AUDIT.md) for the
+audit summary.
+
 ## Run the CKKS demo
 
 Ubuntu 22.04 x86-64, Python 3.10, and `libgomp1` are required for the pinned OpenFHE wheel.

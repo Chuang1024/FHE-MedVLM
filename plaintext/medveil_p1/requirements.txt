@@ -1,0 +1,11 @@
+# Separate environment for plaintext/medveil_p1 (do not mix with OpenFHE).
+# The tested server already had torch 2.8.0+cu128 and torchvision 0.23.0+cu128.
+# Pin the inference stack to the checkpoint-era versions:
+torch==2.8.0
+transformers==4.51.3
+accelerate==1.9.0
+huggingface_hub==0.34.4
+safetensors==0.8.0
+scikit-image==0.25.2
+numpy
+Pillow
