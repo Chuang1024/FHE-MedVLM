@@ -467,6 +467,8 @@ def generate_report(data: Path, artifacts: Path, repo: Path) -> dict:
     out_dir = Path(repo) / "plaintext" / "medveil_p1" / "results"
     out_dir.mkdir(parents=True, exist_ok=True)
     write_json(out_dir / "public_summary.json", public_summary)
+    if freeze_public is not None:
+        write_json(out_dir / "protocol_freeze_public.json", freeze_public)
     print(f"[report] wrote {report_path}", flush=True)
     print(f"[report] wrote {out_dir / 'public_summary.json'}", flush=True)
     return {"report_path": str(report_path), "summary_path": str(out_dir / "public_summary.json")}
