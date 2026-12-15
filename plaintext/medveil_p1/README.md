@@ -143,8 +143,8 @@ $PY -m plaintext.medveil_p1.run report  --data $ISIC_DIR --artifacts $ARTIFACTS_
 
 公开（仓库）：
 
-- 代码、`examples/synthetic/`（合成，不含真实病例）、`RESULTS.md`、`results/public_summary.json`
-- 不含：原图、原始标注、逐病例提示/预测、测试 ID/S 映射、权重、访问凭证
+- 代码、`examples/synthetic/`（合成，不含真实病例）、`RESULTS.md`、`DATA_AUDIT.md`、`results/public_summary.json`、`results/protocol_freeze_public.json`
+- 不含：原图、原始标注、逐病例提示/预测、完整测试样本清单/S 映射、权重、访问凭证。数据审计摘要为说明重复/隔离规则保留了少量公开 ISIC 重复样本 ID（及 2 个用于说明表头解析的公开单 ID 示例），不含标签、预测或提示。
 
 ## 已知限制
 

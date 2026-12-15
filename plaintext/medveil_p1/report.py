@@ -93,7 +93,7 @@ def _load_optional(path: Path):
 
 def _main_metrics_table(metrics: dict, conditions: tuple[str, ...]) -> list[str]:
     lines = [
-        "| 条件 | n | 失败 | BA | AUROC | 敏感度 | 特异度 | 混淆矩阵 (实际→预测) | 输入 Token (均值[范围]) | 前向延迟 ms/样本 | 预处理 ms/样本 | 峰值显存 GiB |",
+        "| 条件 | n | 失败 | BA | AUROC | 敏感度 | 特异度 | 混淆矩阵 (实际→预测) | 输入 Token (均值[范围]) | 前向延迟 ms/样本 | 预处理 ms/样本 | 峰值显存 allocated GiB |",
         "|---|---:|---:|---:|---:|---:|---:|---|---:|---:|---:|---:|",
     ]
     for c in conditions:
@@ -235,7 +235,7 @@ def generate_report(data: Path, artifacts: Path, repo: Path) -> dict:
                  f"**{i_q['point']:+.1f} pp**（95% CI {_ci(i_q['ci95'], plus=True)}）。{i_note}")
     lines.append("3. **现有结果是否支持投资多属性 ViT？** **不支持仅凭本预试验作出投资决定。** 本预试验未满足预设的 C−I 容忍与 C−S/C−U 收益前提（C 明显低于 I，且未显示属性收益）；Cpaired 虽明显优于紧凑 C，仍低于 I（点差 "
                  f"{cp_i_point:+.1f} pp，非预设比较，仅描述），且 7.5% 的测试样本 8 元编码在两类的组合相同。"
-                 "首要问题是字段读取/格式与选项顺序稳定性，而不是直接断言“属性无用”。代理属性不是专家属性、依赖额外人工掩码，主实验（DDI 专家属性）与 ViT 预测属性误差均未测试；应先获得 DDI 授权、完成主实验并解决格式问题，再决定是否进入第二阶段。")
+                 "当前最直接、可操作的问题是字段读取/格式与选项顺序稳定性，而不是直接断言“属性无用”；§4.7 同时指出表示遗漏/歧义也可能贡献，二者需进一步控制实验区分。代理属性不是专家属性、依赖额外人工掩码，主实验（DDI 专家属性）与 ViT 预测属性误差均未测试；应先获得 DDI 授权、完成主实验并解决格式问题，再决定是否进入第二阶段。")
     lines.append("")
     lines.append("**仍未验证的问题：** DDI 专家属性充分性；受试者/患者独立性（ISIC 无受试者 ID，所有区间均为图像级探索性区间）；标注者盲法（官方文档未记录）；无人工掩码部署时的表现；ViT 预测属性误差；跨模型替换效应（Qwen 复核仅为一个替代模型）；对疤痕、痤疮、妊娠纹等开放式问答的外推；密文/训练/视觉 Token 压缩（均未做）。")
     lines.append("")
@@ -314,7 +314,7 @@ def generate_report(data: Path, artifacts: Path, repo: Path) -> dict:
     lines.append("")
     lines.extend(_main_metrics_table(lm, ("Q", "I", "C", "S", "U", "CP")))
     lines.append("")
-    lines.append("注：prep 为渲染/分词/processor 与搬运的每调用耗时（I 的图像读取单独计入 4.2）；forward 为模型前向（含 logit 提取），batch size = 1，已预热并同步。I 的总预处理 = 图像读取（PIL）+ 官方 processor；Q/U 复用了 2 次常量提示调用（每样本摊销耗时见 artifacts）；S 无独立模型调用，其延迟/显存不单列。显存峰值为当前条件下的 GPU 峰值（含模型权重基线）；不同条件 batch 相同（batch=1），但 I 含图像 Token，显存/延迟仍不可简单等同。失败仅做技术性重试（最多 2 次）；不按预测或标签重试；失败数与完整配对数见上表，不做静默删除。")
+    lines.append("注：prep 为渲染/分词/processor 与搬运的每调用耗时（I 的图像读取单独计入 4.2）；forward 为模型前向（含 logit 提取），batch size = 1，已预热并同步。I 的总预处理 = 图像读取（PIL）+ 官方 processor；Q/U 复用了 2 次常量提示调用（每样本摊销耗时见 artifacts）；S 无独立模型调用，其延迟/显存不单列。表内显存峰值为 `torch.cuda.max_memory_allocated`（峰值 allocated，含模型权重基线）；`peak reserved` 因 allocator 缓存可更高（本试验 I/C/U/CP 约 41.16 GiB，Q 约 15.71 GiB，见 artifacts）。不同条件 batch 相同（batch=1），但 I 含图像 Token，显存/延迟仍不可简单等同。失败仅做技术性重试（最多 2 次）；不按预测或标签重试；失败数与完整配对数见上表，不做静默删除。")
     lines.append("")
     lines.append("**Q/U 常数输入说明：** Q 与 U 的提示在所有样本上完全相同，语义分数为常数；因此 BA 按两类平衡为 0.5、AUROC 按平局/常数约定为 0.5（不作为模型能力结论），其“翻转率”仅反映选项顺序敏感性。Q/U 各只调用 2 次，按样本复用。")
     lines.append("")
@@ -460,7 +460,7 @@ def generate_report(data: Path, artifacts: Path, repo: Path) -> dict:
     lines.append("| 项 | 值 |")
     lines.append("|---|---|")
     lines.append(f"| GPU | {env.get('gpu_name', 'NA')} |")
-    lines.append(f"| 起始空闲显存 | {env.get('cuda_mem_free_gib_at_start', 'NA')} GiB |")
+    lines.append(f"| 测试开始时显存空闲（torch 报告） | {env.get('cuda_mem_free_gib_at_start', 'NA')} GiB |")
     lines.append(f"| 驱动 | {env.get('nvidia_smi', 'NA').split(',')[-1].strip() if env.get('nvidia_smi') else 'NA'} |")
     lines.append(f"| CUDA (torch) | {env.get('cuda_runtime', 'NA')} |")
     lines.append(f"| PyTorch | {env.get('torch', 'NA')} |")
@@ -468,7 +468,7 @@ def generate_report(data: Path, artifacts: Path, repo: Path) -> dict:
     lines.append(f"| Python | {env.get('python', 'NA')} |")
     lines.append(f"| Lingshu 修订 | ModelScope `{MODEL_SPECS['lingshu']['modelscope_revision']}` / HF `{MODEL_SPECS['lingshu']['hf_revision']}` |")
     lines.append(f"| Qwen 修订 | ModelScope `{MODEL_SPECS['qwen']['modelscope_revision']}` / HF `{MODEL_SPECS['qwen']['hf_revision']}` |")
-    lines.append(f"| 数据源 SHA-256 | 见 `artifacts/runs/protocol_freeze_public.json` 与 `data/isic_manifest.json`（公开摘要）；官方 zip/CSV 哈希已校验 |")
+    lines.append(f"| 数据源 SHA-256 | 公开摘要见 `results/protocol_freeze_public.json`；完整 manifest 留在本地私有 `data/isic_manifest.json`；官方 zip/CSV 哈希已校验 |")
     lines.append(f"| 代码提交 | `{lm.get('git_commit')}` |")
     lines.append(f"| 冻结 SHA-256 | `{lm.get('freeze_sha256')}` |")
     lines.append("")
