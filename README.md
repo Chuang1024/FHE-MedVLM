@@ -1,5 +1,12 @@
 # MedVeil
 
+**[Route A · Lingshu-32B](route_a/README.md)** tests two independent encrypted
+projections from the original checkpoint with streamed public weights.
+See the [PRO 6000 task for dsh](route_a/DSH.md) for the path to end-to-end
+generation and the remaining work.
+
+## Earlier prototypes
+
 Single-server homomorphic inference for a small vision-language model.
 A shared encoder produces 16 pooled visual tokens and two attribute tokens.
 The decoder combines them with eight text positions to predict 32 next-token scores.
