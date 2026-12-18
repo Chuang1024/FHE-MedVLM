@@ -2,10 +2,10 @@
 
 Updated: 2026-12-18 (Asia/Shanghai), second milestone.  Branch: `route-a/pro6000`.
 **Latest verified code commit: `bef77c48e718a893403ee2294cd7df3863638c83`**
-(pushed to `origin/route-a/pro6000`; `git ls-remote` matched it at handoff).
-The current remote HEAD adds only documentation commits on top of that code
-SHA (this HANDOFF and the `route_a/README.md` pointer); `git log -3` shows
-them.  The repository is `https://github.com/Chuang1024/FHE-MedVLM`.
+(pushed to `origin/route-a/pro6000`).  Commits after it add only the
+documentation, probe plans and summary artifacts described below; `git log`
+shows the exact HEAD.  The repository is
+`https://github.com/Chuang1024/FHE-MedVLM`.
 
 ## 1 · What the previous session left
 
