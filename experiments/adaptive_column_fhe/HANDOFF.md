@@ -1,7 +1,7 @@
 # HANDOFF · Route A / adaptive column-packed CKKS (Lingshu-32B)
 
 Updated: 2026-12-18 (Asia/Shanghai), second milestone.  Branch: `route-a/pro6000`.
-**Latest verified code commit: `5c57a19a139862c5c05f1136bed389836b918256`**
+**Latest verified code commit: `7a21ddced3104aca1b8ca2b75a9c498d44d906ab`**
 (pushed to `origin/route-a/pro6000`).  Commits after it add only
 documentation; `git log` shows the exact HEAD.  The repository is
 `https://github.com/Chuang1024/FHE-MedVLM`.
