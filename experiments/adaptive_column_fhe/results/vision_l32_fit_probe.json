@@ -20,7 +20,14 @@
    "norm1_in_17_ms_range": [0.684, 480.43], "norm1_in_17_absmax": 700.0,
    "norm1_in_18_ms_range": [0.554, 112466.74], "norm1_in_18_absmax": 11648.0
   },
-  "interpretation": "Deep blocks have large outlier tokens/channels (SiLU input |x| up to ~92; block-18 RMS values spanning ~2e5). A single per-block Chebyshev range does not cover this at deg<=31; per-token/per-channel range handling, clipping, or a different norm/activation approximation is needed before 32-block configs/plans."
+  "high_degree_probe": {
+   "block_17": {"norm_target_1e-3": {"norm1": "deg 60, nr 2, err 9.09e-4", "norm2": "deg 39, nr 3, err 8.36e-4"},
+                "gate_gmax_cal": 87.0},
+   "block_18": {"norm_target_1e-3": "fails up to degree 95", "norm_target_1e-2": "fails up to degree 95",
+                "gate_gmax_cal": 7.78125},
+   "note": "Higher polynomial degree does not rescue block18 norm over [1.9e-7,0.153]; block17 norm can be fitted at deg60 but its SiLU gmax is 87 (fit err 2e-3). Block18's activation gmax is small (7.78): the hard problem is RMSNorm dynamic range, not SiLU."
+  },
+  "interpretation": "Deep blocks have large outlier tokens/channels (SiLU input |x| up to ~92; block-18 RMS values spanning ~2e5). A single per-block Chebyshev range does not cover this at deg<=31 (or even deg95 for block18); per-token/per-channel range reduction/range handling, or a different norm/activation approximation, is needed before 32-block configs/plans."
  },
  "next": "introduce outlier-aware range handling (e.g. per-token RMS/activation scaling or split high/low range), fit blocks 17..31, then plan; independent of the multi-block plan entry-degree blocker"
 }
