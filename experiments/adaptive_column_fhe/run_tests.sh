@@ -8,4 +8,5 @@ PY="$PERSEUS_DIR/.venv/bin/python"
 exec "$PY" -m unittest -v \
   experiments.adaptive_column_fhe.tests.test_layout \
   experiments.adaptive_column_fhe.tests.test_fit \
-  experiments.adaptive_column_fhe.tests.test_circuit
+  experiments.adaptive_column_fhe.tests.test_circuit \
+  experiments.adaptive_column_fhe.tests.test_rope

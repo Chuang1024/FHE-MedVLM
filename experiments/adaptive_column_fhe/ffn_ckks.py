@@ -203,11 +203,13 @@ def prime_counts(client):
     return [int(x) for x in (v() if callable(v) else v)]
 
 
-def keygen_client(args, bundle: Path, out_dir: Path):
+def keygen_client(args, bundle: Path, out_dir: Path, rot_steps=None):
     """Fresh client secret, bundle for the evaluator, and the key manifest string."""
     from perseus import _pc
     cfg = make_config()
-    rot_steps = rotation_steps_for_b(int(getattr(args, "b", spec.B_DEFAULT)))
+    if rot_steps is None:
+        rot_steps = rotation_steps_for_b(int(getattr(args, "b", spec.B_DEFAULT)))
+    rot_steps = list(rot_steps)
     keys = make_keysource(rot_steps)
     kwargs = session_kwargs(args)
     t0 = time.perf_counter()
@@ -247,10 +249,12 @@ def keygen_client(args, bundle: Path, out_dir: Path):
     }
 
 
-def open_session(args, bundle: Path):
+def open_session(args, bundle: Path, rot_steps=None):
     from perseus import _pc
     cfg = make_config()
-    rot_steps = rotation_steps_for_b(int(getattr(args, "b", spec.B_DEFAULT)))
+    if rot_steps is None:
+        rot_steps = rotation_steps_for_b(int(getattr(args, "b", spec.B_DEFAULT)))
+    rot_steps = list(rot_steps)
     keys = make_keysource(rot_steps)
     kwargs = session_kwargs(args)
     t0 = time.perf_counter()
