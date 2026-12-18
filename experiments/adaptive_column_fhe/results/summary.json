@@ -1,0 +1,7651 @@
+{
+ "schema": "adaptive_column_fhe.public_summary.v1",
+ "generated_utc": "2026-12-18T09:07:48Z",
+ "model": "lingshu-medical-mllm/Lingshu-32B",
+ "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
+ "question": "Describe the visible colors briefly.",
+ "geometry": {
+  "M": 256,
+  "S": 32768,
+  "P": 128,
+  "input": 1280,
+  "hidden": 3456,
+  "output": 1280,
+  "input_packs": 10,
+  "hidden_packs": 27,
+  "output_packs": 10,
+  "BSGS_b": 8,
+  "term_count_three_linears": 103680
+ },
+ "security": {
+  "chain": "n32",
+  "preset": "n32_gpt2_decode",
+  "ring_degree_N": 65536,
+  "slots_used": 32768,
+  "real_payload": true,
+  "complex_packing_used": false,
+  "q_primes": 54,
+  "special_primes": 9,
+  "q_prime_bits": [
+   26.5,
+   28.0
+  ],
+  "special_prime_bits": [
+   27.94,
+   27.98
+  ],
+  "logQ_bits": 1453.7,
+  "logP_bits": 251.65,
+  "ckks_levels": 27,
+  "composite_degree": 2,
+  "scaling_bits": 54,
+  "first_mod_bits": 56,
+  "special_bits": 28,
+  "dnum": 6,
+  "secret": "uniform ternary (upstream ChainSpec::n32); sparse h-weight encapsulation key for export/encapsulation",
+  "keys": {
+   "relin": 1,
+   "rotation": 22,
+   "conjugation": 0,
+   "rotation_steps": [
+    256,
+    512,
+    768,
+    1024,
+    1280,
+    1536,
+    1792,
+    2048,
+    4096,
+    6144,
+    8192,
+    10240,
+    12288,
+    14336,
+    16384,
+    18432,
+    20480,
+    22528,
+    24576,
+    26624,
+    28672,
+    30720
+   ],
+   "bundle_bytes": 2022650839
+  },
+  "bootstrap": {
+   "configured_auto_bts_level": 44,
+   "executed": 0,
+   "evidence": "final ciphertext levels 40-42 are below level_limit 44"
+  },
+  "security_basis": "upstream pc-core ChainSpec::n32 declares Security::Classic128 with OpenFHE-compatible parameter generation at Perseus fdf599841c78d27ac921aef655f67bef02f6ff79; not independently audited",
+  "isolation": "two processes under the same OS account/filesystem; functional isolation only (evaluator receives public weights, public plan, evaluation bundle and ciphertext frames)"
+ },
+ "plan": {
+  "B": {
+   "degrees": [
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14,
+    14
+   ],
+   "degree_sum": 378,
+   "degree_max": 14,
+   "radius_margin": 1.02,
+   "val_F_rel_l2": 0.0014335934789951126,
+   "val_F_max_abs": 0.02312678185858097,
+   "val_Y_rel_l2": 0.001131095666226667,
+   "val_Y_max_per_image_rel_l2": 0.0012107414148433383,
+   "val_pass": true,
+   "test_seen_F_rel_l2": null,
+   "test_seen_Y_rel_l2": null,
+   "test_seen_Y_max_per_image_rel_l2": null
+  },
+  "C": {
+   "degrees": [
+    12,
+    12,
+    20,
+    16,
+    12,
+    20,
+    20,
+    24,
+    14,
+    20,
+    8,
+    28,
+    16,
+    16,
+    20,
+    10,
+    14,
+    20,
+    10,
+    16,
+    20,
+    16,
+    10,
+    10,
+    20,
+    8,
+    10
+   ],
+   "degree_sum": 422,
+   "degree_max": 28,
+   "radius_margin": 1.02,
+   "val_F_rel_l2": 0.0015612958656079632,
+   "val_F_max_abs": 0.023274784358028988,
+   "val_Y_rel_l2": 0.0012318519951169506,
+   "val_Y_max_per_image_rel_l2": 0.0016331912945549702,
+   "val_pass": true,
+   "test_seen_F_rel_l2": null,
+   "test_seen_Y_rel_l2": null,
+   "test_seen_Y_max_per_image_rel_l2": null
+  },
+  "D": {
+   "degrees": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    6,
+    4,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    6,
+    10,
+    8,
+    6,
+    8,
+    24
+   ],
+   "degree_sum": 158,
+   "degree_max": 24,
+   "radius_margin": 1.02,
+   "val_F_rel_l2": 0.001969609517922415,
+   "val_F_max_abs": 0.03123050180428777,
+   "val_Y_rel_l2": 0.001554008735755719,
+   "val_Y_max_per_image_rel_l2": 0.0016867928109129263,
+   "val_pass": true,
+   "test_seen_F_rel_l2": null,
+   "test_seen_Y_rel_l2": null,
+   "test_seen_Y_max_per_image_rel_l2": null
+  },
+  "D0": {
+   "degrees": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16
+   ],
+   "degree_sum": 432,
+   "degree_max": 16,
+   "radius_margin": 1.02,
+   "val_F_rel_l2": 0.0015709151068238787,
+   "val_F_max_abs": 0.02449015276254496,
+   "val_Y_rel_l2": 0.001239441512097272,
+   "val_Y_max_per_image_rel_l2": 0.0017341335522710805,
+   "val_pass": true,
+   "test_seen_F_rel_l2": null,
+   "test_seen_Y_rel_l2": null,
+   "test_seen_Y_max_per_image_rel_l2": null
+  },
+  "Dsafe": {
+   "degrees": [
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12,
+    24
+   ],
+   "degree_sum": 336,
+   "degree_max": 24,
+   "radius_margin": 1.25,
+   "val_F_rel_l2": 0.00044813461773770755,
+   "val_F_max_abs": 0.0127929702304872,
+   "val_Y_rel_l2": 0.00035357521601212097,
+   "val_Y_max_per_image_rel_l2": 0.0005040975459394937,
+   "val_pass": true,
+   "test_seen_F_rel_l2": 0.0021826326330376734,
+   "test_seen_Y_rel_l2": 0.0016908764792406012,
+   "test_seen_Y_max_per_image_rel_l2": 0.004668584615737405
+  }
+ },
+ "ffn": {
+  "B_test_v1": {
+   "variant": "B",
+   "images": [
+    "geometry_300",
+    "random_rgb_301",
+    "gradient_302",
+    "color_blocks_303"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 217.49797609820962,
+   "e2e_s": 212.64290519617498,
+   "counts_total": {
+    "ct_x_ct": 1160,
+    "rotations": 5156,
+    "add": 5924,
+    "ct_x_scalar": 872,
+    "sub": 268,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.3225834034383297,
+    "gate_up": 109.57479151152074,
+    "silu": 0.4217524975538254,
+    "down": 88.30786676518619,
+    "finalize": 0.008354851976037025,
+    "total": 198.63539563678205
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 50.976239662617445,
+     "online_wall_s": 52.008822271600366,
+     "import_s": 0.08596392907202244,
+     "client_encrypt_s": 0.7018098719418049,
+     "client_decrypt_s": 0.1982003841549158,
+     "export_s": 0.04660842381417751,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 73403020
+    },
+    {
+     "name": "random_rgb_301",
+     "compute_s": 49.263534750789404,
+     "online_wall_s": 50.137582616880536,
+     "import_s": 0.03090050257742405,
+     "client_encrypt_s": 0.5981028582900763,
+     "client_decrypt_s": 0.22200395725667477,
+     "export_s": 0.023040547966957092,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 73403020
+    },
+    {
+     "name": "gradient_302",
+     "compute_s": 49.45793838426471,
+     "online_wall_s": 50.33950146660209,
+     "import_s": 0.03532319515943527,
+     "client_encrypt_s": 0.6266358252614737,
+     "client_decrypt_s": 0.19610107690095901,
+     "export_s": 0.023502985015511513,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 73403020
+    },
+    {
+     "name": "color_blocks_303",
+     "compute_s": 49.46390709653497,
+     "online_wall_s": 50.45433184877038,
+     "import_s": 0.02891632355749607,
+     "client_encrypt_s": 0.6987351011484861,
+     "client_decrypt_s": 0.23263764008879662,
+     "export_s": 0.030135687440633774,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 73403020
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.00287480782081218,
+    "max_abs": 0.2291148346742844,
+    "rmse": 0.0016592090190609388,
+    "max_per_image_rel_l2": 0.003088874279457518,
+    "nonfinite": 0,
+    "max_abs_target": 16.715027919234764
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0022271017362106584,
+    "max_abs": 0.2291148346742844,
+    "rmse": 0.0016592090190609386,
+    "max_per_image_rel_l2": 0.0026054523791674434,
+    "nonfinite": 0,
+    "max_abs_target": 18.511902919234764
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025425890282045824,
+    "max_abs": 0.07675720460562374,
+    "rmse": 0.0018942496334003987,
+    "max_per_image_rel_l2": 0.002656700457486779,
+    "nonfinite": 0,
+    "max_abs_target": 18.511902919234764
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0023853536146970335,
+    "max_abs": 0.07015469902528793,
+    "rmse": 0.0013767181939962814,
+    "max_per_image_rel_l2": 0.002604615190439167,
+    "nonfinite": 0,
+    "max_abs_target": 16.715027919234764
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0033581871422069002,
+    "max_abs": 0.21764071250401784,
+    "rmse": 0.002501583346255388,
+    "max_per_image_rel_l2": 0.0036940161311483487,
+    "nonfinite": 0,
+    "max_abs_target": 18.5
+   },
+   "levels_y": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1400647680,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650843.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 4.62e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.418892046,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 5.85e-07,
+     "pk_s": 0.022506514,
+     "spru_s": 2.91e-07,
+     "total_s": 4.475885408
+    },
+    "keygen_s": 4.477997936308384,
+    "bundle_bytes": 2022650843,
+    "secret_sha256": "030518074fb361faba137afc90b04c1d95ec2016db13521546287522827b82ae"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.505296798422933,
+    "setup_seconds": [
+     4.505104897,
+     3.890212752
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "C_test_v1": {
+   "variant": "C",
+   "images": [
+    "geometry_300",
+    "random_rgb_301",
+    "gradient_302",
+    "color_blocks_303"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 229.10306020453572,
+   "e2e_s": 222.9971460979432,
+   "counts_total": {
+    "ct_x_ct": 1248,
+    "rotations": 5156,
+    "add": 6104,
+    "ct_x_scalar": 960,
+    "sub": 352,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.6885211244225502,
+    "gate_up": 109.7380512971431,
+    "silu": 0.3943905457854271,
+    "down": 96.92073769308627,
+    "finalize": 0.008709695190191269,
+    "total": 207.75047015957534
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 57.21212505735457,
+     "online_wall_s": 58.17312207445502,
+     "import_s": 0.03336094319820404,
+     "client_encrypt_s": 0.6905688419938087,
+     "client_decrypt_s": 0.19417656399309635,
+     "export_s": 0.04289066791534424,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "random_rgb_301",
+     "compute_s": 50.00764695927501,
+     "online_wall_s": 50.82223480194807,
+     "import_s": 0.028858082368969917,
+     "client_encrypt_s": 0.5663913767784834,
+     "client_decrypt_s": 0.1982193887233734,
+     "export_s": 0.021118994802236557,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "gradient_302",
+     "compute_s": 49.99640477076173,
+     "online_wall_s": 50.95567048341036,
+     "import_s": 0.03094097413122654,
+     "client_encrypt_s": 0.6793222203850746,
+     "client_decrypt_s": 0.22727682441473007,
+     "export_s": 0.021725693717598915,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "color_blocks_303",
+     "compute_s": 51.22160688787699,
+     "online_wall_s": 52.681403145194054,
+     "import_s": 0.028953049331903458,
+     "client_encrypt_s": 1.197113823145628,
+     "client_decrypt_s": 0.20066864229738712,
+     "export_s": 0.033060742542147636,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.002123399949083016,
+    "max_abs": 0.1412881781358415,
+    "rmse": 0.0012255303888789085,
+    "max_per_image_rel_l2": 0.0028507565099172025,
+    "nonfinite": 0,
+    "max_abs_target": 16.715027919234764
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0016449891638100466,
+    "max_abs": 0.1412881781358415,
+    "rmse": 0.0012255303888789085,
+    "max_per_image_rel_l2": 0.0017597804774399462,
+    "nonfinite": 0,
+    "max_abs_target": 18.511902919234764
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025425890282045824,
+    "max_abs": 0.07675720460562374,
+    "rmse": 0.0018942496334003987,
+    "max_per_image_rel_l2": 0.002656700457486779,
+    "nonfinite": 0,
+    "max_abs_target": 18.511902919234764
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0023853536146970335,
+    "max_abs": 0.07015469902528793,
+    "rmse": 0.0013767181939962814,
+    "max_per_image_rel_l2": 0.002604615190439167,
+    "nonfinite": 0,
+    "max_abs_target": 16.715027919234764
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0030319799640770436,
+    "max_abs": 0.15276230030610805,
+    "rmse": 0.0022585848444797124,
+    "max_per_image_rel_l2": 0.003190789199962435,
+    "nonfinite": 0,
+    "max_abs_target": 18.5
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1442807808,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650839.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 2.45e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 5.651676152,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 3.53e-07,
+     "pk_s": 0.022707412,
+     "spru_s": 3.2e-07,
+     "total_s": 5.7146142730000005
+    },
+    "keygen_s": 5.716192755848169,
+    "bundle_bytes": 2022650839,
+    "secret_sha256": "42874fee32ea6be525c253b80b5c9df5f2cc96c16cc5d6f8244457c33e0282ad"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.929131127893925,
+    "setup_seconds": [
+     4.928919998,
+     4.091919016
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "D_test_v1": {
+   "variant": "D",
+   "images": [
+    "geometry_300",
+    "random_rgb_301",
+    "gradient_302",
+    "color_blocks_303"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 187.62105350382626,
+   "e2e_s": 180.54566181264818,
+   "counts_total": {
+    "ct_x_ct": 692,
+    "rotations": 5156,
+    "add": 4816,
+    "ct_x_scalar": 432,
+    "sub": 84,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.3276948370039463,
+    "gate_up": 87.15622472763062,
+    "silu": 0.11109057441353798,
+    "down": 76.9853993318975,
+    "finalize": 0.008839691057801247,
+    "total": 164.5893075466156
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 45.53774050064385,
+     "online_wall_s": 47.01703206822276,
+     "import_s": 0.030494453385472298,
+     "client_encrypt_s": 1.2121778167784214,
+     "client_decrypt_s": 0.19240091927349567,
+     "export_s": 0.04421837814152241,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "random_rgb_301",
+     "compute_s": 38.84111996740103,
+     "online_wall_s": 39.77591869607568,
+     "import_s": 0.032190633937716484,
+     "client_encrypt_s": 0.6493048593401909,
+     "client_decrypt_s": 0.2312998753041029,
+     "export_s": 0.022003360092639923,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "gradient_302",
+     "compute_s": 40.67922520451248,
+     "online_wall_s": 41.51340437494218,
+     "import_s": 0.030780421569943428,
+     "client_encrypt_s": 0.5516547355800867,
+     "client_decrypt_s": 0.22978566214442253,
+     "export_s": 0.021958351135253906,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "color_blocks_303",
+     "compute_s": 40.26739397458732,
+     "online_wall_s": 41.22815932147205,
+     "import_s": 0.03775176778435707,
+     "client_encrypt_s": 0.7057744637131691,
+     "client_decrypt_s": 0.1968836598098278,
+     "export_s": 0.020355455577373505,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.006542201340248414,
+    "max_abs": 0.5353819869951615,
+    "rmse": 0.0037758626471198512,
+    "max_per_image_rel_l2": 0.02124735090478296,
+    "nonfinite": 0,
+    "max_abs_target": 16.715027919234764
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.005068216337115237,
+    "max_abs": 0.5353819869951615,
+    "rmse": 0.0037758626471198512,
+    "max_per_image_rel_l2": 0.012328447421807895,
+    "nonfinite": 0,
+    "max_abs_target": 18.511902919234764
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025425890282045824,
+    "max_abs": 0.07675720460562374,
+    "rmse": 0.0018942496334003987,
+    "max_per_image_rel_l2": 0.002656700457486779,
+    "nonfinite": 0,
+    "max_abs_target": 18.511902919234764
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0023853536146970335,
+    "max_abs": 0.07015469902528793,
+    "rmse": 0.0013767181939962814,
+    "max_per_image_rel_l2": 0.002604615190439167,
+    "nonfinite": 0,
+    "max_abs_target": 16.715027919234764
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.005685787274677696,
+    "max_abs": 0.5392758755414055,
+    "rmse": 0.004235461025360633,
+    "max_per_image_rel_l2": 0.01252695997124266,
+    "nonfinite": 0,
+    "max_abs_target": 18.5
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1437290496,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650835.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.12e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 6.7048526729999995,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 2.56e-07,
+     "pk_s": 0.014938501,
+     "spru_s": 1.74e-07,
+     "total_s": 6.745821283
+    },
+    "keygen_s": 6.747532686218619,
+    "bundle_bytes": 2022650835,
+    "secret_sha256": "2d2d022ebc7c55de2b2bf670e76d625318a51688d9b7c8300e55ba79523d997b"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 5.658992443233728,
+    "setup_seconds": [
+     5.658802227,
+     4.929890842
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "B_holdout2": {
+   "variant": "B",
+   "images": [
+    "geometry_400",
+    "random_rgb_401",
+    "gradient_402",
+    "checkerboard_403"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 183.3851290177554,
+   "e2e_s": 178.46684045903385,
+   "counts_total": {
+    "ct_x_ct": 1160,
+    "rotations": 5156,
+    "add": 5924,
+    "ct_x_scalar": 872,
+    "sub": 268,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.3260669130831957,
+    "gate_up": 86.71713651902974,
+    "silu": 0.2559980694204569,
+    "down": 74.65094123594463,
+    "finalize": 0.008282890543341637,
+    "total": 161.95847550593317
+   },
+   "per_image": [
+    {
+     "name": "geometry_400",
+     "compute_s": 44.43125672452152,
+     "online_wall_s": 46.151995135471225,
+     "import_s": 0.09869533963501453,
+     "client_encrypt_s": 1.375140817835927,
+     "client_decrypt_s": 0.1962593887001276,
+     "export_s": 0.050642864778637886,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 73403020
+    },
+    {
+     "name": "random_rgb_401",
+     "compute_s": 39.40866069123149,
+     "online_wall_s": 40.291218753904104,
+     "import_s": 0.0296674482524395,
+     "client_encrypt_s": 0.6322733368724585,
+     "client_decrypt_s": 0.19704609364271164,
+     "export_s": 0.023571183905005455,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 73403020
+    },
+    {
+     "name": "gradient_402",
+     "compute_s": 39.516158705577254,
+     "online_wall_s": 40.534204287454486,
+     "import_s": 0.02934247814118862,
+     "client_encrypt_s": 0.7336687799543142,
+     "client_decrypt_s": 0.2315625324845314,
+     "export_s": 0.023471791297197342,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 73403020
+    },
+    {
+     "name": "checkerboard_403",
+     "compute_s": 39.256013844162226,
+     "online_wall_s": 40.18306612223387,
+     "import_s": 0.028513405472040176,
+     "client_encrypt_s": 0.685748727992177,
+     "client_decrypt_s": 0.18988511711359024,
+     "export_s": 0.022905027493834496,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 73403020
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.05966174427014034,
+    "max_abs": 4.848892299401811,
+    "rmse": 0.03495761404118056,
+    "max_per_image_rel_l2": 0.06570811322634607,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.04704815969547868,
+    "max_abs": 4.848892299401811,
+    "rmse": 0.03495761404118056,
+    "max_per_image_rel_l2": 0.05579618403994243,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025631674637433067,
+    "max_abs": 0.11527159960103717,
+    "rmse": 0.001904478719261382,
+    "max_per_image_rel_l2": 0.0026933412544557023,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0024279288967999683,
+    "max_abs": 0.05934818957593535,
+    "rmse": 0.0014225967130538767,
+    "max_per_image_rel_l2": 0.002506927002384338,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.04734800366982894,
+    "max_abs": 4.885543698090684,
+    "rmse": 0.03517541151461302,
+    "max_per_image_rel_l2": 0.056137095851454766,
+    "nonfinite": 0,
+    "max_abs_target": 20.0
+   },
+   "levels_y": [
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40,
+    40
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1439281152,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650841.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.61e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.470718827,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 4.16e-07,
+     "pk_s": 0.021327483,
+     "spru_s": 2.21e-07,
+     "total_s": 4.530533007
+    },
+    "keygen_s": 4.532509433105588,
+    "bundle_bytes": 2022650841,
+    "secret_sha256": "9f1d5ffef15ff12c2ffa39c7ee60e1f883189332e1c0e2a8c8e3fbed6f2c81bd"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 5.312747277319431,
+    "setup_seconds": [
+     5.312506174,
+     4.611258155
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "C_holdout2": {
+   "variant": "C",
+   "images": [
+    "geometry_400",
+    "random_rgb_401",
+    "gradient_402",
+    "checkerboard_403"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 188.23047094978392,
+   "e2e_s": 183.7190722245723,
+   "counts_total": {
+    "ct_x_ct": 1248,
+    "rotations": 5156,
+    "add": 6104,
+    "ct_x_scalar": 960,
+    "sub": 352,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.3300603125244379,
+    "gate_up": 90.20548441447318,
+    "silu": 0.279869994148612,
+    "down": 78.85105715319514,
+    "finalize": 0.008699841797351837,
+    "total": 169.6752305123955
+   },
+   "per_image": [
+    {
+     "name": "geometry_400",
+     "compute_s": 47.3630609177053,
+     "online_wall_s": 48.398777762427926,
+     "import_s": 0.07250477932393551,
+     "client_encrypt_s": 0.6797386482357979,
+     "client_decrypt_s": 0.23396194353699684,
+     "export_s": 0.04951147362589836,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "random_rgb_401",
+     "compute_s": 38.51383962482214,
+     "online_wall_s": 39.542676243931055,
+     "import_s": 0.030568676069378853,
+     "client_encrypt_s": 0.7747761216014624,
+     "client_decrypt_s": 0.20121128112077713,
+     "export_s": 0.022280540317296982,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "gradient_402",
+     "compute_s": 44.4576248396188,
+     "online_wall_s": 45.42372376471758,
+     "import_s": 0.02923315390944481,
+     "client_encrypt_s": 0.703903092071414,
+     "client_decrypt_s": 0.2035209834575653,
+     "export_s": 0.029441695660352707,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "checkerboard_403",
+     "compute_s": 39.995781913399696,
+     "online_wall_s": 40.98226570896804,
+     "import_s": 0.03199784643948078,
+     "client_encrypt_s": 0.7003416083753109,
+     "client_decrypt_s": 0.23375612683594227,
+     "export_s": 0.02038821391761303,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.07764066814913886,
+    "max_abs": 6.353606357779727,
+    "rmse": 0.045492007386973995,
+    "max_per_image_rel_l2": 0.08550603522146397,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.06122601004430469,
+    "max_abs": 6.353606357779727,
+    "rmse": 0.045492007386973995,
+    "max_per_image_rel_l2": 0.07260763159197937,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025631674637433067,
+    "max_abs": 0.11527159960103717,
+    "rmse": 0.001904478719261382,
+    "max_per_image_rel_l2": 0.0026933412544557023,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0024279288967999683,
+    "max_abs": 0.05934818957593535,
+    "rmse": 0.0014225967130538767,
+    "max_per_image_rel_l2": 0.002506927002384338,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.061063985020403645,
+    "max_abs": 6.316954959090854,
+    "rmse": 0.045365181957683645,
+    "max_per_image_rel_l2": 0.07240453725803739,
+    "nonfinite": 0,
+    "max_abs_target": 20.0
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1390952448,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650857.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 4.16e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.140840002,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 4.6e-07,
+     "pk_s": 0.023892848,
+     "spru_s": 2.59e-07,
+     "total_s": 4.203197788
+    },
+    "keygen_s": 4.204963965341449,
+    "bundle_bytes": 2022650857,
+    "secret_sha256": "182e9c5ca61cf0c9b7941462319cd4651b9921ba62008e6ee09983753d9042a4"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.769452814012766,
+    "setup_seconds": [
+     4.769231664,
+     4.102144386
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "D_holdout2": {
+   "variant": "D",
+   "images": [
+    "geometry_400",
+    "random_rgb_401",
+    "gradient_402",
+    "checkerboard_403"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 175.66155426762998,
+   "e2e_s": 171.1447576507926,
+   "counts_total": {
+    "ct_x_ct": 692,
+    "rotations": 5156,
+    "add": 4816,
+    "ct_x_scalar": 432,
+    "sub": 84,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.323923384770751,
+    "gate_up": 86.67574503459036,
+    "silu": 0.11045831255614758,
+    "down": 70.22783212549984,
+    "finalize": 0.009155701845884323,
+    "total": 157.34717183560133
+   },
+   "per_image": [
+    {
+     "name": "geometry_400",
+     "compute_s": 44.099632600322366,
+     "online_wall_s": 45.130161829292774,
+     "import_s": 0.07828962616622448,
+     "client_encrypt_s": 0.6986694652587175,
+     "client_decrypt_s": 0.21294150687754154,
+     "export_s": 0.04062863066792488,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "random_rgb_401",
+     "compute_s": 38.257533011958,
+     "online_wall_s": 39.20577650144696,
+     "import_s": 0.02852243185043335,
+     "client_encrypt_s": 0.6550284512341022,
+     "client_decrypt_s": 0.24296139553189278,
+     "export_s": 0.021731210872530937,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "gradient_402",
+     "compute_s": 38.37672509625554,
+     "online_wall_s": 39.298329224810004,
+     "import_s": 0.029357288032770157,
+     "client_encrypt_s": 0.6417847238481045,
+     "client_decrypt_s": 0.2288231160491705,
+     "export_s": 0.02163900062441826,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "checkerboard_403",
+     "compute_s": 37.27154690399766,
+     "online_wall_s": 38.109661158174276,
+     "import_s": 0.028944602236151695,
+     "client_encrypt_s": 0.574133113026619,
+     "client_decrypt_s": 0.2124193888157606,
+     "export_s": 0.022617150098085403,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.009942794455553426,
+    "max_abs": 0.32357417267876043,
+    "rmse": 0.005825782925390981,
+    "max_per_image_rel_l2": 0.035313569398152354,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.00784070575017228,
+    "max_abs": 0.32357417267876,
+    "rmse": 0.005825782925390981,
+    "max_per_image_rel_l2": 0.020686157782206702,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025631674637433067,
+    "max_abs": 0.11527159960103717,
+    "rmse": 0.001904478719261382,
+    "max_per_image_rel_l2": 0.0026933412544557023,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0024279288967999683,
+    "max_abs": 0.05934818957593535,
+    "rmse": 0.0014225967130538767,
+    "max_per_image_rel_l2": 0.002506927002384338,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.008266284477563909,
+    "max_abs": 0.334654209646021,
+    "rmse": 0.006141123926212176,
+    "max_per_image_rel_l2": 0.020820906281658027,
+    "nonfinite": 0,
+    "max_abs_target": 20.0
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1379164160,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650837.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 2.28e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.174082495,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 3.63e-07,
+     "pk_s": 0.0221772,
+     "spru_s": 1.28e-07,
+     "total_s": 4.23427839
+    },
+    "keygen_s": 4.236024605110288,
+    "bundle_bytes": 2022650837,
+    "secret_sha256": "87fee07ff2606a169224eef963a7475aae70a5285b7e6667589f6cca985bf41f"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.733682036399841,
+    "setup_seconds": [
+     4.73348667,
+     4.128791525
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "Dsafe_holdout2": {
+   "variant": "Dsafe",
+   "images": [
+    "geometry_400",
+    "random_rgb_401",
+    "gradient_402",
+    "checkerboard_403"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 176.926490040496,
+   "e2e_s": 172.33022539317608,
+   "counts_total": {
+    "ct_x_ct": 1072,
+    "rotations": 5156,
+    "add": 5652,
+    "ct_x_scalar": 784,
+    "sub": 276,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.3241744749248028,
+    "gate_up": 88.46808741427958,
+    "silu": 0.23529044538736343,
+    "down": 69.34922708384693,
+    "finalize": 0.00889010913670063,
+    "total": 158.38572043925524
+   },
+   "per_image": [
+    {
+     "name": "geometry_400",
+     "compute_s": 43.38621209189296,
+     "online_wall_s": 44.4290539547801,
+     "import_s": 0.09282529912889004,
+     "client_encrypt_s": 0.6962319780141115,
+     "client_decrypt_s": 0.21415757946670055,
+     "export_s": 0.03962700627744198,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "random_rgb_401",
+     "compute_s": 36.25320232659578,
+     "online_wall_s": 37.18674275279045,
+     "import_s": 0.029581932350993156,
+     "client_encrypt_s": 0.6803208366036415,
+     "client_decrypt_s": 0.20234503597021103,
+     "export_s": 0.02129262126982212,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "gradient_402",
+     "compute_s": 38.19023031927645,
+     "online_wall_s": 39.183036202564836,
+     "import_s": 0.029714681208133698,
+     "client_encrypt_s": 0.753986431285739,
+     "client_decrypt_s": 0.1887081116437912,
+     "export_s": 0.020396659150719643,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "checkerboard_403",
+     "compute_s": 41.22404316440225,
+     "online_wall_s": 42.16697138175368,
+     "import_s": 0.029730984941124916,
+     "client_encrypt_s": 0.6769957318902016,
+     "client_decrypt_s": 0.20808319747447968,
+     "export_s": 0.028118303045630455,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.0028451805860510745,
+    "max_abs": 0.10546679541595311,
+    "rmse": 0.001667077052831185,
+    "max_per_image_rel_l2": 0.010336800070494541,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0022436573421136374,
+    "max_abs": 0.10546679541595338,
+    "rmse": 0.001667077052831185,
+    "max_per_image_rel_l2": 0.006055141999680249,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025631674637433067,
+    "max_abs": 0.11527159960103717,
+    "rmse": 0.001904478719261382,
+    "max_per_image_rel_l2": 0.0026933412544557023,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0024279288967999683,
+    "max_abs": 0.05934818957593535,
+    "rmse": 0.0014225967130538767,
+    "max_per_image_rel_l2": 0.002506927002384338,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0033914913919597606,
+    "max_abs": 0.11660084379280988,
+    "rmse": 0.002519580470432182,
+    "max_per_image_rel_l2": 0.006360934249778238,
+    "nonfinite": 0,
+    "max_abs_target": 20.0
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1394864128,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650850.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.22e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.253486676,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 2.88e-07,
+     "pk_s": 0.022330495,
+     "spru_s": 2.4e-07,
+     "total_s": 4.313353088
+    },
+    "keygen_s": 4.314795088022947,
+    "bundle_bytes": 2022650850,
+    "secret_sha256": "ec3d7b56c2acfd370a5d89399f9534137ebd422e64aa50fb07c5f7ddf95b903f"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.931429613381624,
+    "setup_seconds": [
+     4.931171451,
+     4.254970002
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "C_geom300_local": {
+   "variant": "C",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "local",
+   "wall_s": 56.63944817148149,
+   "e2e_s": null,
+   "counts_total": {
+    "ct_x_ct": 312,
+    "rotations": 1289,
+    "add": 1526,
+    "ct_x_scalar": 240,
+    "sub": 88,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.13571837916970253,
+    "gate_up": 22.45903774537146,
+    "silu": 0.07115490362048149,
+    "down": 21.94372107461095,
+    "finalize": 0.002316473051905632,
+    "total": 44.611968291923404
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 44.773115338757634,
+     "online_wall_s": null,
+     "import_s": 0.03144579194486141,
+     "client_encrypt_s": 0.7519124262034893,
+     "client_decrypt_s": 0.17355277203023434,
+     "export_s": 0.04396143741905689,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.0016405077459547336,
+    "max_abs": 0.013843719201259153,
+    "rmse": 0.0005040219403627546,
+    "max_per_image_rel_l2": 0.0016405077459547336,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0009518792992927288,
+    "max_abs": 0.013843719201259153,
+    "rmse": 0.0005040219403627548,
+    "max_per_image_rel_l2": 0.0009518792992927288,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0023127777245613855,
+    "max_abs": 0.056465531617757136,
+    "rmse": 0.001224384932581497,
+    "max_per_image_rel_l2": 0.0023127777245613855,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1992409088,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650850.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.04e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.211543132,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 4.33e-07,
+     "pk_s": 0.022192464,
+     "spru_s": 2.29e-07,
+     "total_s": 4.267824981
+    },
+    "keygen_s": 4.269254153594375,
+    "bundle_bytes": 2022650850,
+    "secret_sha256": "f49c874e4e2d37dbb5d8718670d4c29d6fc9f452fa9af7dbd9ccdbd63d489af1"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.983494095504284,
+    "setup_seconds": [
+     4.983290572,
+     4.288112867
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "C_geom300_isolated": {
+   "variant": "C",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 58.25522397644818,
+   "e2e_s": 53.735815988853574,
+   "counts_total": {
+    "ct_x_ct": 312,
+    "rotations": 1289,
+    "add": 1526,
+    "ct_x_scalar": 240,
+    "sub": 88,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.13620511442422867,
+    "gate_up": 22.0440885592252,
+    "silu": 0.07131722941994667,
+    "down": 22.744829297065735,
+    "finalize": 0.002486221492290497,
+    "total": 44.99894426763058
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 45.169769098982215,
+     "online_wall_s": 46.31237722747028,
+     "import_s": 0.03627893887460232,
+     "client_encrypt_s": 0.8485171217471361,
+     "client_decrypt_s": 0.21480510383844376,
+     "export_s": 0.04300696402788162,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.001640507746165298,
+    "max_abs": 0.01384371917471272,
+    "rmse": 0.0005040219404274472,
+    "max_per_image_rel_l2": 0.001640507746165298,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0009518792994149054,
+    "max_abs": 0.01384371917471272,
+    "rmse": 0.0005040219404274475,
+    "max_per_image_rel_l2": 0.0009518792994149054,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.002312777724736019,
+    "max_abs": 0.05646553158517165,
+    "rmse": 0.0012243849326739479,
+    "max_per_image_rel_l2": 0.002312777724736019,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 992276480,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650836.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.06e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.183119458,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 4.13e-07,
+     "pk_s": 0.022568644,
+     "spru_s": 2.53e-07,
+     "total_s": 4.241433277
+    },
+    "keygen_s": 4.24314302764833,
+    "bundle_bytes": 2022650836,
+    "secret_sha256": "9a94768b5d0e2226b810561851e85c5227be3f9f55e82d180401491be0527c05"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.738477576524019,
+    "setup_seconds": [
+     4.738225473,
+     4.075796085
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "D_T1_geom300": {
+   "variant": "D",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 1,
+   "mode": "isolated",
+   "wall_s": 43.02618524618447,
+   "e2e_s": 38.30907638557255,
+   "counts_total": {
+    "ct_x_ct": 173,
+    "rotations": 5189,
+    "add": 5364,
+    "ct_x_scalar": 108,
+    "sub": 21,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.13520222902297974,
+    "gate_up": 21.409333158284426,
+    "silu": 0.013176955282688141,
+    "down": 8.184753440320492,
+    "finalize": 0.001966957002878189,
+    "total": 29.74461385793984
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 29.93456074781716,
+     "online_wall_s": 30.966614361852407,
+     "import_s": 0.05028017610311508,
+     "client_encrypt_s": 0.7241747453808784,
+     "client_decrypt_s": 0.22005066834390163,
+     "export_s": 0.03754802420735359,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.021247350904730726,
+    "max_abs": 0.5353819869948548,
+    "rmse": 0.0065279368884285675,
+    "max_per_image_rel_l2": 0.021247350904730726,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.012328447421777588,
+    "max_abs": 0.5353819869948548,
+    "rmse": 0.0065279368884285675,
+    "max_per_image_rel_l2": 0.012328447421777588,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.01252695997121205,
+    "max_abs": 0.5392758755410989,
+    "rmse": 0.006631774803483272,
+    "max_per_image_rel_l2": 0.01252695997121205,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 986931200,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650838.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.78e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.373295114,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 4.99e-07,
+     "pk_s": 0.024252544,
+     "spru_s": 2.76e-07,
+     "total_s": 4.433754267
+    },
+    "keygen_s": 4.435649054124951,
+    "bundle_bytes": 2022650838,
+    "secret_sha256": "4027a2d702b005dc7d43d3fe6f68867f975071ce54f21947a4591981420a63dc"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.772145370021462,
+    "setup_seconds": [
+     4.771930023,
+     4.123421964
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "D_T9_geom300": {
+   "variant": "D",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 9,
+   "mode": "isolated",
+   "wall_s": 44.7628735024482,
+   "e2e_s": 40.24688897840679,
+   "counts_total": {
+    "ct_x_ct": 173,
+    "rotations": 1589,
+    "add": 1524,
+    "ct_x_scalar": 108,
+    "sub": 21,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.13385136425495148,
+    "gate_up": 22.39534640684724,
+    "silu": 0.013336287811398506,
+    "down": 9.24119939468801,
+    "finalize": 0.0019453223794698715,
+    "total": 31.785736018791795
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 31.98276637867093,
+     "online_wall_s": 33.08929677121341,
+     "import_s": 0.07155913300812244,
+     "client_encrypt_s": 0.7819875422865152,
+     "client_decrypt_s": 0.2330002263188362,
+     "export_s": 0.01998349092900753,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.02124735090487441,
+    "max_abs": 0.5353819869908267,
+    "rmse": 0.006527936888472713,
+    "max_per_image_rel_l2": 0.02124735090487441,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.012328447421860959,
+    "max_abs": 0.5353819869908267,
+    "rmse": 0.006527936888472713,
+    "max_per_image_rel_l2": 0.012328447421860959,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.012526959971308023,
+    "max_abs": 0.5392758755370708,
+    "rmse": 0.006631774803534081,
+    "max_per_image_rel_l2": 0.012526959971308023,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 985296896,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650850.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.56e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.234386963,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 6.48e-07,
+     "pk_s": 0.020181182,
+     "spru_s": 2.46e-07,
+     "total_s": 4.291929696
+    },
+    "keygen_s": 4.293639210984111,
+    "bundle_bytes": 2022650850,
+    "secret_sha256": "30a09f6d02ff4cb9bc3b12bf615b729c278700a751bbaf18f26eedc0d8111c7c"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.708932742476463,
+    "setup_seconds": [
+     4.70872296,
+     4.105536124
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "D_b16_T27_geom300": {
+   "variant": "D",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 16,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 84.0529038272798,
+   "e2e_s": 79.37124986387789,
+   "counts_total": {
+    "ct_x_ct": 173,
+    "rotations": 1073,
+    "add": 692,
+    "ct_x_scalar": 108,
+    "sub": 21,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.15873147174715996,
+    "gate_up": 47.231283159926534,
+    "silu": 0.02825603075325489,
+    "down": 22.847215132787824,
+    "finalize": 0.0024001318961381912,
+    "total": 70.26790462434292
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 70.46088845841587,
+     "online_wall_s": 71.63218613155186,
+     "import_s": 0.11121008358895779,
+     "client_encrypt_s": 0.8043517861515284,
+     "client_decrypt_s": 0.21458028070628643,
+     "export_s": 0.04115552268922329,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.02124735090486596,
+    "max_abs": 0.5353819870077172,
+    "rmse": 0.006527936888470117,
+    "max_per_image_rel_l2": 0.02124735090486596,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.012328447421856055,
+    "max_abs": 0.5353819870077172,
+    "rmse": 0.006527936888470116,
+    "max_per_image_rel_l2": 0.012328447421856055,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.012526959971288124,
+    "max_abs": 0.5392758755539613,
+    "rmse": 0.006631774803523549,
+    "max_per_image_rel_l2": 0.012526959971288124,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 59306999808,
+    "peak_used_bytes": 42668851200
+   },
+   "rss_peak_bytes": 987451392,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650844.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.16e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.328219843,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 4.24e-07,
+     "pk_s": 0.022505318,
+     "spru_s": 2.58e-07,
+     "total_s": 4.3880109990000005
+    },
+    "keygen_s": 4.389704188331962,
+    "bundle_bytes": 2022650844,
+    "secret_sha256": "9699bf8177bb22a207af98cd676fa2471132b2c4fff881bb682795fdd33cb0e1"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     2304,
+     2560,
+     2816,
+     3072,
+     3328,
+     3584,
+     3840,
+     4096,
+     8192,
+     12288,
+     16384,
+     20480,
+     24576,
+     28672
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 5.009848797693849,
+    "setup_seconds": [
+     5.009644925,
+     4.244176382
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     42078845440,
+     42078849024
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 32256.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 40129.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     2304,
+     2560,
+     2816,
+     3072,
+     3328,
+     3584,
+     3840,
+     4096,
+     8192,
+     12288,
+     16384,
+     20480,
+     24576,
+     28672
+    ]
+   }
+  },
+  "C_repeat1_geom300": {
+   "variant": "C",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 58.393151516094804,
+   "e2e_s": 53.58224714174867,
+   "counts_total": {
+    "ct_x_ct": 312,
+    "rotations": 1289,
+    "add": 1526,
+    "ct_x_scalar": 240,
+    "sub": 88,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.15355708822607994,
+    "gate_up": 22.125062258914113,
+    "silu": 0.07045583613216877,
+    "down": 22.593376303091645,
+    "finalize": 0.006564481183886528,
+    "total": 44.94903774745762
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 45.12480732798576,
+     "online_wall_s": 46.18703089654446,
+     "import_s": 0.03789414279162884,
+     "client_encrypt_s": 0.7602477557957172,
+     "client_decrypt_s": 0.22168945334851742,
+     "export_s": 0.04239221662282944,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.001640507746419573,
+    "max_abs": 0.013843719156660272,
+    "rmse": 0.0005040219405055696,
+    "max_per_image_rel_l2": 0.001640507746419573,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0009518792995624446,
+    "max_abs": 0.013843719156660272,
+    "rmse": 0.0005040219405055699,
+    "max_per_image_rel_l2": 0.0009518792995624446,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0023127777246019546,
+    "max_abs": 0.05646553171384383,
+    "rmse": 0.0012243849326029742,
+    "max_per_image_rel_l2": 0.0023127777246019546,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 986783744,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650852.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.39e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.456293023,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 3.79e-07,
+     "pk_s": 0.020508201,
+     "spru_s": 2.28e-07,
+     "total_s": 4.511690323
+    },
+    "keygen_s": 4.513306345790625,
+    "bundle_bytes": 2022650852,
+    "secret_sha256": "67a1a469c660a126c7597f115e18d883b5f9384d05e5bfa72ebe73e035205439"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.6631860435009,
+    "setup_seconds": [
+     4.662995415,
+     4.055970241
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "C_repeat2_geom300": {
+   "variant": "C",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 58.38219303265214,
+   "e2e_s": 53.62323118560016,
+   "counts_total": {
+    "ct_x_ct": 312,
+    "rotations": 1289,
+    "add": 1526,
+    "ct_x_scalar": 240,
+    "sub": 88,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.1356666535139084,
+    "gate_up": 21.860375504940748,
+    "silu": 0.07078654505312443,
+    "down": 22.290151450783014,
+    "finalize": 0.002375571057200432,
+    "total": 44.3593746162951
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 44.59088375791907,
+     "online_wall_s": 45.838093645870686,
+     "import_s": 0.20429788902401924,
+     "client_encrypt_s": 0.8465013112872839,
+     "client_decrypt_s": 0.1559191197156906,
+     "export_s": 0.04049156792461872,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.0016405077459835241,
+    "max_abs": 0.013843719189119086,
+    "rmse": 0.0005040219403715999,
+    "max_per_image_rel_l2": 0.0016405077459835241,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0009518792993094339,
+    "max_abs": 0.013843719189119086,
+    "rmse": 0.0005040219403716003,
+    "max_per_image_rel_l2": 0.0009518792993094339,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0023127777247298927,
+    "max_abs": 0.056465531669324776,
+    "rmse": 0.0012243849326707048,
+    "max_per_image_rel_l2": 0.0023127777247298927,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 985960448,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650856.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 5.11e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.405657035,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 3.6e-07,
+     "pk_s": 0.021788034,
+     "spru_s": 2.52e-07,
+     "total_s": 4.46561019
+    },
+    "keygen_s": 4.467477830126882,
+    "bundle_bytes": 2022650856,
+    "secret_sha256": "b8c1df06f552a40d7c2be11f8401a60046de4550b8d89c40db3c97ed59b81957"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.844782715663314,
+    "setup_seconds": [
+     4.844418254,
+     4.165590621
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "C_repeat3_geom300": {
+   "variant": "C",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 57.83764076419175,
+   "e2e_s": 53.142672119662166,
+   "counts_total": {
+    "ct_x_ct": 312,
+    "rotations": 1289,
+    "add": 1526,
+    "ct_x_scalar": 240,
+    "sub": 88,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.13305206038057804,
+    "gate_up": 21.79947881400585,
+    "silu": 0.07109850645065308,
+    "down": 21.958765488117933,
+    "finalize": 0.0022682249546051025,
+    "total": 43.964680939912796
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 44.12616841122508,
+     "online_wall_s": 45.207336120307446,
+     "import_s": 0.07740813307464123,
+     "client_encrypt_s": 0.7666122168302536,
+     "client_decrypt_s": 0.19422695599496365,
+     "export_s": 0.04292040318250656,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.0016405077462418626,
+    "max_abs": 0.01384371916182947,
+    "rmse": 0.0005040219404509706,
+    "max_per_image_rel_l2": 0.0016405077462418626,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0009518792994593308,
+    "max_abs": 0.01384371916182947,
+    "rmse": 0.0005040219404509709,
+    "max_per_image_rel_l2": 0.0009518792994593308,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0023127777247241273,
+    "max_abs": 0.05646553181171754,
+    "rmse": 0.0012243849326676525,
+    "max_per_image_rel_l2": 0.0023127777247241273,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 986308608,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650846.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.4e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.406662239,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 3.76e-07,
+     "pk_s": 0.022211874,
+     "spru_s": 2.55e-07,
+     "total_s": 4.466390782
+    },
+    "keygen_s": 4.468291318044066,
+    "bundle_bytes": 2022650846,
+    "secret_sha256": "8bdbbc5c1287425658cd526f5bf6da9622b6113c5493802241940e8fa0722d4f"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 5.050859475508332,
+    "setup_seconds": [
+     5.050591951,
+     4.403350447
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "C_test_v1_T1": {
+   "variant": "C",
+   "images": [
+    "geometry_300",
+    "random_rgb_301",
+    "gradient_302",
+    "color_blocks_303"
+   ],
+   "b": 8,
+   "T": 1,
+   "mode": "isolated",
+   "wall_s": 136.94397694058716,
+   "e2e_s": 132.31684578582644,
+   "counts_total": {
+    "ct_x_ct": 1248,
+    "rotations": 20756,
+    "add": 22744,
+    "ct_x_scalar": 960,
+    "sub": 352,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.33073530718684196,
+    "gate_up": 86.790392158553,
+    "silu": 0.10162763856351376,
+    "down": 31.495787851512432,
+    "finalize": 0.007875900715589523,
+    "total": 118.7270034942776
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 30.071870855987072,
+     "online_wall_s": 31.023847760632634,
+     "import_s": 0.03332922048866749,
+     "client_encrypt_s": 0.6832734905183315,
+     "client_decrypt_s": 0.19494690001010895,
+     "export_s": 0.04042729362845421,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "random_rgb_301",
+     "compute_s": 29.711607301607728,
+     "online_wall_s": 30.703710427507758,
+     "import_s": 0.036074234172701836,
+     "client_encrypt_s": 0.6693740971386433,
+     "client_decrypt_s": 0.25643714144825935,
+     "export_s": 0.030217653140425682,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "gradient_302",
+     "compute_s": 29.63065703958273,
+     "online_wall_s": 30.63849362358451,
+     "import_s": 0.029910003766417503,
+     "client_encrypt_s": 0.7465765476226807,
+     "client_decrypt_s": 0.20947613380849361,
+     "export_s": 0.021873898804187775,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "color_blocks_303",
+     "compute_s": 29.88175426237285,
+     "online_wall_s": 30.687530620023608,
+     "import_s": 0.029350392520427704,
+     "client_encrypt_s": 0.5783740822225809,
+     "client_decrypt_s": 0.17084228806197643,
+     "export_s": 0.02720959484577179,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.002123399949139036,
+    "max_abs": 0.14128817824865436,
+    "rmse": 0.0012255303889112405,
+    "max_per_image_rel_l2": 0.002850756510603568,
+    "nonfinite": 0,
+    "max_abs_target": 16.715027919234764
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0016449891638534446,
+    "max_abs": 0.14128817824865436,
+    "rmse": 0.0012255303889112405,
+    "max_per_image_rel_l2": 0.0017597804774854054,
+    "nonfinite": 0,
+    "max_abs_target": 18.511902919234764
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025425890282045824,
+    "max_abs": 0.07675720460562374,
+    "rmse": 0.0018942496334003987,
+    "max_per_image_rel_l2": 0.002656700457486779,
+    "nonfinite": 0,
+    "max_abs_target": 18.511902919234764
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0023853536146970335,
+    "max_abs": 0.07015469902528793,
+    "rmse": 0.0013767181939962814,
+    "max_per_image_rel_l2": 0.002604615190439167,
+    "nonfinite": 0,
+    "max_abs_target": 16.715027919234764
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0030319799641230602,
+    "max_abs": 0.15276230041892092,
+    "rmse": 0.0022585848445139914,
+    "max_per_image_rel_l2": 0.003190789199932728,
+    "nonfinite": 0,
+    "max_abs_target": 18.5
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1411563520,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650836.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 4.1e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.261095197,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 4.68e-07,
+     "pk_s": 0.022137697,
+     "spru_s": 2.44e-07,
+     "total_s": 4.329283792
+    },
+    "keygen_s": 4.331254355609417,
+    "bundle_bytes": 2022650836,
+    "secret_sha256": "525a5ab17ad73454e39d6a3448fbe894f15cc6bd93ea57878ddfe88d55ee1053"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.619863715022802,
+    "setup_seconds": [
+     4.619680818,
+     3.89908894
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "Dsafe_holdout2_T1": {
+   "variant": "Dsafe",
+   "images": [
+    "geometry_400",
+    "random_rgb_401",
+    "gradient_402",
+    "checkerboard_403"
+   ],
+   "b": 8,
+   "T": 1,
+   "mode": "isolated",
+   "wall_s": 141.16440691053867,
+   "e2e_s": 136.36865476332605,
+   "counts_total": {
+    "ct_x_ct": 1072,
+    "rotations": 20756,
+    "add": 22292,
+    "ct_x_scalar": 784,
+    "sub": 276,
+    "ct_x_pt": 414720,
+    "add_pt": 256
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.3304260615259409,
+    "gate_up": 89.082872627303,
+    "silu": 0.08741587772965431,
+    "down": 31.649755673483014,
+    "finalize": 0.007710237056016922,
+    "total": 121.15881939046085
+   },
+   "per_image": [
+    {
+     "name": "geometry_400",
+     "compute_s": 29.77994324080646,
+     "online_wall_s": 31.023401292040944,
+     "import_s": 0.14288551919162273,
+     "client_encrypt_s": 0.8443180620670319,
+     "client_decrypt_s": 0.21858229115605354,
+     "export_s": 0.03767217881977558,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "random_rgb_401",
+     "compute_s": 29.315525578334928,
+     "online_wall_s": 30.253578266128898,
+     "import_s": 0.05235019698739052,
+     "client_encrypt_s": 0.6695148777216673,
+     "client_decrypt_s": 0.18700714968144894,
+     "export_s": 0.029180463403463364,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "gradient_402",
+     "compute_s": 30.994053388014436,
+     "online_wall_s": 32.01071826182306,
+     "import_s": 0.029459046199917793,
+     "client_encrypt_s": 0.8066195696592331,
+     "client_decrypt_s": 0.1597649808973074,
+     "export_s": 0.020821277052164078,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    },
+    {
+     "name": "checkerboard_403",
+     "compute_s": 31.86397275328636,
+     "online_wall_s": 32.94774937070906,
+     "import_s": 0.031041759997606277,
+     "client_encrypt_s": 0.8179752044379711,
+     "client_decrypt_s": 0.21081694588065147,
+     "export_s": 0.02394270710647106,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.0028451805860407915,
+    "max_abs": 0.105466795390394,
+    "rmse": 0.00166707705282516,
+    "max_per_image_rel_l2": 0.01033680007047218,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.002243657342105528,
+    "max_abs": 0.10546679539039427,
+    "rmse": 0.00166707705282516,
+    "max_per_image_rel_l2": 0.00605514199966715,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.0025631674637433067,
+    "max_abs": 0.11527159960103717,
+    "rmse": 0.001904478719261382,
+    "max_per_image_rel_l2": 0.0026933412544557023,
+    "nonfinite": 0,
+    "max_abs_target": 19.884728400398963
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.0024279288967999683,
+    "max_abs": 0.05934818957593535,
+    "rmse": 0.0014225967130538767,
+    "max_per_image_rel_l2": 0.002506927002384338,
+    "nonfinite": 0,
+    "max_abs_target": 17.947228400398963
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0033914913917982158,
+    "max_abs": 0.11660084392192616,
+    "rmse": 0.0025195804703121677,
+    "max_per_image_rel_l2": 0.0063609342497557685,
+    "nonfinite": 0,
+    "max_abs_target": 20.0
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 1395945472,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650852.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.53e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.434002834,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 4.58e-07,
+     "pk_s": 0.022374196,
+     "spru_s": 2.26e-07,
+     "total_s": 4.494222886
+    },
+    "keygen_s": 4.496065068989992,
+    "bundle_bytes": 2022650852,
+    "secret_sha256": "3b9ca8c4dfdc9549b52885143e14ffbce840af55aeac42c1428442bdcc9834de"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.797930795699358,
+    "setup_seconds": [
+     4.797584604,
+     4.140163
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "recovery_src_geom300": {
+   "variant": "C",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 58.83809568360448,
+   "e2e_s": 54.303376980125904,
+   "counts_total": {
+    "ct_x_ct": 312,
+    "rotations": 1289,
+    "add": 1526,
+    "ct_x_scalar": 240,
+    "sub": 88,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.13951420783996582,
+    "gate_up": 22.759641114622355,
+    "silu": 0.07048492878675461,
+    "down": 22.117352109402418,
+    "finalize": 0.002270646393299103,
+    "total": 45.089284770190716
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 45.261910462751985,
+     "online_wall_s": 46.32574396394193,
+     "import_s": 0.07940290682017803,
+     "client_encrypt_s": 0.7264441065490246,
+     "client_decrypt_s": 0.21512846276164055,
+     "export_s": 0.042858025059103966,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.0016405077459949915,
+    "max_abs": 0.013843719175020586,
+    "rmse": 0.000504021940375123,
+    "max_per_image_rel_l2": 0.0016405077459949915,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0009518792993160876,
+    "max_abs": 0.013843719175020586,
+    "rmse": 0.0005040219403751233,
+    "max_per_image_rel_l2": 0.0009518792993160876,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.002312777724545506,
+    "max_abs": 0.05646553174809377,
+    "rmse": 0.0012243849325730904,
+    "max_per_image_rel_l2": 0.002312777724545506,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 987701248,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650846.0,
+     "ccmm_bytes": 0.0,
+     "ccmm_s": 3.72e-07,
+     "keys": 23.0,
+     "ksk_bytes": 1994334048.0,
+     "ksk_s": 4.254482341,
+     "other_bytes": 28311552.0,
+     "pcmm_bytes": 0.0,
+     "pcmm_s": 5.57e-07,
+     "pk_s": 0.024150229,
+     "spru_s": 2.65e-07,
+     "total_s": 4.319131653
+    },
+    "keygen_s": 4.320915635675192,
+    "bundle_bytes": 2022650846,
+    "secret_sha256": "58cb023fda47c91bcbd8b1bbb0c4aaf10e05985ec9cdba399b636de150867c2f"
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.88888331130147,
+    "setup_seconds": [
+     4.888672555,
+     4.085417897
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  },
+  "recovery_reuse_geom300": {
+   "variant": "C",
+   "images": [
+    "geometry_300"
+   ],
+   "b": 8,
+   "T": 27,
+   "mode": "isolated",
+   "wall_s": 54.63403322175145,
+   "e2e_s": 54.44580827280879,
+   "counts_total": {
+    "ct_x_ct": 312,
+    "rotations": 1289,
+    "add": 1526,
+    "ct_x_scalar": 240,
+    "sub": 88,
+    "ct_x_pt": 103680,
+    "add_pt": 64
+   },
+   "stage_timers_total": {
+    "rmsnorm": 0.13505882769823074,
+    "gate_up": 22.19537245295942,
+    "silu": 0.0704855639487505,
+    "down": 22.966583175584674,
+    "finalize": 0.0022629015147686005,
+    "total": 45.369785187765956
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "compute_s": 45.535304525867105,
+     "online_wall_s": 46.53562304377556,
+     "import_s": 0.09293877333402634,
+     "client_encrypt_s": 0.6936110127717257,
+     "client_decrypt_s": 0.17100905254483223,
+     "export_s": 0.04275967925786972,
+     "x_ct_bytes": 283117150,
+     "y_ct_bytes": 62917260
+    }
+   ],
+   "F_ckks_vs_exact": {
+    "rel_l2": 0.0016405077462299145,
+    "max_abs": 0.013843719144945865,
+    "rmse": 0.0005040219404472997,
+    "max_per_image_rel_l2": 0.0016405077462299145,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_exact": {
+    "rel_l2": 0.0009518792994523982,
+    "max_abs": 0.013843719144945865,
+    "rmse": 0.0005040219404472999,
+    "max_per_image_rel_l2": 0.0009518792994523982,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "Y_native_vs_exact": {
+    "rel_l2": 0.002129531020776116,
+    "max_abs": 0.05659064682806658,
+    "rmse": 0.0011275908173985591,
+    "max_per_image_rel_l2": 0.002129531020776116,
+    "nonfinite": 0,
+    "max_abs_target": 12.846841765127058
+   },
+   "F_native_vs_exact": {
+    "rel_l2": 0.00217763665952007,
+    "max_abs": 0.032150888690352986,
+    "rmse": 0.0006690469199202779,
+    "max_per_image_rel_l2": 0.00217763665952007,
+    "nonfinite": 0,
+    "max_abs_target": 11.244867836953933
+   },
+   "Y_ckks_vs_native": {
+    "rel_l2": 0.0023127777250911722,
+    "max_abs": 0.05646553184018188,
+    "rmse": 0.0012243849328619663,
+    "max_per_image_rel_l2": 0.0023127777250911722,
+    "nonfinite": 0,
+    "max_abs_target": 12.875
+   },
+   "levels_y": [
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42,
+    42
+   ],
+   "gpu": {
+    "available": true,
+    "total_bytes": 101975851008,
+    "min_free_bytes": 76218433536,
+    "peak_used_bytes": 25757417472
+   },
+   "rss_peak_bytes": 913592320,
+   "keygen": {
+    "keygen_stats": {
+     "bytes": 2022650846.0,
+     "keys": 0.0,
+     "reuse": 1.0
+    },
+    "keygen_s": 0.0,
+    "bundle_bytes": 2022650846,
+    "secret_sha256": null
+   },
+   "keygen_spec": {
+    "slots": 32768,
+    "prime_counts": [
+     54,
+     9,
+     9
+    ],
+    "params_hash": "d364d0968ad178ca",
+    "rotation_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ],
+    "conj": false,
+    "key_source_layout": "dense",
+    "chain": "n32",
+    "preset": "n32_gpt2_decode",
+    "config": {
+     "chain": {
+      "chain": "n32",
+      "ckks_complex": true,
+      "composite_degree": 2,
+      "logn": 16
+     },
+     "bts": {
+      "auto_bts_level": 44,
+      "bts_iterations": 1,
+      "bts_max_input_level": 48,
+      "correction_factor": 6,
+      "gpu_encode": true,
+      "raise_drop": "512:1",
+      "raise_drops": [
+       "1",
+       "3",
+       "5"
+      ],
+      "real": true,
+      "shift": true,
+      "sparse_auto": 2,
+      "sparse_b": true,
+      "sparse_bts_slots": [
+       "512",
+       "1"
+      ],
+      "sparse_ln_bts": false,
+      "sparse_sm_bts": false,
+      "spru": 64,
+      "stc_first": 2,
+      "stc_first_cf": 13,
+      "stc_first_routes": [
+       "dense"
+      ]
+     },
+     "mem": {
+      "fhe_pt_coeff_encode": false,
+      "fhe_stage_arena_gb": 24.0,
+      "kv_arena_gb": "24",
+      "rot_key_band": 32
+     },
+     "host": {
+      "malloc_arena_max": 2,
+      "omp_num_threads": 16
+     },
+     "model": {
+      "cache_read_level_k": 34,
+      "cache_read_level_v": 34,
+      "cheb_bsgs": true,
+      "cutmax_pair": true,
+      "cutmax_precise_scoped": true,
+      "cutmax_sparse_bts": false,
+      "cutmax_vec_bts_iters": 1,
+      "fhe_lmhead_cap": 44,
+      "fused_ln_var": false,
+      "fused_sm_den": false,
+      "gelu_fold": true,
+      "gpt2_fold_ln1": true,
+      "gpt2_fold_ln2": true,
+      "gpt2_fold_lnf": false,
+      "gpt2_packing": "cachemir_complex",
+      "impl_dead_ops": true,
+      "impl_scoped_names": false,
+      "kv_lanes": true,
+      "ladder_radix_bits": 3,
+      "ln_cheb": true,
+      "qkv_lanes": true,
+      "sm_cheb_gs": false,
+      "sm_den_recip": true,
+      "sm_fold": true,
+      "sm_gs_first": true,
+      "sm_hrs_pack": true,
+      "sm_periodic": 1
+     },
+     "quirks": {
+      "fakecap_landings": "0:32,1:14,256:22,512:24"
+     },
+     "exec": {
+      "gpt2_cache": true,
+      "gpt2_inference_mode": "sync",
+      "steps_t": 128
+     }
+    }
+   },
+   "session": {
+    "setup_s": 4.9563529174774885,
+    "setup_seconds": [
+     4.956119128,
+     4.330319407
+    ],
+    "n_keys": 23,
+    "arena_usage": [
+     25167411712,
+     25167415296
+    ],
+    "mem_report": "context 63.9 MB, ks_work 1890.0 MB, bconv_work 126.0 MB, scratch 504.0 MB, ct_pool 16128.0 MB, ks.plans 4.1 MB, keys 4347.0 MB, ks.groups 0.0 MB, ks.regen_a 189.0 MB, ops 14.5 MB, rescale 253.5 MB, relin.rr 1.0 MB, pt_store 445.5 MB, encode 3.5 MB, encrypt 31.5 MB, total 24001.5 MB",
+    "slots": 32768,
+    "log_n": 16,
+    "level_limit": 44,
+    "rot_steps": [
+     256,
+     512,
+     768,
+     1024,
+     1280,
+     1536,
+     1792,
+     2048,
+     4096,
+     6144,
+     8192,
+     10240,
+     12288,
+     14336,
+     16384,
+     18432,
+     20480,
+     22528,
+     24576,
+     26624,
+     28672,
+     30720
+    ]
+   }
+  }
+ },
+ "block0_partial": {
+  "numpy_test_v1": {
+   "mode": "numpy",
+   "images": [
+    "geometry_300",
+    "random_rgb_301",
+    "gradient_302",
+    "color_blocks_303"
+   ],
+   "counts_total": {
+    "rotations": 3240,
+    "ct_x_pt": 204840,
+    "add": 2804,
+    "ct_x_ct": 232,
+    "ct_x_scalar": 156,
+    "sub": 68,
+    "add_pt": 120
+   },
+   "timers": {
+    "patch": 4.055690279230475,
+    "norm1": 0.03897133655846119,
+    "qkv": 11.080475037917495
+   },
+   "patch_vs_exact": {
+    "rel_l2": 1.2954343432238244e-17,
+    "max_abs": 8.881784197001252e-16,
+    "rmse": 6.736785944748686e-18,
+    "max_per_image_rel_l2": 2.1839493022254928e-17,
+    "nonfinite": 0,
+    "max_abs_target": 16.02978661901784
+   },
+   "patch_vs_native": {
+    "rel_l2": 0.0026653140667537616,
+    "max_abs": 0.0423470021936474,
+    "rmse": 0.0013858850234409544,
+    "max_per_image_rel_l2": 0.004207383497203274,
+    "nonfinite": 0,
+    "max_abs_target": 16.0
+   },
+   "norm1_vs_exact": {
+    "rel_l2": 72.00044871776039,
+    "max_abs": 3091.974448790681,
+    "rmse": 17.332958426162634,
+    "max_per_image_rel_l2": 117.95041398846693,
+    "nonfinite": 0,
+    "max_abs_target": 6.159265521820101
+   },
+   "norm1_vs_native": {
+    "rel_l2": 71.98348639602158,
+    "max_abs": 3091.970832429113,
+    "rmse": 17.332958381835834,
+    "max_per_image_rel_l2": 117.95816074775591,
+    "nonfinite": 0,
+    "max_abs_target": 6.1875
+   },
+   "qkv_vs_exact": {
+    "rel_l2": 46.1826044378491,
+    "max_abs": 5652.760670771691,
+    "rmse": 23.80133691352764,
+    "max_per_image_rel_l2": 95.13566743409292,
+    "nonfinite": 0,
+    "max_abs_target": 5.282970964305073
+   },
+   "qkv_vs_native": {
+    "rel_l2": 46.17194015368773,
+    "max_abs": 5652.756364607094,
+    "rmse": 23.80133754191151,
+    "max_per_image_rel_l2": 95.14082828480186,
+    "nonfinite": 0,
+    "max_abs_target": 5.28125
+   }
+  },
+  "local_diag_val": {
+   "mode": "local",
+   "images": [
+    "color_blocks_200"
+   ],
+   "counts_total": {
+    "rotations": 810,
+    "ct_x_pt": 51210,
+    "add": 721,
+    "ct_x_ct": 66,
+    "ct_x_scalar": 47,
+    "sub": 21,
+    "add_pt": 30
+   },
+   "stage_timers_total": {
+    "patch": 4.264282029122114,
+    "norm1": 0.07337082922458649,
+    "qkv": 10.892513409256935
+   },
+   "per_image": [
+    {
+     "name": "color_blocks_200",
+     "client_encrypt_s": 0.6045919992029667,
+     "client_decrypt_s": 0.5030015856027603,
+     "import_s": 0.05783236399292946,
+     "compute_s": 15.250436590984464,
+     "export_s": 0.200939130038023,
+     "timers": {
+      "patch": 4.264282029122114,
+      "norm1": 0.07337082922458649,
+      "qkv": 10.892513409256935
+     },
+     "levels": {
+      "x": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "patch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "norm1": [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      "qkv": [
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34
+      ]
+     },
+     "x_ct_bytes": 283117150,
+     "qkv_ct_bytes": 314580900,
+     "gpu": {
+      "available": true,
+      "total_bytes": 101975851008,
+      "min_free_bytes": 76218433536,
+      "peak_used_bytes": 25757417472
+     }
+    }
+   ],
+   "patch_vs_exact": {
+    "rel_l2": 1.4073948473703818e-11,
+    "max_abs": 8.164897091766932e-10,
+    "rmse": 5.134974839510177e-12,
+    "max_per_image_rel_l2": 1.4073948473703818e-11,
+    "nonfinite": 0,
+    "max_abs_target": 9.6660091872164
+   },
+   "patch_vs_native": {
+    "rel_l2": 0.0024965508004006765,
+    "max_abs": 0.042347002196438055,
+    "rmse": 0.0009111713832060314,
+    "max_per_image_rel_l2": 0.0024965508004006765,
+    "nonfinite": 0,
+    "max_abs_target": 9.6875
+   },
+   "norm1_vs_exact": {
+    "rel_l2": 3.8487056462420834e-07,
+    "max_abs": 4.186809318795781e-06,
+    "rmse": 8.191940035602516e-08,
+    "max_per_image_rel_l2": 3.8487056462420834e-07,
+    "nonfinite": 0,
+    "max_abs_target": 6.146834505715283
+   },
+   "norm1_vs_native": {
+    "rel_l2": 0.003115873647579086,
+    "max_abs": 0.021833439975171842,
+    "rmse": 0.0006629818514795059,
+    "max_per_image_rel_l2": 0.003115873647579086,
+    "nonfinite": 0,
+    "max_abs_target": 6.125
+   },
+   "qkv_vs_exact": {
+    "rel_l2": 3.1692662441555357e-07,
+    "max_abs": 3.7786559774488637e-06,
+    "rmse": 1.6247288704663572e-07,
+    "max_per_image_rel_l2": 3.1692662441555357e-07,
+    "nonfinite": 0,
+    "max_abs_target": 5.282970964305073
+   },
+   "qkv_vs_native": {
+    "rel_l2": 0.002399338021584825,
+    "max_abs": 0.022955906403059778,
+    "rmse": 0.0012298171179696113,
+    "max_per_image_rel_l2": 0.002399338021584825,
+    "nonfinite": 0,
+    "max_abs_target": 5.28125
+   }
+  },
+  "isolated_test_v1": {
+   "mode": "isolated",
+   "images": [
+    "geometry_300",
+    "random_rgb_301",
+    "gradient_302",
+    "color_blocks_303"
+   ],
+   "counts_total": {
+    "rotations": 3240,
+    "ct_x_pt": 204840,
+    "add": 2884,
+    "ct_x_ct": 264,
+    "ct_x_scalar": 188,
+    "sub": 84,
+    "add_pt": 120
+   },
+   "stage_timers_total": {
+    "patch": 16.58213833346963,
+    "norm1": 0.2936943583190441,
+    "qkv": 43.56307725980878
+   },
+   "per_image": [
+    {
+     "name": "geometry_300",
+     "client_encrypt_s": 0.790732316672802,
+     "client_decrypt_s": 0.5768138580024242,
+     "import_s": 0.09790339320898056,
+     "compute_s": 14.793256284669042,
+     "export_s": 0.2081270832568407,
+     "timers": {
+      "patch": 4.136771477758884,
+      "norm1": 0.07338377088308334,
+      "qkv": 10.572152616456151
+     },
+     "levels": {
+      "x": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "patch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "norm1": [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      "qkv": [
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34
+      ]
+     },
+     "x_ct_bytes": 283117150,
+     "qkv_ct_bytes": 314580900,
+     "gpu": {
+      "available": true,
+      "total_bytes": 101975851008,
+      "min_free_bytes": 76218433536,
+      "peak_used_bytes": 25757417472
+     }
+    },
+    {
+     "name": "random_rgb_301",
+     "client_encrypt_s": 0.6664957534521818,
+     "client_decrypt_s": 0.48964371159672737,
+     "import_s": 0.030201787129044533,
+     "compute_s": 15.40043536759913,
+     "export_s": 0.18268145807087421,
+     "timers": {
+      "patch": 4.164902916178107,
+      "norm1": 0.07358393631875515,
+      "qkv": 11.154186874628067
+     },
+     "levels": {
+      "x": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "patch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "norm1": [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      "qkv": [
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34
+      ]
+     },
+     "x_ct_bytes": 283117150,
+     "qkv_ct_bytes": 314580900,
+     "gpu": {
+      "available": true,
+      "total_bytes": 101975851008,
+      "min_free_bytes": 76218433536,
+      "peak_used_bytes": 25757417472
+     }
+    },
+    {
+     "name": "gradient_302",
+     "client_encrypt_s": 0.6100694742053747,
+     "client_decrypt_s": 0.4618318732827902,
+     "import_s": 0.02938871830701828,
+     "compute_s": 15.698439763858914,
+     "export_s": 0.16002615168690681,
+     "timers": {
+      "patch": 4.228295564651489,
+      "norm1": 0.07334116101264954,
+      "qkv": 11.39095357991755
+     },
+     "levels": {
+      "x": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "patch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "norm1": [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      "qkv": [
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34
+      ]
+     },
+     "x_ct_bytes": 283117150,
+     "qkv_ct_bytes": 314580900,
+     "gpu": {
+      "available": true,
+      "total_bytes": 101975851008,
+      "min_free_bytes": 76218433536,
+      "peak_used_bytes": 25757417472
+     }
+    },
+    {
+     "name": "color_blocks_303",
+     "client_encrypt_s": 0.6927248891443014,
+     "client_decrypt_s": 0.46484287083148956,
+     "import_s": 0.02917657606303692,
+     "compute_s": 14.57764938659966,
+     "export_s": 0.1594257839024067,
+     "timers": {
+      "patch": 4.052168374881148,
+      "norm1": 0.07338549010455608,
+      "qkv": 10.44578418880701
+     },
+     "levels": {
+      "x": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "patch": [
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0,
+       0
+      ],
+      "norm1": [
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30,
+       30
+      ],
+      "qkv": [
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34,
+       34
+      ]
+     },
+     "x_ct_bytes": 283117150,
+     "qkv_ct_bytes": 314580900,
+     "gpu": {
+      "available": true,
+      "total_bytes": 101975851008,
+      "min_free_bytes": 76218433536,
+      "peak_used_bytes": 25757417472
+     }
+    }
+   ],
+   "qkv_vs_exact": {
+    "rel_l2": 3.682098866279777e-07,
+    "max_abs": 2.0697439499173242e-05,
+    "rmse": 1.897659881507644e-07,
+    "max_per_image_rel_l2": 7.165659834794741e-07,
+    "nonfinite": 0,
+    "max_abs_target": 5.282970964305073
+   },
+   "qkv_vs_native": {
+    "rel_l2": 0.0028811485177812042,
+    "max_abs": 0.030314880486181056,
+    "rmse": 0.001485213490094403,
+    "max_per_image_rel_l2": 0.004136891597770975,
+    "nonfinite": 0,
+    "max_abs_target": 5.28125
+   },
+   "native_qkv_vs_exact": {
+    "rel_l2": 0.0028818209907201407,
+    "max_abs": 0.030315005569537617,
+    "rmse": 0.001485217067324855,
+    "max_per_image_rel_l2": 0.004136819955293358,
+    "nonfinite": 0,
+    "max_abs_target": 5.282970964305073
+   }
+  }
+ },
+ "pure_column": {
+  "mode": "perseus",
+  "example": [
+   [
+    17.0,
+    17.0
+   ],
+   [
+    39.0,
+    39.0
+   ],
+   [
+    83.0,
+    83.0
+   ],
+   [
+    105.0,
+    105.0
+   ]
+  ],
+  "pure_column_example": {
+   "expected": [
+    [
+     17.0,
+     17.0
+    ],
+    [
+     39.0,
+     39.0
+    ],
+    [
+     83.0,
+     83.0
+    ],
+    [
+     105.0,
+     105.0
+    ]
+   ],
+   "broadcast_mult_pt": [
+    [
+     17.00000000000047,
+     17.00000000000047
+    ],
+    [
+     39.0000000000003,
+     39.0000000000003
+    ],
+    [
+     83.00000000000011,
+     83.00000000000011
+    ],
+    [
+     104.99999999999982,
+     104.99999999999982
+    ]
+   ],
+   "true_scalar_mult": [
+    [
+     17.00000000000047,
+     17.00000000000047
+    ],
+    [
+     39.0000000000003,
+     39.0000000000003
+    ],
+    [
+     83.00000000000011,
+     83.00000000000011
+    ],
+    [
+     104.99999999999982,
+     104.99999999999982
+    ]
+   ],
+   "max_abs_broadcast": 4.689582056016661e-13,
+   "max_abs_scalar": 4.689582056016661e-13,
+   "rotations": 0,
+   "ct_x_pt": 4,
+   "ct_x_scalar": 4,
+   "ct_x_ct": 0,
+   "broadcast_times_s": [
+    0.0757356733083725,
+    0.0005690380930900574
+   ],
+   "scalar_times_s": [
+    0.00012479722499847412,
+    0.00011629052460193634
+   ],
+   "keygen_s": 0.28788105212152004,
+   "setup_s": 0.9164935033768415,
+   "keygen_stats": {
+    "bytes": 115022123.0,
+    "ccmm_bytes": 0.0,
+    "ccmm_s": 4.58e-07,
+    "keys": 1.0,
+    "ksk_bytes": 86710176.0,
+    "ksk_s": 0.218309834,
+    "other_bytes": 28311552.0,
+    "pcmm_bytes": 0.0,
+    "pcmm_s": 3.76e-07,
+    "pk_s": 0.022377793,
+    "spru_s": 2.24e-07,
+    "total_s": 0.286386068
+   },
+   "rot_keys_loaded": [],
+   "level_limit": 44,
+   "slots": 32768
+  },
+  "pure_column_256": {
+   "max_abs": 2.3157936705998296e-12,
+   "mults": 4,
+   "rotations": 0,
+   "keygen_s": 0.3623753394931555,
+   "rot_keys_loaded": [],
+   "gpu_peak_bytes": null
+  },
+  "hybrid_256": {
+   "max_abs": 1.5047234569465218e-09,
+   "mults": 128,
+   "rotations": 22,
+   "ct_x_ct": 0,
+   "time_s": 0.03721601888537407,
+   "import_s": 0.08247328363358974,
+   "keygen_s": 6.189616771414876,
+   "rot_keys_loaded": 22
+  }
+ },
+ "recovery": {
+  "what": "fresh client+server processes reusing the saved client secret and evaluation bundle; re-execution from the client-encrypted input is the recovery boundary (no mid-circuit checkpoint)",
+  "compare_src_vs_reuse": {
+   "Y": {
+    "max_abs": 3.874145448889976e-10,
+    "rel_l2": 8.480101140815836e-11,
+    "rmse": 4.48943646008117e-11
+   },
+   "F": {
+    "max_abs": 3.874145448889976e-10,
+    "rel_l2": 1.4619517435484408e-10,
+    "rmse": 4.489436458745972e-11
+   },
+   "images": [
+    "geometry_300"
+   ]
+  },
+  "source_keygen": {
+   "keygen_stats": {
+    "bytes": 2022650846.0,
+    "ccmm_bytes": 0.0,
+    "ccmm_s": 3.72e-07,
+    "keys": 23.0,
+    "ksk_bytes": 1994334048.0,
+    "ksk_s": 4.254482341,
+    "other_bytes": 28311552.0,
+    "pcmm_bytes": 0.0,
+    "pcmm_s": 5.57e-07,
+    "pk_s": 0.024150229,
+    "spru_s": 2.65e-07,
+    "total_s": 4.319131653
+   },
+   "keygen_s": 4.320915635675192,
+   "bundle_bytes": 2022650846,
+   "secret_sha256": "58cb023fda47c91bcbd8b1bbb0c4aaf10e05985ec9cdba399b636de150867c2f"
+  },
+  "reuse_keygen": {
+   "keygen_stats": {
+    "bytes": 2022650846.0,
+    "keys": 0.0,
+    "reuse": 1.0
+   },
+   "keygen_s": 0.0,
+   "bundle_bytes": 2022650846,
+   "secret_sha256": null
+  }
+ },
+ "baseline_route_a": {
+  "old_gpu_full": [
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "bf16",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     1024
+    ],
+    "full_projection": true,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.0,
+     "rmse": 0.0
+    },
+    "ckks_error": {
+     "max_abs": 3.676614568348668e-12,
+     "rmse": 6.619063707806606e-13
+    },
+    "total_error": {
+     "max_abs": 3.676614568348668e-12,
+     "rmse": 6.619063707806606e-13
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.592649489175528,
+    "online_s": 1.934209587983787,
+    "tile_compute_export_s": 0.7505447864532471,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 872423840
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "coeff16",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.00015912106729532027,
+     "rmse": 7.661958179789409e-05
+    },
+    "ckks_error": {
+     "max_abs": 2.1930235405420717e-12,
+     "rmse": 8.646006330185937e-13
+    },
+    "total_error": {
+     "max_abs": 0.00015912106689253136,
+     "rmse": 7.66195816344184e-05
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 655370,
+    "setup_s": 6.574627289082855,
+    "online_s": 0.5839382102712989,
+    "tile_compute_export_s": 0.13621866377070546,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 27263245
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "coeff16",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     1024
+    ],
+    "full_projection": true,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.0006561834432907698,
+     "rmse": 0.00013133364088234605
+    },
+    "ckks_error": {
+     "max_abs": 3.2955860262973147e-12,
+     "rmse": 6.379365007462186e-13
+    },
+    "total_error": {
+     "max_abs": 0.0006561834432854408,
+     "rmse": 0.00013133364088090756
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 20971840,
+    "setup_s": 7.148402014747262,
+    "online_s": 2.8123371549881995,
+    "tile_compute_export_s": 1.8729262840934098,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 872423840
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "int8",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.05011945910001758,
+     "rmse": 0.02062667192190364
+    },
+    "ckks_error": {
+     "max_abs": 2.4797941478027496e-12,
+     "rmse": 8.97087902419708e-13
+    },
+    "total_error": {
+     "max_abs": 0.05011945909945181,
+     "rmse": 0.02062667192187497
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.682921526022255,
+    "online_s": 0.7124011139385402,
+    "tile_compute_export_s": 0.1171316709369421,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 27263245
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "int8",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     1024
+    ],
+    "full_projection": true,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.12249400174062863,
+     "rmse": 0.020608542256698677
+    },
+    "ckks_error": {
+     "max_abs": 2.864375403532904e-12,
+     "rmse": 6.344777345539516e-13
+    },
+    "total_error": {
+     "max_abs": 0.12249400174038083,
+     "rmse": 0.020608542256681392
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.610819817986339,
+    "online_s": 1.8139764540828764,
+    "tile_compute_export_s": 0.7478855326771736,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 872423840
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "bf16",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.0,
+     "rmse": 0.0
+    },
+    "ckks_error": {
+     "max_abs": 2.652988939644274e-12,
+     "rmse": 8.019826815238013e-13
+    },
+    "total_error": {
+     "max_abs": 2.652988939644274e-12,
+     "rmse": 8.019826815238013e-13
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.536601350642741,
+    "online_s": 1.0062615419737995,
+    "tile_compute_export_s": 0.2057271907106042,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 109052980
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "bf16",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     1280
+    ],
+    "full_projection": true,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.0,
+     "rmse": 0.0
+    },
+    "ckks_error": {
+     "max_abs": 3.870792575355608e-12,
+     "rmse": 6.075438604338435e-13
+    },
+    "total_error": {
+     "max_abs": 3.870792575355608e-12,
+     "rmse": 6.075438604338435e-13
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.644650642760098,
+    "online_s": 7.755923353135586,
+    "tile_compute_export_s": 3.844920851290226,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 4362119200
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "coeff16",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 5.650059386397288e-05,
+     "rmse": 2.6068853183744247e-05
+    },
+    "ckks_error": {
+     "max_abs": 2.0317081350640365e-12,
+     "rmse": 8.084349883152915e-13
+    },
+    "total_error": {
+     "max_abs": 5.650059425965637e-05,
+     "rmse": 2.6068853225060898e-05
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 131074,
+    "setup_s": 6.842762193176895,
+    "online_s": 0.8935727667994797,
+    "tile_compute_export_s": 0.18055011657997966,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 109052980
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "coeff16",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     1280
+    ],
+    "full_projection": true,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.00010829348190100063,
+     "rmse": 2.975652415946685e-05
+    },
+    "ckks_error": {
+     "max_abs": 3.5018654642726688e-12,
+     "rmse": 6.432270285575274e-13
+    },
+    "total_error": {
+     "max_abs": 0.00010829348138041706,
+     "rmse": 2.9756524166619937e-05
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 5242960,
+    "setup_s": 6.566588446032256,
+    "online_s": 7.4019834361970425,
+    "tile_compute_export_s": 4.023352755233645,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 4362119200
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "int8",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.021577495928136736,
+     "rmse": 0.006247245626546472
+    },
+    "ckks_error": {
+     "max_abs": 1.8094969966853114e-12,
+     "rmse": 6.136542479644523e-13
+    },
+    "total_error": {
+     "max_abs": 0.021577495928115892,
+     "rmse": 0.006247245626583279
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.728489993140101,
+    "online_s": 1.04444810282439,
+    "tile_compute_export_s": 0.20713286008685827,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 109052980
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "int8",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     1280
+    ],
+    "full_projection": true,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.040629649924389555,
+     "rmse": 0.00616526898969005
+    },
+    "ckks_error": {
+     "max_abs": 3.3034686097721533e-12,
+     "rmse": 5.93340044015562e-13
+    },
+    "total_error": {
+     "max_abs": 0.04062964992440321,
+     "rmse": 0.006165268989694258
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.681575662922114,
+    "online_s": 7.42840076982975,
+    "tile_compute_export_s": 3.695761182811111,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 4362119200
+   }
+  ],
+  "new_gpu_full": [
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "bf16",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     1280
+    ],
+    "full_projection": true,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.0,
+     "rmse": 0.0
+    },
+    "ckks_error": {
+     "max_abs": 3.859801367411819e-12,
+     "rmse": 7.155613832732848e-13
+    },
+    "total_error": {
+     "max_abs": 3.859801367411819e-12,
+     "rmse": 7.155613832732848e-13
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 9.012501174584031,
+    "online_s": 9.347966894507408,
+    "tile_compute_export_s": 4.200279189273715,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 4362119200
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "coeff16",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     1280
+    ],
+    "full_projection": true,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.00010829348190100063,
+     "rmse": 2.975652415946685e-05
+    },
+    "ckks_error": {
+     "max_abs": 4.89253082491814e-12,
+     "rmse": 6.990560612073179e-13
+    },
+    "total_error": {
+     "max_abs": 0.00010829348207375133,
+     "rmse": 2.9756524177921542e-05
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 5242960,
+    "setup_s": 7.206783404573798,
+    "online_s": 9.27185095474124,
+    "tile_compute_export_s": 5.188630839809775,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 4362119200
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "int8",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     1280
+    ],
+    "full_projection": true,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.040629649924389555,
+     "rmse": 0.00616526898969005
+    },
+    "ckks_error": {
+     "max_abs": 3.994693464903776e-12,
+     "rmse": 6.503861001776521e-13
+    },
+    "total_error": {
+     "max_abs": 0.04062964992285223,
+     "rmse": 0.006165268989686005
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 7.02218746393919,
+    "online_s": 8.419550551101565,
+    "tile_compute_export_s": 3.9958655014634132,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 4362119200
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "bf16",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     1024
+    ],
+    "full_projection": true,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.0,
+     "rmse": 0.0
+    },
+    "ckks_error": {
+     "max_abs": 3.3573144264664734e-12,
+     "rmse": 7.596069267465178e-13
+    },
+    "total_error": {
+     "max_abs": 3.3573144264664734e-12,
+     "rmse": 7.596069267465178e-13
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 18.369209926575422,
+    "online_s": 6.3214513417333364,
+    "tile_compute_export_s": 2.940175937488675,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 872423840
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "coeff16",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     1024
+    ],
+    "full_projection": true,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.0006561834432907698,
+     "rmse": 0.00013133364088234605
+    },
+    "ckks_error": {
+     "max_abs": 3.2678304506816858e-12,
+     "rmse": 7.410594285276497e-13
+    },
+    "total_error": {
+     "max_abs": 0.0006561834415190759,
+     "rmse": 0.00013133364088521355
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 20971840,
+    "setup_s": 24.686110693961382,
+    "online_s": 10.085080031305552,
+    "tile_compute_export_s": 6.20968372002244,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 872423840
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "int8",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     1024
+    ],
+    "full_projection": true,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.12249400174062863,
+     "rmse": 0.020608542256698677
+    },
+    "ckks_error": {
+     "max_abs": 2.5091040356528538e-12,
+     "rmse": 7.256264025215067e-13
+    },
+    "total_error": {
+     "max_abs": 0.12249400174089553,
+     "rmse": 0.020608542256692796
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 23.21712091565132,
+    "online_s": 7.109599063172936,
+    "tile_compute_export_s": 2.664361109957099,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 872423840
+   }
+  ],
+  "new_gpu_smoke": [
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "bf16",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.0,
+     "rmse": 0.0
+    },
+    "ckks_error": {
+     "max_abs": 3.2355229606650937e-12,
+     "rmse": 7.435056254914575e-13
+    },
+    "total_error": {
+     "max_abs": 3.2355229606650937e-12,
+     "rmse": 7.435056254914575e-13
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 8.064708599820733,
+    "online_s": 1.2007535733282566,
+    "tile_compute_export_s": 0.21935215219855309,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 109052980
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "coeff16",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 5.650059386397288e-05,
+     "rmse": 2.6068853183744247e-05
+    },
+    "ckks_error": {
+     "max_abs": 1.5841772338376359e-12,
+     "rmse": 6.491507393176313e-13
+    },
+    "total_error": {
+     "max_abs": 5.650059466533186e-05,
+     "rmse": 2.6068853215554007e-05
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 131074,
+    "setup_s": 7.75471461750567,
+    "online_s": 0.8865874335169792,
+    "tile_compute_export_s": 0.21156807988882065,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 109052980
+   },
+   {
+    "stage": "patch",
+    "tensor": "visual.patch_embed.proj",
+    "backend": "perseus",
+    "mode": "int8",
+    "input": "synthetic",
+    "side": 28,
+    "evaluated": [
+     4,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+    "quant_error": {
+     "max_abs": 0.021577495928136736,
+     "rmse": 0.006247245626546472
+    },
+    "ckks_error": {
+     "max_abs": 2.7224403287284815e-12,
+     "rmse": 6.588109229843169e-13
+    },
+    "total_error": {
+     "max_abs": 0.021577495928271073,
+     "rmse": 0.006247245626474604
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.895069302991033,
+    "online_s": 0.8850417919456959,
+    "tile_compute_export_s": 0.21480150893330574,
+    "input_ct_bytes": 113246860,
+    "output_ct_bytes": 109052980
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "bf16",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.0,
+     "rmse": 0.0
+    },
+    "ckks_error": {
+     "max_abs": 1.8463008899516353e-12,
+     "rmse": 7.162524164023545e-13
+    },
+    "total_error": {
+     "max_abs": 1.8463008899516353e-12,
+     "rmse": 7.162524164023545e-13
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 6.999956091865897,
+    "online_s": 1.8047185987234116,
+    "tile_compute_export_s": 0.42213848792016506,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 27263245
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "coeff16",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.00015912106729532027,
+     "rmse": 7.661958179789409e-05
+    },
+    "ckks_error": {
+     "max_abs": 1.6564527527407336e-12,
+     "rmse": 6.853709421085556e-13
+    },
+    "total_error": {
+     "max_abs": 0.00015912106814930382,
+     "rmse": 7.661958198834596e-05
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 655370,
+    "setup_s": 24.082686357200146,
+    "online_s": 2.321144038811326,
+    "tile_compute_export_s": 0.6021404415369034,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 27263245
+   },
+   {
+    "stage": "k0",
+    "tensor": "model.layers.0.self_attn.k_proj",
+    "backend": "perseus",
+    "mode": "int8",
+    "input": "synthetic",
+    "side": null,
+    "evaluated": [
+     1,
+     16
+    ],
+    "full_projection": false,
+    "bf16_sha256": "011a137019d6ebe7c058e2bac13b1334242137d098ab5fcfc08d130cad3a6e11",
+    "quant_error": {
+     "max_abs": 0.05011945910001758,
+     "rmse": 0.02062667192190364
+    },
+    "ckks_error": {
+     "max_abs": 1.038613639536834e-12,
+     "rmse": 5.158193140412226e-13
+    },
+    "total_error": {
+     "max_abs": 0.05011945910016191,
+     "rmse": 0.020626671921738022
+    },
+    "slots": 32768,
+    "coeff_stream_bytes": 0,
+    "setup_s": 17.550528705120087,
+    "online_s": 0.856783851981163,
+    "tile_compute_export_s": 0.12633323669433594,
+    "input_ct_bytes": 141558575,
+    "output_ct_bytes": 27263245
+   }
+  ]
+ },
+ "capture": {
+  "main": {
+   "set": null,
+   "split": {
+    "calibration": [
+     "color_blocks_100",
+     "color_blocks_101",
+     "color_blocks_102",
+     "checkerboard_110",
+     "checkerboard_111",
+     "checkerboard_112",
+     "gradient_120",
+     "gradient_121",
+     "gradient_122",
+     "geometry_130",
+     "geometry_131",
+     "geometry_132",
+     "random_rgb_140",
+     "random_rgb_141",
+     "random_rgb_142",
+     "color_blocks_103"
+    ],
+    "validation": [
+     "color_blocks_200",
+     "checkerboard_201",
+     "gradient_202",
+     "random_rgb_203"
+    ],
+    "test": [
+     "geometry_300",
+     "random_rgb_301",
+     "gradient_302",
+     "color_blocks_303"
+    ]
+   },
+   "images": [
+    "color_blocks_100",
+    "color_blocks_101",
+    "color_blocks_102",
+    "checkerboard_110",
+    "checkerboard_111",
+    "checkerboard_112",
+    "gradient_120",
+    "gradient_121",
+    "gradient_122",
+    "geometry_130",
+    "geometry_131",
+    "geometry_132",
+    "random_rgb_140",
+    "random_rgb_141",
+    "random_rgb_142",
+    "color_blocks_103",
+    "color_blocks_200",
+    "checkerboard_201",
+    "gradient_202",
+    "random_rgb_203",
+    "geometry_300",
+    "random_rgb_301",
+    "gradient_302",
+    "color_blocks_303"
+   ],
+   "rgb_sha256": {
+    "color_blocks_100": "169af1abc324d3d786d010a910bc4f96573a7c8eb70c804c6f4da5c4a7f8dd37",
+    "color_blocks_101": "2fced677b8cfa43cf41788392cb0094fca9097298081c711e7b2a5e2742d18bd",
+    "color_blocks_102": "e4d964c397f48cb92a446f815a0331f7f7aad8ed5cf00817e0ce3283b0d9dce9",
+    "checkerboard_110": "483f57a1b9fcd5298cb69819a8a07c597cc7d8886f6ef683b082ea665d4b3dce",
+    "checkerboard_111": "b7ec2ba13e5ef187ddfa80ab1ac5747496d973fb78ba35a6af079ddda74e53b9",
+    "checkerboard_112": "9f5080305438ec593a06a14280a9c8ee51bfacebb34df57732a2e5eba6dc9b05",
+    "gradient_120": "b40c318708b3b3d43cf455db7fa54be90737c2b3975a782c0bce0d13bb4acb50",
+    "gradient_121": "dbe28b2556aa56944367aaee5def727bf511b14d86c223d4a737905f134b10ed",
+    "gradient_122": "c5d53ecc2e59c331857ce8a0b316071f6b2f1e15dcf52efbe0b182c2342f4f35",
+    "geometry_130": "27786db800305c23df5edd890c9a5fbc88bea1df4a9c9e337fa10373b3f63673",
+    "geometry_131": "13a6e5e593b4c2ccf21a6841362cba2d0288fb97829f4948846611f422bc0a20",
+    "geometry_132": "2af57b18c2befd348f49c10b2b98f12fc1f33ddd053657778ae6f8e4754c4866",
+    "random_rgb_140": "1181dce8cf9ec7c2be9cf425168e53752a7957926573d73cc86359e37ba057d3",
+    "random_rgb_141": "b8fd5526cb154c0370c9bf3d26719e8680134b855c17d0d5ccd8257779c990d0",
+    "random_rgb_142": "16120c7c36ac35e82fcf9d977fe172bd64a4483491f2cc689fbaba8f99d51ac9",
+    "color_blocks_103": "796d99815d64f990536cafe63ad53ab5c4b75e9bfcc04f32a709b38d030d6598",
+    "color_blocks_200": "1602f3f5bb012e4ccded18f5f0cc29b236fdc9bcdc6b3dadc66f685b9de1a6d0",
+    "checkerboard_201": "db9a11e4c896a6b85fb7dbedc0323642cd83409c2d92796cc32616fe6f39d6c2",
+    "gradient_202": "a9f6555aeb2ed93373790e2c18b9ad97fdda5a9fe1decc0e4a8b38f5b7ddc07e",
+    "random_rgb_203": "a4ad900d9b7f9df3619a37c5998715e82c970e98e96dc26b71b118413dae9809",
+    "geometry_300": "0199484e42f861afc959be2ff7288c91f6767b0c2951469ce833e0f4eee57b67",
+    "random_rgb_301": "f7e69d4c426815e092e5c5dfe6bbedc1193c1463c2b91cc43748dadaadfe282e",
+    "gradient_302": "c5d53ecc2e59c331857ce8a0b316071f6b2f1e15dcf52efbe0b182c2342f4f35",
+    "color_blocks_303": "b7a7fb723c039d145239e53453d03db85b6f19aa8926472505aaf6bdf561aeef"
+   },
+   "manifest_sha256": "272c11dcd5463899349417003e33a98d36c6f3943c585b72674ab5f888ffea8f"
+  },
+  "holdout2": {
+   "set": "holdout2",
+   "split": {
+    "calibration": [],
+    "validation": [],
+    "test": [
+     "geometry_400",
+     "random_rgb_401",
+     "gradient_402",
+     "checkerboard_403"
+    ]
+   },
+   "images": [
+    "geometry_400",
+    "random_rgb_401",
+    "gradient_402",
+    "checkerboard_403"
+   ],
+   "rgb_sha256": {
+    "geometry_400": "4276376ae0f036e687f4d1e83b2242d38315dc717ba06dc0fa717de81f8d2a81",
+    "random_rgb_401": "7d36c53b696f0d8da576a235c690b973f2db8e956c124591afd70ccc92cb0a07",
+    "gradient_402": "6685e9844190ad24c80c61012b7526583ec3bf6c99c1d898fef41393e0345ddb",
+    "checkerboard_403": "8cea36effaf35a965d80c930e3b183ba14ee22a4c0658dc1f11a9047c610e90b"
+   },
+   "manifest_sha256": "48c61c7a0e46d1b6879135c360535fa61e0b12bac1d14af292d3b136bb8bbaec"
+  },
+  "weights": {
+   "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
+   "patch_sha256": "032ac3808acb026c671e447ebfdf9cd87f8cfc0fded3677aa935faee89b4e30b",
+   "norm2_sha256": "f25244fa6922804d99ead5c9a7e06651d0b1277cfbac014e8952842d42c01bef"
+  }
+ },
+ "limitations": [
+  "Full vision block 0 (window permutation, 2-D RoPE, QK^T, window softmax, AV, output projection, residual) is not implemented in ciphertext; the partial chain stops after QKV.",
+  "The 32-block vision tower, merger, 64-layer language prefill, LM head and full-vocabulary first token are not reached.",
+  "No server-side encrypted row permutation for the window reorder; the partial chain is token-wise and compares native taps after a public client-side index conversion.",
+  "FFN weights are full FP64 from BF16 public weights (no int8/coeff16 quantization); routes A's quantized projections are separate.",
+  "FFN is short enough (~40-57 s/image) that no mid-circuit ciphertext checkpoint/resume is claimed; recovery is re-execution from the client-encrypted input with the saved client key/bundle (or fresh keys).",
+  "The exploratory 1% per-image Y gate was fixed before seeing test outputs; D failed test geometry_300; Dsafe was defined after seeing test and evaluated on a fresh holdout2."
+ ]
+}

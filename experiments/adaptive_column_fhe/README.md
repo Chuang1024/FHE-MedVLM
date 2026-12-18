@@ -1,0 +1,356 @@
+# Adaptive column-packed CKKS for Lingshu-32B vision block 0
+
+This directory is the continuation of the interrupted **Route A** work on
+single-GPU Lingshu-32B FHE inference.  It adds a self-contained experiment on
+the vision block-0 FFN: column packing, hybrid packing, range-sorted
+per-package SiLU approximation and chunked Down accumulation, evaluated with
+**real official weights, real visual activations and real Perseus GPU CKKS**.
+It also reaches a partial encrypted image → patch-embed → norm1 → QKV chain.
+
+The two older `route_a` projections (`patch`, `k0`) are unchanged; their GPU
+baseline was re-validated on the new machine (see [Baseline](#baseline)).
+
+## 1 · Status (2026-12-18)
+
+| Stage | Status | Evidence |
+|---|---|---|
+| Handoff of interrupted session | recovered locally; old server was shut down and unreachable | `work/route_a/handoff_20261218/` (private), old GPU JSONs preserved |
+| Environment rebuild | CUDA 13.2, Rust 1.99.1, uv, Perseus `fdf59984` built on a fresh RTX PRO 6000 96 GB | `route_a/check.py --perseus` pass; `route_a` unit tests pass |
+| `route_a` GPU baseline | `FULL=1` reproduced: patch and k0, bf16/coeff16/int8, 6/6 pass | `baseline_full.log`; CKKS max error ≤ 4.9e-12 |
+| Official vision block-0 activation capture | 24 images (16/4/4) + fresh 4-image holdout2 with official processor and HF 4.51.3 vision tower | `capture_block0_v1/`, `capture_holdout2_v1/` (private) |
+| Full block-0 FFN CKKS replay | **done** for B/C/D/Dsafe; client encrypts real X, evaluator runs norm2+Gate+Up+SiLU+Down+residual, client decrypts only Y | this README, `results/summary.json` |
+| Encrypted image → block 0 | **partial**: official pixel_values → patch embed → norm1 → QKV in one ciphertext chain; stops before window reorder/RoPE/QKᵀ/softmax/AV/proj/residual | `block0_partial.py` |
+| Pure-column zero-rotation control | **done** with real CKKS; `[1,3,7,9]×5 + [2,4,8,10]×6 = [17,39,83,105]` | `pure_column.py` |
+| Full vision block 0 / 32 blocks / merger / decoder / LM head / full-vocab first token | **not reached** | blockers in §7 |
+
+The farthest continuous ciphertext chain is: **official image preprocessing →
+encrypted pixel_values → patch projection → norm1 → QKV** (and, independently,
+the complete block-0 FFN replay from encrypted norm2 input to encrypted Y).
+The full-vocabulary first token was **not** produced.
+
+## 2 · Geometry, layout and circuit
+
+Fixed public geometry (`spec.py`): `M=256` visual patch tokens, `Perseus n32`
+real slots `S=32768`, hence `P=S/M=128` columns per ciphertext; input 1280 =
+10 packs, hidden 3456 = 27 packs, output 1280 = 10 packs, with **no padding**
+in the FFN.  Slot `l*M+t` holds token `t`, feature `l` of a pack.  The three
+linears contain exactly `10·27·128 + 10·27·128 + 27·10·128 = 103680`
+ciphertext × plaintext diagonal products.
+
+- **Linear kernel (BSGS, b=8).**  `R_k` rotates left by `k*M` slots
+  (`np.roll(x, -k*M)`), so `R_r(X_i)[lM+t] = X[t, i*P + (l+r) mod P]`.
+  With `D[o,i,r,l] = W[oP+l, iP + (l+r) mod P]` repeated over `M` rows,
+  `Y_o = Σ_{i,r} D[o,i,r] ⊙ R_r(X_i)`.  Writing `r=g·b+j`, the host
+  pre-rotates the diagonal by `-g·b` (a free plaintext permutation), the
+  device caches `R_j(X_i)` and evaluates
+  `Σ_g R_{g·b}( Σ_{i,j} R_{-g·b}(D) ⊙ R_j(X_i) )`.
+  `layout.py` verifies the direction, pack boundaries and padding against an
+  impulse, an asymmetric matrix and a random dense matrix; the task-book
+  `[1,3,7,9]×5 + [2,4,8,10]×6` example is an exact unit test.
+- **RMSNorm.**  Square each pack, reduce columns with
+  `rotate_and_sum(M, P*M)` (7 rotations per pack), sum the 10 packs, evaluate a
+  fitted Chebyshev rsqrt on the variance sum (the interval is scaled by 1280 so
+  `1/1280` and `eps=1e-6` are absorbed into the affine map), then multiply each
+  X pack by `r`.  `gamma` is folded into the Gate/Up input columns.
+  FFN norm2: degree 28, no Newton, measured relative rsqrt error 2.9e-5.
+  Norm1 (partial chain): degree 44 + one Newton step, fit interval
+  `[0.00374, 1.0439]`, measured relative error ≤ 9.1e-6 across calibration,
+  validation, test and holdout2.
+- **SiLU.**  `SiLU(x) = x/2 + Q(x²) = x·(1/2 + (x/R)·P((x/R)²))`; `P` is a
+  per-package Chebyshev series on `[0,1]`, total degree candidates
+  `2,4,6,8,10,12,14,16,20,24,28,32`.  The `1/R` is folded into Gate/Up rows and
+  biases and `R²` into Down columns, so no ciphertext scalar 1/R product is
+  needed.  Hidden channels are optionally sorted by their maximum |Gate| over
+  the planning split (calibration+validation) so each 128-channel package has a
+  tight range.
+- **Chunked Down.**  Gate/Up/SiLU·Up are computed for `T` hidden packages at a
+  time (`T=27` default, `T=1/9` swept); a chunk's hidden baby rotations are
+  cached, accumulated into all 10 Down output packs, and then released.  Bias
+  `bd` and residual `X` are added once at the end.
+- **Level budget.**  n32 has `level_limit=44`; final Y levels are 40 (B) and
+  42 (C/D), so **no reactive bootstrap fired**.  Counts per image (C):
+  103680 ct×pt, 1289 rotations (70 RMSNorm + 70 input-baby + 810 Gate/Up
+  giant + 189 Down baby + 150 Down giant), 312 ct×ct, 240 ct×scalar.
+
+## 3 · Model data and activation dataset
+
+- Model: `lingshu-medical-mllm/Lingshu-32B`, HF revision
+  `36b98277cacb60db86f34b75ce0540b1ea35183c` (immutable).
+- Metadata SHA-256: config `57495afd…`, preprocessor `549c1580…`, index
+  `c4702e2a…`; tokenizer `vocab.json`, `merges.txt`, `chat_template.json` read
+  at the same revision.  Only `visual.*` tensors were fetched (first block +
+  patch = 13 BF16 tensors, 42,691,597 B; all 390 visual tensors, 1.33 GB, for
+  reference completeness).  No 66.9 GB full checkpoint was downloaded.
+- The official HF 4.51.3 vision tower (only `visual.*`, block 0) was run on
+  GPU in a separate environment; hooks captured window-order `block_in`,
+  `norm1/norm2` inputs/outputs, QKV, attention-output projection, MLP
+  gate/up/down and block output.  The pure-NumPy `vision_ref` cross-check
+  differs by 0.25 % relative L2 (BF16 arithmetic vs FP64).
+- Images: deterministic synthetic families (color blocks, checkerboard,
+  gradient, geometry, random RGB) from `route_a.native.GENERATORS`:
+  calibration 16, validation 4, test 4 (split fixed before fitting), plus a
+  fresh holdout2 of 4 images (`geometry_400`, `random_rgb_401`, `gradient_402`,
+  `checkerboard_403`).  No patient data; public question
+  "Describe the visible colors briefly.".
+- Native BF16 vs exact FP64: `F` rel L2 ≈ 2.4e-3, `Y` rel L2 ≈ 2.5e-3
+  (validation/test/holdout2) — this is the BF16 arithmetic floor.
+
+## 4 · Plans and accuracy (exact plaintext mirror and real CKKS)
+
+Frozen validation gates: `F` rel L2 ≤ 2e-3, `F` max abs ≤ 0.10, per-image `Y`
+rel L2 ≤ 5e-3 (the task's exploratory 1 % gate is reported separately), all
+finite.  `B` = hybrid column packing, original channel order, uniform SiLU
+degree; `C` = original order, per-package greedy degree; `D` = range-sorted
+order, per-package greedy degree; `Dsafe` = range-sorted order, radius =
+planning max × 1.25, minimum degree 12.  `D0` (range-sorted, uniform degree 16)
+is a plaintext control.
+
+| plan | deg sum / max | val F rel L2 | val Y rel L2 | test_v1 F / Y | test_v1 max Y/img | holdout2 F / Y | holdout2 max Y/img |
+|---|---|---|---|---|---|---|---|
+| B | 378 / 14 | 1.434e-3 | 1.131e-3 | 2.875e-3 / 2.227e-3 | 0.261 % | 5.966e-2 / 4.705e-2 | **5.58 %** |
+| C | 422 / 28 | 1.561e-3 | 1.232e-3 | 2.123e-3 / 1.645e-3 | 0.176 % | 7.764e-2 / 6.123e-2 | **7.26 %** |
+| D | 158 / 24 | 1.970e-3 | 1.554e-3 | 6.542e-3 / 5.068e-3 | **1.233 %** | 9.943e-3 / 7.841e-3 | **2.07 %** |
+| Dsafe | 336 / 24 | 4.481e-4 | 3.536e-4 | 2.183e-3 / 1.691e-3 | 0.467 % | 2.845e-3 / 2.244e-3 | **0.606 %** |
+
+Interpretation:
+
+- **Range coverage dominates polynomial degree.**  `D`/`Dsafe` sort channels so
+  most packages have tight ranges; on unseen images, however, per-package
+  maxima can exceed the planning radius.  Original-order `B`/`C` fail holdout2
+  on `random_rgb_401` (only 3 packages exceed their radius by ≤ 19 %, yet
+  degree-14/28 extrapolation gives 5.6–7.3 % Y error).  `D` fails test
+  `geometry_300` (24 packages out of range, up to 2.11×) and holdout2
+  `geometry_400` (up to 2.11×).  The 25 % safety radius and minimum degree 12
+  (`Dsafe`) keep holdout2 within the 1 % exploratory gate even though
+  `geometry_400` still exceeds the radius by up to 1.72×.
+- `Dsafe` was defined **after** inspecting test_v1, so test_v1 for `Dsafe` is
+  not an independent result; the fresh holdout2 is the independent check.
+- Real CKKS matches the exact plaintext mirror to ~1e-7 relative for every run
+  (e.g. C geometry_300: mirror Y 9.518793e-4, local CKKS 9.518793e-4, isolated
+  CKKS 9.518793e-4; CKKS noise is negligible compared with the approximation
+  error).  All outputs are finite.
+
+### FFN CKKS runs (isolated client/evaluator)
+
+| run | images | F rel L2 | F max abs | Y rel L2 | Y max abs | max Y/img | wall / e2e |
+|---|---|---|---|---|---|---|---|
+| B test_v1 | 4 | 2.875e-3 | 0.229 | 2.227e-3 | 0.229 | 0.261 % | 217.5 s / 212.6 s |
+| C test_v1 | 4 | 2.123e-3 | 0.141 | 1.645e-3 | 0.141 | 0.176 % | 229.1 s / 223.0 s |
+| D test_v1 | 4 | 6.542e-3 | 0.535 | 5.068e-3 | 0.535 | 1.233 % | 187.6 s / 180.5 s |
+| B holdout2 | 4 | 5.966e-2 | 4.849 | 4.705e-2 | 4.849 | 5.58 % | 183.4 s / 178.5 s |
+| C holdout2 | 4 | 7.764e-2 | 6.354 | 6.123e-2 | 6.354 | 7.26 % | 188.2 s / 183.7 s |
+| D holdout2 | 4 | 9.943e-3 | 0.324 | 7.841e-3 | 0.324 | 2.07 % | 175.7 s / 171.1 s |
+| Dsafe holdout2 | 4 | 2.845e-3 | 0.105 | 2.244e-3 | 0.105 | 0.606 % | 176.9 s / 172.3 s |
+| C test_v1, T=1 | 4 | 2.123e-3 | 0.141 | 1.645e-3 | 0.141 | 0.176 % | **136.9 s / 132.3 s** |
+| Dsafe holdout2, T=1 | 4 | 2.845e-3 | 0.105 | 2.244e-3 | 0.105 | 0.606 % | **141.2 s / 136.4 s** |
+
+(CKKS `F`/`Y` errors equal the plaintext-mirror values; the table is filled
+from the run JSONs.  All four plans met the frozen **validation** gates.
+On held-out data the primary exploratory gate — per-image `Y` rel L2 ≤ 1 % —
+is met by B/C on test_v1 (max 0.261 % / 0.176 %) and by Dsafe on test_v1
+(seen; max 0.467 %) and on holdout2 (max 0.606 %).  It is not met by B/C on
+holdout2 (5.6 % / 7.3 %) or by D on either split (1.23 % / 2.07 %); Dsafe is
+the only variant that passes the per-image Y gate on the fresh holdout.  The stricter F metrics frozen at
+validation (`F` rel L2 ≤ 2e-3, `F` max abs ≤ 0.10) are slightly exceeded on
+unseen splits: B/C test F 2.1–2.9e-3, Dsafe test_seen F 2.18e-3/max 0.246 and
+holdout2 F 2.85e-3/max 0.105.  For scale, native BF16 holdout2 `F` is
+2.43e-3 / max 0.115; Dsafe is at the native-BF16 accuracy scale.  The
+per-image Y gate is the exploratory gate this work is judged against; the F
+targets are reported as a stricter validation-frozen diagnostic, not hidden.)
+
+Timing detail (isolated; keygen 4.3–6.4 s, session setup 4.7–5.0 s): under
+the fixed T=27 schedule per-image compute is 39–57 s (first image 5–7 s
+colder); under T=1 it is 29–32 s.  Client encryption 0.6–1.4 s (10 × 28.3 MB
+ciphertexts = 283 MB), import 0.03–0.15 s, export 0.04 s (10 × ~6.3 MB Y
+ciphertexts = 63 MB), client decryption 0.17–0.21 s.  Stage breakdown for C
+test at T=27: RMSNorm 0.69 s, Gate+Up 109.7 s, SiLU 0.39 s, Down 96.9 s for
+4 images; at T=1 the 4-image totals are RMSNorm 0.33 s, Gate+Up 86.8 s,
+SiLU 0.10 s, Down 31.5 s.  These are real GPU runs; no bootstrap was used.
+The T=27 labels in the main B/C/D tables are the fixed comparison schedule;
+the T=1 runs above are the latency-tuned versions with identical accuracy.
+
+### Schedule sweep and repeats
+
+| config | images | F/Y rel L2 | compute | wall | rotations | peak GPU | notes |
+|---|---|---|---|---|---|---|---|
+| C, b=8, T=27 | geometry_300 | 9.519e-4 / 9.519e-4 | 45.2 s | 58.3 s | 1289 | 25.76 GB | isolated; local mirror 44.8 s |
+| C, b=8, T=27 repeats 1/2/3 | geometry_300 | 9.519e-4 each | 45.12 / 44.59 / 44.13 s (median 44.59) | 58.39 / 58.38 / 57.84 s (median 58.38) | 1289 | 25.76 GB | warm; e2e 53.58 / 53.62 / 53.14 s; keygen 4.51 / 4.47 / 4.47 s; setup 4.66 / 4.84 / 5.05 s |
+| C, b=8, T=1 | test_v1 (4 images) | 2.123e-3 / 1.645e-3 | 29.8 s/image (118.7 s total) | 136.9 s/4 img | 5189/image | 25.76 GB | same accuracy as T=27 |
+| Dsafe, b=8, T=1 | holdout2 (4 images) | 2.845e-3 / 2.244e-3 | 30.3 s/image (121.2 s total) | 141.2 s/4 img | 5189/image | 25.76 GB | same accuracy as T=27 |
+| D, b=8, T=1 | geometry_300 | 2.125e-2 / 1.233e-2 | 29.9 s | 43.0 s | 5189 | 25.76 GB | same output as T=27; Down 8.18 s |
+| D, b=8, T=9 | geometry_300 | 2.125e-2 / 1.233e-2 | 32.0 s | 44.8 s | 1589 | 25.76 GB | Down 9.24 s |
+| D, b=8, T=27 | geometry_300 | 2.125e-2 / 1.233e-2 | 45.5 s | — | 1289 | 25.76 GB | D test first image; Down ~19 s |
+| D, b=16, T=27 | geometry_300 | 2.125e-2 / 1.233e-2 | 70.5 s | 84.1 s | 1073 | 42.67 GB | pool 1024; 160-term batches slower |
+
+T=1 is both the lowest-memory schedule (only 8 Down baby ciphertexts live)
+and the fastest here: the T=27 216-term `mult_pt_sum` batches are less
+efficient than eight-term batches, and the extra 3900 giant rotations cost
+only ~1.3 s.  T does not change the result (F/Y identical to 6 digits; counts
+of ct×pt and levels unchanged).  b=16 reduces rotations (1073 vs 1289) but
+needs 160-term Gate/Up batches and an arena of 42.1 GB (pool 1024), and is
+much slower; b=8 is the better baby-step choice.  The main B/C/D tables above
+use the fixed b=8, T=27 schedule; a latency-tuned run uses b=8, T=1.  Keygen
+4.3–6.4 s, setup 4.7–5.0 s; all timings are synchronized; long single runs
+are raw values, no multiply-by-layers extrapolation.
+
+### Pure-column control (real CKKS)
+
+`pure_column.py` runs the task-book example with real Perseus CKKS:
+`X[:,0]=[1,3,7,9]`, `X[:,1]=[2,4,8,10]`, `W[j,:]=[5,6]` →
+`[17,39,83,105]`.  Both a **broadcast plaintext vector** (`mult_pt`, coefficient
+on every row) and a **true scalar multiply** (`mult(ct, c)`) were measured:
+max absolute error 4.69e-13 for both; **0 rotations**, 4 ct×pt (and 4
+ct×scalar), 0 ct×ct; the key bundle contains only the relinearization key
+(rot_keys_loaded=[]; keygen 0.29 s, setup 0.92 s).  On the same 256-row problem,
+hybrid P=128 BSGS takes 128 ct×pt + 22 rotations, max error 1.50e-9 (keygen
+6.19 s); the pure-column kernel is 4 ct×pt and zero rotations.  This answers
+the backend question: the kernel uses **broadcast plaintext multiplication**
+(`mult_pt`), not a scalar multiply; Perseus also offers true scalar
+`multScalar`, but real weight rows vary by row and require the plaintext-vector
+path.
+
+### Partial encrypted image → patch → norm1 → QKV
+
+`block0_partial.py`: the client encrypts the official processor `pixel_values`
+(256×1176), packed into 10 ciphertexts.  The evaluator performs patch Conv3d
+folded to a 1280×1176 linear, RMSNorm(norm1, degree 44 + Newton), and QKV
+linear+bias (30 output packs), returning encrypted QKV.  No window permutation,
+RoPE or attention is performed; token-wise operators are order-independent and
+the client converts the native window-order taps to processor order with the
+public `patch_order` for comparison.
+
+| run | patch vs exact / native | norm1 vs exact / native | QKV vs exact / native | counts / levels |
+|---|---|---|---|---|
+| plaintext mirror, 4 test images | 0 / 2.665e-3 | 4.2e-7 / 3.935e-3 | 3.7e-7 / 2.881e-3 | 51210 ct×pt, 810 rot per image |
+| CKKS local diagnostic (validation, 1 image) | 1.41e-11 / 2.497e-3 | 3.85e-7 / 3.116e-3 | 3.17e-7 / 2.399e-3 | 28.0 s wall; compute 15.3 s; levels x 0 → norm1 30 → QKV 34 |
+| CKKS isolated (test, 4 images) | (not collected; diagnostic only) | (not collected) | **3.70e-7 / 2.881e-3** | 82.6 s wall; compute ≈15 s/image; levels 34; 51210 ct×pt + 810 rot/image |
+
+The ciphertext QKV output is 3.7e-7 relative to the exact FP64 chain (the
+CKKS error is negligible); the 0.288 % difference from the native tap is the
+BF16 arithmetic floor (native QKV vs exact is 2.882e-3).  Timings: patch
+projection 4.26 s, norm1 0.07 s, QKV 10.89 s for one image; keygen 4.39 s,
+session setup 4.72 s, bundle 2.02 GB; peak GPU 25.76 GB.  The first
+unimplemented operator is the **server-side encrypted window permutation /
+2-D RoPE + QKᵀ**; see `HANDOFF.md`.
+
+## 5 · Security parameters and boundary
+
+This work uses the upstream Perseus `n32` chain at commit
+`fdf599841c78d27ac921aef655f67bef02f6ff79` (`pc-core/src/params.rs`
+`ChainSpec::n32`, `Security::Classic128`, OpenFHE-compatible parameter
+generation):
+
+- ring degree `N=65536` (`logN=16`); slots `S=32768` as a real payload
+  (`complex_payload=True`; no complex two-payload reuse in these experiments);
+- 54 Q primes (27 composite levels × 2), each 26.50–28.00 bits, `logQ ≈
+  1453.7` bits; 9 special primes, 27.94–27.98 bits, `logP ≈ 251.65` bits;
+- `scaling_bits=54`, `first_mod_bits=56`, `composite_degree=2`,
+  `num_levels=27`, `dnum=6`, `special_bits=28`;
+- secret: uniform ternary main key; sparse `h`-weight encapsulation key for
+  export/encapsulation; keys: 1 relin + 22 rotation keys (steps 256…30720,
+  multiples of `M=256`), no conjugation key; key bundle 2.02 GB;
+- bootstrapping: configured `auto_bts_level=44`; **0 bootstraps executed**
+  (final levels 40–42 < 44); no debug refresh;
+- security basis: upstream `ChainSpec::n32` declares Classical 128-bit
+  security with an OpenFHE-compatible chain; **not independently audited**;
+  the source of truth is the pinned Perseus commit.  If an external review is
+  required, re-check the parameter generation against the HE-standard table
+  before deployment.
+- isolation: two processes under one OS account and filesystem.  The evaluator
+  receives public weights, public plan, the evaluation bundle (no secret key)
+  and ciphertext frames; the client keeps the secret key and plaintext image
+  activations.  This is **functional isolation only**, not a security boundary.
+  The client secret is stored only in the private run directory for recovery;
+  it is never passed to the evaluator.
+- No attribute heads, labels, prompts derived from labels, training, or medical
+  evaluation were used; only synthetic images and the fixed public question.
+
+## 6 · Reproduce
+
+Environment (one-time, outside the repo; see `HANDOFF.md` for the exact
+version pins): CUDA 13.2, Rust 1.99.1, Python 3.12, Perseus pinned commit with
+`maturin develop --release`, and a separate Transformers 4.51.3 venv for
+native capture.  Set `PERSEUS_DIR`, `CAPTURE`, `WEIGHTS`, `PLAN`, `OUT`,
+`SOURCE`.
+
+```bash
+# 0. tests (CPU mirror; Perseus' NumpyOps)
+PERSEUS_DIR=... bash experiments/adaptive_column_fhe/run_tests.sh
+
+# 1. fetch official weights at the pinned revision (block0+patch or all visual.*)
+python experiments/adaptive_column_fhe/scripts/fetch_tensors.py \
+  --out "$WEIGHTS" --preset block0
+python experiments/adaptive_column_fhe/scripts/fetch_tensors.py \
+  --out "$WEIGHTS" --preset visual
+
+# 2. capture official block-0 activations (run in the Transformers 4.51.3 env)
+"$REF_PY" -m experiments.adaptive_column_fhe.vision_capture \
+  --weights "$WEIGHTS" --out "$CAPTURE" --set main --layers 1
+"$REF_PY" -m experiments.adaptive_column_fhe.vision_capture \
+  --weights "$WEIGHTS" --out "$CAPTURE_H2" --set holdout2 --layers 1
+
+# 3. freeze the public plan (calibration+validation only; test untouched)
+python -m experiments.adaptive_column_fhe.plan --capture "$CAPTURE" \
+  --weights "$WEIGHTS" --out "$PLAN_V2"
+python experiments/adaptive_column_fhe/scripts/make_plan_v3.py \
+  --capture "$CAPTURE" --weights "$WEIGHTS" --base-plan "$PLAN_V2" --out "$PLAN"
+python experiments/adaptive_column_fhe/scripts/make_block0_plan.py \
+  --capture "$CAPTURE" --capture-holdout "$CAPTURE_H2" --out "$PLAN0"
+
+# 4. full FFN replay (client/evaluator in separate processes)
+CAPTURE=... WEIGHTS=... PLAN=.../plan_v3_public.json OUT=.../ffn_C \
+  VARIANT=C MODE=isolated PERSEUS_DIR=... \
+  bash experiments/adaptive_column_fhe/run_ffn.sh
+
+# 5. partial image -> patch -> norm1 -> QKV
+CAPTURE=... WEIGHTS=... PLAN=.../plan_block0_partial.json OUT=.../block0 \
+  MODE=isolated PERSEUS_DIR=... \
+  bash experiments/adaptive_column_fhe/run_block0_partial.sh
+
+# 6. zero-rotation pure-column control
+OUT=.../pure PERSEUS_DIR=... bash experiments/adaptive_column_fhe/run_pure_column.sh
+```
+
+`results/plan_v3_public.json` and `results/plan_block0_partial.json` contain the
+frozen coefficients, ordering, degrees and RMSNorm plans; `results/summary.json`
+contains all aggregate metrics and operation counts.  Private run directories
+(activations, decrypted outputs, client secret, key bundle, logs) are intentionally
+outside Git.
+
+### Recovery / key-and-bundle reuse check
+
+Two fresh isolated processes were run on `geometry_300` with C, b=8, T=27: the
+first generated keys (`recovery_C_src`, wall 58.8 s); the second reused the
+saved `client_secret.bin` and `work/eval.pckb` (`recovery_C_reuse`, wall 54.6 s,
+keygen skipped).  The decrypted Y arrays differ by `max_abs` 3.87e-10 and
+`rel_l2` 8.48e-11 (CKKS encryption randomness only); F difference is 3.87e-10
+max.  This validates recovery of compatible client key + evaluation bundle in
+new processes and re-execution from the client-encrypted input.  **No
+mid-circuit ciphertext checkpoint is claimed**; the recompute boundary is the
+encrypted input (~30–58 s per image).
+
+## 7 · What is not done / next blockers
+
+1. **Full vision block 0.**  The partial chain reaches encrypted QKV.  The next
+   operator is the window-aware path: the official tower applies the public
+   `window_index` permutation to the 256 tokens, then 2-D RoPE (`head_dim=80`,
+   16 heads), window QKᵀ/√80, window softmax (64-token windows, 4 full-attention
+   blocks 7/15/23/31), AV, output projection and residual.  In the current
+   column-packed `P=128` layout a token-row permutation is not a slot rotation;
+   it needs either a server-side masked-rotation permutation network or a
+   dedicated attention layout (the previous session's `route_a/qwen25vl/vision.py`
+   scaffold targets Perseus' blocked/PCMM attention and was not validated on
+   GPU).  `QKᵀ` and `AV` are ciphertext × ciphertext and require a calibrated
+   softmax/exponential/reciprocal circuit.  Minimal next command: implement and
+   test a 256-row permutation gadget on NumpyOps first, then run it with
+   `PERSEUS_DIR` and the 22 rotation keys already generated.
+2. **32-block vision tower + merger** (`route_a/qwen25vl/vision_ref.py` is a
+   verified plaintext reference; all 390 `visual.*` tensors are cached).
+3. **64-layer language prefill + LM head + all 152064 logits.**  The full
+   checkpoint is 66.9 GB and does not fit the 50 GB data disk; a complete run
+   would also need PCMM/streaming weights, 64 decoder layers and a full-vocab
+   head.  No partial-layer result is reported as a full-vocab first token.
+4. **Mid-circuit ciphertext checkpoint/resume** is not implemented: the FFN run
+   is short (~40–57 s/image), so the documented recovery policy is to re-enter
+   from the client-encrypted input with the saved client key/bundle (or fresh
+   keys).  No claim of resumed ciphertext state is made.
