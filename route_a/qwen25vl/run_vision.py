@@ -212,7 +212,9 @@ def _planned(a, rows_win, rows_proc, store, cfgs, placeholder):
     keys = _pc.KeySource.generate([], conj=True, layout=a.key_layout)
     work = a.work_dir or os.path.join(os.environ.get("PC_WORK_DIR", "/tmp"), f"qwen_vis_{os.getpid()}")
     run = QwenVisionPlannedPrefill(model, plan, plan_config(plan, a.graphs), keys, work_dir=work,
-                                   pt_rows=a.pt_rows, stc_cache=a.stc_cache, log=lambda m: print(m, flush=True))
+                                   pt_rows=a.pt_rows, stc_cache=a.stc_cache,
+                                   schedule=os.environ.get("VISION_SCHEDULE", "siblings"),
+                                   log=lambda m: print(m, flush=True))
     t0 = time.time()
     run.prepare(rows_win)
     print(f"[vision] compiled {len(run.progs)} blocks: record {run.record_s:.1f}s compile {run.compile_s:.1f}s "

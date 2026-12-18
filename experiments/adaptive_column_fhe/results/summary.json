@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.public_summary.v1",
- "generated_utc": "2026-12-18T11:56:31Z",
+ "generated_utc": "2026-12-18T12:04:40Z",
  "model": "lingshu-medical-mllm/Lingshu-32B",
  "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
  "question": "Describe the visible colors briefly.",
@@ -12245,7 +12245,171 @@
   },
   "next": "introduce outlier-aware range handling (e.g. per-token RMS/activation scaling or split high/low range), fit blocks 17..31, then plan; independent of the multi-block plan entry-degree blocker"
  },
- "vision_multi_block_gpu": {},
+ "vision_multi_block_gpu": {
+  "schema": "adaptive_column_fhe.vision_multi_block_gpu.v1",
+  "status": "REAL CKKS/GPU planned multi-block vision chain: 2, 4 and 7 blocks (0..6) verified; 8 blocks (including full-attention block 7) compiles but OOMs at session setup",
+  "fixes": [
+   "Planner: non-entry anonymous inputs of a vision block were treated as KV-cache entries (kv_entry_deg=2). Setting KV_ENTRY_LEVEL=28 KV_ENTRY_DEG=1 makes block1..7 plans enter/exit at deg 1 and resolves the v_22 plan_deg_error. Block0 must keep the old plan: with KV_ENTRY_* its other anonymous inputs are patch-embed outputs at level 32, causing [plan_level_error] v_16 expected 28 actual 32.",
+   "Runtime: QwenVisionPlannedPrefill.linears() keyed PCMM weights by bare role names, so block 1 overwrote block 0 and the session declared only the last block's linears (b0.qkv not declared). Keying by lin.name fixes 2..8-block planned runs.",
+   "Mixed plan dir: block0_placement from qwen_vision_l8 (default KV) + block1..7_placement from qwen_vision_l8_kv1 (KV_ENTRY_LEVEL=28, KV_ENTRY_DEG=1)."
+  ],
+  "configs": "results/vision_l8_configs.json",
+  "pcmm_calib": "results/pcmm_calib_l8.json",
+  "all_vs_vision_ref": true,
+  "blocks_2": {
+   "plan": "qwen_vision_l2_kv1 (block0 old + block1 KV-fixed)",
+   "bootstrap_steps": 363,
+   "run_s": 11.2,
+   "session_setup_s": 24.3,
+   "compile_s": 17,
+   "memory_total_mb": 46856.2,
+   "pcmm_linears": 9,
+   "rotation_keys": 153,
+   "images": [
+    {
+     "name": "color_blocks_200",
+     "split": "validation",
+     "rel_l2": 0.000303,
+     "max_abs": 0.00467,
+     "ref_absmax": 15.4
+    },
+    {
+     "name": "geometry_300",
+     "split": "test",
+     "rel_l2": 0.000186,
+     "max_abs": 0.00367,
+     "ref_absmax": 19.7
+    },
+    {
+     "name": "random_rgb_301",
+     "split": "test",
+     "rel_l2": 0.000685,
+     "max_abs": 0.015,
+     "ref_absmax": 21.9
+    },
+    {
+     "name": "gradient_302",
+     "split": "test",
+     "rel_l2": 0.000719,
+     "max_abs": 0.0119,
+     "ref_absmax": 16.5
+    },
+    {
+     "name": "color_blocks_303",
+     "split": "test",
+     "rel_l2": 0.000327,
+     "max_abs": 0.00508,
+     "ref_absmax": 15.5
+    }
+   ]
+  },
+  "blocks_4": {
+   "plan": "qwen_vision_l4_mix",
+   "bootstrap_steps": 739,
+   "run_s": 22.3,
+   "compile_s": 26,
+   "session_setup_s": 30.7,
+   "memory_total_mb": 47744.6,
+   "registers": 24,
+   "pcmm_linears": 17,
+   "pt_keys": [
+    2204,
+    658
+   ],
+   "rotation_keys": 153,
+   "images": [
+    {
+     "name": "color_blocks_200",
+     "split": "validation",
+     "rel_l2": 0.000247,
+     "max_abs": 0.00661,
+     "ref_absmax": 26.7
+    }
+   ]
+  },
+  "blocks_7": {
+   "plan": "qwen_vision_l7_mix",
+   "blocks": "0..6",
+   "bootstrap_steps": 1229,
+   "run_s": 38.0,
+   "compile_s": 43,
+   "session_setup_s": 39,
+   "memory_total_mb": 49154.4,
+   "registers": 42,
+   "pcmm_linears": 29,
+   "pt_keys": [
+    3787,
+    805
+   ],
+   "rotation_keys": 153,
+   "images": [
+    {
+     "name": "color_blocks_200",
+     "split": "validation",
+     "rel_l2": 0.00025,
+     "max_abs": 0.00926,
+     "ref_absmax": 37.0
+    },
+    {
+     "name": "geometry_300",
+     "split": "test",
+     "rel_l2": 0.000356,
+     "max_abs": 0.012,
+     "ref_absmax": 33.9
+    },
+    {
+     "name": "random_rgb_401",
+     "split": "holdout2",
+     "rel_l2": 0.00099,
+     "max_abs": 0.0307,
+     "ref_absmax": 31.0
+    }
+   ]
+  },
+  "blocks_8_attempt": {
+   "plan": "qwen_vision_l8_kv1 (all blocks KV-fixed; block0 must use old plan) / qwen_vision_l8_mix",
+   "plan_blocks": 8,
+   "plan_bootstraps": 1983,
+   "placements": [
+    158,
+    194,
+    174,
+    190,
+    188,
+    156,
+    140,
+    226
+   ],
+   "exit_levels": [
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28
+   ],
+   "exit_degs": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "compile": "all 8 blocks compile (record 34 s, compile 55 s)",
+   "setup": "OOM: plan needs 118715806976 B, device has 101390548992 B free; replay.slab 71279050752 B. No 8-block GPU result; full-attention block 7 is covered only by the CPU fake 8-block forward (rel 1.72e-4).",
+   "warning": "make_plan reported block7: 52 vars predicted past envelope with no placed/hinted refresh (possible bts_depth_error when memory allows)."
+  },
+  "limitations": [
+   "Single-process planned runs (client secret and evaluator in one process).",
+   "8 blocks including full-attention block 7 do not fit in the 96 GB GPU at current plan/runner memory settings; 7 blocks (0..6) fit at ~49 GB.",
+   "Still no merger, decoder, LM head, full-vocab first token; blocks 8..31 configs are blocked by deep-block outliers (see vision_l32_fit_probe.json)."
+  ]
+ },
  "attention_level_probe": {
   "norm1_d44_newton1": {
    "levels": {
@@ -13559,7 +13723,7 @@
   }
  },
  "limitations": [
-  "REAL CKKS/GPU planned runs now cover blocks 0..6 (7 blocks, 1229 bootstrap steps): val/test/holdout2 vs vision_ref rel L2 0.000250/0.000356/0.000990; 2-block (5 images) and 4-block runs also verified. 8-block plan (incl. full-attention block 7) compiles but session setup OOMs: 118.7 GB needed vs 101.4 GB free (replay.slab 71.3 GB). No merger, decoder, LM head or full-vocab first token.",
+  "REAL CKKS/GPU planned runs now cover blocks 0..6 (7 blocks, 1229 bootstrap steps) on 5 images: validation 0.000250; test 0.000356/0.00137; holdout2 0.000365/0.000990 (vs vision_ref rel L2); 2-block (5 images) and 4-block runs also verified. 8-block plan (incl. full-attention block 7) compiles but session setup OOMs: 118.7 GB needed vs 101.4 GB free (replay.slab 71.3 GB; program schedule 118.8 GB). No merger, decoder, LM head or full-vocab first token.",
   "The column-packed chain still stops at encrypted QK^T window scores; full block 0 attention+FFN is not implemented in that layout.",
   "The alternate Perseus blocked/PCMM path now runs a REAL CKKS/GPU full block-0 (window attention+FFN+residual) planned run with real weights, fitted configs and 160 executed bootstrap steps: 9 images match HF block_out to 0.34-0.76% rel L2 (0.023-0.166% vs vision_ref). This is a single-process planned run (Perseus example style, not the two-process functional isolation), block 0 only; blocks 1..31, merger, decoder, LM head and full-vocab first token are not run.",
   "Blocks 0..7 were captured, fitted (including full-attention block 7 at T=256; CPU fake full 8-block forward matches vision_ref at 1.7e-4 rel L2) and planned (1991 bootstraps), but the 8-block planned GPU compile fails at block_1 with [plan_deg_error] v_22 expected deg 2 actual 1 because block_0 exits at deg 1 while block_1's plan assumes deg 2. No 8-block GPU result is claimed.",

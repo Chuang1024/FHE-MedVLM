@@ -34,7 +34,9 @@
   "images": [
    {"name": "color_blocks_200", "split": "validation", "rel_l2": 0.000250, "max_abs": 0.00926, "ref_absmax": 37.0},
    {"name": "geometry_300", "split": "test", "rel_l2": 0.000356, "max_abs": 0.012, "ref_absmax": 33.9},
-   {"name": "random_rgb_401", "split": "holdout2", "rel_l2": 0.000990, "max_abs": 0.0307, "ref_absmax": 31.0}
+   {"name": "gradient_302", "split": "test", "rel_l2": 0.00137, "max_abs": 0.0451, "ref_absmax": 32.9},
+   {"name": "random_rgb_401", "split": "holdout2", "rel_l2": 0.000990, "max_abs": 0.0307, "ref_absmax": 31.0},
+   {"name": "checkerboard_403", "split": "holdout2", "rel_l2": 0.000365, "max_abs": 0.012, "ref_absmax": 32.7}
   ]
  },
  "blocks_8_attempt": {
@@ -45,6 +47,8 @@
   "exit_degs": [1, 1, 1, 1, 1, 1, 1, 1],
   "compile": "all 8 blocks compile (record 34 s, compile 55 s)",
   "setup": "OOM: plan needs 118715806976 B, device has 101390548992 B free; replay.slab 71279050752 B. No 8-block GPU result; full-attention block 7 is covered only by the CPU fake 8-block forward (rel 1.72e-4).",
+  "schedule_program_attempt": "VISION_SCHEDULE=program (capture order, fewer live ciphertexts than siblings) was also tried: replay.slab 68103 MB, total needed 118848 MB vs 101391 MB free; still OOM. The slab is intrinsic to the block7 full-attention program.",
+  "next_memory_options": "stage split (run blocks 0..6, hand off ciphertexts, then block7 alone), chunk heads/keys in block7, or a larger/multi-GPU device",
   "warning": "make_plan reported block7: 52 vars predicted past envelope with no placed/hinted refresh (possible bts_depth_error when memory allows)."
  },
  "limitations": [
