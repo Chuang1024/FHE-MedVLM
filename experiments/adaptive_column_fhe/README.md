@@ -434,7 +434,10 @@ to **66.4 GB**; the run executes **1465 single bootstrap steps** (0 batches).
 - **Block 17** needs relaxed norm targets (1.9e-5/4.8e-5) and has **SiLU
   gmax 87.0** (fit err 2.0e-3); **block 18** fails: no degree-31 Chebyshev norm
   chain meets 2e-4 on normalized range [1.9e-7, 0.153]; relaxing the target
-  all the way to 1e-2 still fails, so this is not target tuning.
+  all the way to 1e-2 still fails, and even **degree 95** cannot meet 1e-3 or
+  1e-2.  Block17 norm can be fitted at deg60/39 (target 1e-3, err ~9e-4) but
+  its SiLU gmax is 87 (fit err 2e-3); block18 SiLU gmax is only 7.78, so the
+  unresolved issue there is the RMSNorm dynamic range, not SiLU.
 - Cause: genuine deep-block outlier tokens/channels. `gate_absmax_17` reaches
   92.5 (`gradient_202`), 87.0 (`color_blocks_101`); block-18 `norm1_in` mean
   square spans 0.55..112466, absmax 11648. A single per-block range does not

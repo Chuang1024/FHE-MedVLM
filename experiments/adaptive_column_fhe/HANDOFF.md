@@ -166,6 +166,11 @@ disk).  Old instance data was not present.
     0.000357.  Self-contained in `QwenVisionPlannedPrefill.prepare` (no
     server Perseus patch needed).  Blocks 8..31, merger, decoder, LM head and
     full-vocab first token remain.
+20. Deep-block norm probe: block17 norm fits at deg 60/39 (target 1e-3, err
+    ~9e-4) but its SiLU gmax is 87; block18 SiLU gmax is only 7.78 while its
+    RMSNorm range [1.9e-7, 0.153] fails even at degree 95 for targets 1e-3 and
+    1e-2.  This is an RMSNorm dynamic-range problem, not target tuning or
+    SiLU; per-token/per-channel range reduction is needed.
 
 ## 3 · Stage table (trusted state)
 
