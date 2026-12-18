@@ -5,7 +5,7 @@ single-GPU Lingshu-32B FHE inference.  It adds a self-contained experiment on
 the vision block-0 FFN: column packing, hybrid packing, range-sorted
 per-package SiLU approximation and chunked Down accumulation, evaluated with
 **real official weights, real visual activations and real Perseus GPU CKKS**.
-It also reaches a partial encrypted image → patch-embed → window order → norm1 → QKV → 2-D RoPE chain (encrypted Q', K', V), still before attention.
+It also reaches a partial encrypted image → patch-embed → window order → norm1 → QKV → 2-D RoPE → QKᵀ chain (encrypted Q', K', V and full 64×64 window score matrices), still before softmax/AV/projection/residual.
 
 The two older `route_a` projections (`patch`, `k0`) are unchanged; their GPU
 baseline was re-validated on the new machine (see [Baseline](#baseline)).
@@ -19,15 +19,17 @@ baseline was re-validated on the new machine (see [Baseline](#baseline)).
 | `route_a` GPU baseline | `FULL=1` reproduced: patch and k0, bf16/coeff16/int8, 6/6 pass | `baseline_full.log`; CKKS max error ≤ 4.9e-12 |
 | Official vision block-0 activation capture | 24 images (16/4/4) + fresh 4-image holdout2 with official processor and HF 4.51.3 vision tower | `capture_block0_v1/`, `capture_holdout2_v1/` (private) |
 | Full block-0 FFN CKKS replay | **done** for B/C/D/Dsafe; client encrypts real X, evaluator runs norm2+Gate+Up+SiLU+Down+residual, client decrypts only Y | this README, `results/summary.json` |
-| Encrypted image → block 0 | **partial**: official pixel_values → patch embed → server-side window permutation → norm1 → QKV → 2-D RoPE (encrypted Q', K', V); stops before QKᵀ/window softmax/AV/proj/residual | `block0_partial.py`, `block0_rope.py` |
+| Encrypted image → block 0 | **partial**: official pixel_values → patch embed → server-side window permutation → norm1 → QKV → 2-D RoPE → **QKᵀ window scores**; stops before window softmax/AV/proj/residual | `block0_partial.py`, `block0_rope.py`, `block0_qk.py` |
 | Pure-column zero-rotation control | **done** with real CKKS; `[1,3,7,9]×5 + [2,4,8,10]×6 = [17,39,83,105]` | `pure_column.py` |
 | Full vision block 0 / 32 blocks / merger / decoder / LM head / full-vocab first token | **not reached** | blockers in §7 |
 
 The farthest continuous ciphertext chain is: **official image preprocessing →
 encrypted pixel_values → patch projection → server-side window permutation →
-norm1 → QKV → 2-D RoPE**, returning encrypted Q', K', V.  Independently, the
-complete block-0 FFN replay from encrypted norm2 input to encrypted Y is
-verified.  The full-vocabulary first token was **not** produced.
+norm1 → QKV → 2-D RoPE → QKᵀ/√80 window scores**, returning 16 encrypted
+head-score packs (full 64×64 score matrices per window in a compact diagonal
+layout).  Independently, the complete block-0 FFN replay from encrypted norm2
+input to encrypted Y is verified.  The full-vocabulary first token was **not**
+produced.
 
 ## 2 · Geometry, layout and circuit
 
@@ -61,6 +63,15 @@ ciphertext × plaintext diagonal products.
   are public per-token vectors shared by all heads.  RoPE costs 2 rotations +
   4 ct×pt per Q/K pack.  The 26-key rotation set adds steps 16, 32, 32736 and
   32752 to the 22 BSGS steps.
+- **QKᵀ window scores.**  For each head and each relative window offset
+  r∈[-63,63], the evaluator shifts K by r rows, multiplies Q⊙K_r, sums over
+  the 128 feature columns with `rotate_and_sum(M, P*M)`, scales by 1/√80 and
+  masks valid same-window rows into column r+63 of that head's score pack.
+  The result is 16 ciphertexts (one per head) holding all 4 windows × 64×64
+  scores in diagonal form.  It needs all ±1..±63 row-shift rotation keys:
+  **148 rotation keys + 1 relin** (bundle 12.95 GB, keygen 28.2 s, setup 27.4 s,
+  arena 50.1 GB, peak GPU 50.73 GB).  Per image QKᵀ is 2032 ct×ct + 16240
+  rotations + 2032 masked ct×pt and takes ~2.1 s; scores leave at level 42.
 - **RMSNorm.**  Square each pack, reduce columns with
   `rotate_and_sum(M, P*M)` (7 rotations per pack), sum the 10 packs, evaluate a
   fitted Chebyshev rsqrt on the variance sum (the interval is scaled by 1280 so
@@ -231,11 +242,13 @@ Newton) → QKV linear+bias (30 output packs), returning encrypted QKV.  It is
 token-wise and order-agnostic; the client converts the native window-order
 taps to processor order with the public `patch_order` for comparison.
 
-`block0_rope.py` is the longer chain: patch projection → **server-side window
+`block0_rope.py` extends this with patch projection → **server-side window
 permutation** → norm1 → QKV in 48 per-head packs → **2-D RoPE** on Q and K,
-returning 48 encrypted packs (Q' 16, K' 16, V 16).  Native references are
-converted to window order with the same public permutation.  No attention is
-computed.
+returning 48 encrypted packs (Q' 16, K' 16, V 16).  `block0_qk.py` then
+computes **QKᵀ/√80 window scores** for all 16 heads and returns 16 encrypted
+score packs in the diagonal layout above.  Native references are converted to
+window order with the same public permutation.  Softmax/AV/projection/residual
+are not computed.
 
 | run | patch / norm1 / QKV vs exact | Q / K / V vs exact | Q / K / V vs native | wall; levels; counts |
 |---|---|---|---|---|
@@ -245,6 +258,9 @@ computed.
 | `block0_rope`, CKKS local diagnostic, 1 val | 1.4e-11 / 3.85e-7 / 3.2e-7 | 3.1/3.2/3.8e-7 | Q 2.393e-3, K 2.390e-3, V 3.068e-3 | 37.4 s; window 4 → norm1 34 → QKV 38 → out 40 |
 | `block0_rope`, CKKS isolated, 4 test | — | **3.7/3.7/3.0e-7** | Q 2.854e-3, K 2.781e-3, V 4.383e-3 | **111.3 s**; 20.7–22.2 s/img; out level 40 |
 | `block0_rope`, CKKS isolated, 4 holdout2 | — | 4.6/4.8/3.5e-7 | Q 2.813e-3, K 2.766e-3, V 4.364e-3 | 107.7 s; 19.9–20.7 s/img |
+| `block0_qk`, plaintext mirror, 1 val | — | — | scores **1.161e-5** vs exact / 2.585e-3 vs native | 6.2 s |
+| `block0_qk`, CKKS local diagnostic, 1 val | — | — | scores **1.161e-5** vs exact / 2.585e-3 vs native | 82.6 s; scores level 42 |
+| `block0_qk`, CKKS isolated, 4 test | — | — | scores **1.25e-5** vs exact (max abs 1.75e-3) / 2.997e-3 vs native | 154.6 s; 21.8–24.0 s/img; scores level 42 |
 
 `block0_rope` per-image budget: 74438 ct×pt (patch 12800, window 60, gamma 10,
 QKV 61440, RoPE 128), 1184 rotations (window 40, RMSNorm 70, QKV baby+giant
@@ -255,8 +271,18 @@ session setup 5.56 s, 26 rotation keys + relin (27 keys), bundle 2.37 GB,
 arena 25.96 GB, peak GPU 26.55 GB.  CKKS Q/K/V error vs exact is ~4e-7; the
 0.24–0.44 % difference from native is the BF16 arithmetic floor
 (native Q/K vs exact 2.81e-3).  Window permutation and RoPE are negligible in
-time (0.23 s combined for 4 images).  The remaining image-chain blocker is
-**QKᵀ / window softmax / AV / output projection / residual** (see §7).
+time (0.23 s combined for 4 images).
+
+`block0_qk` uses the degree-32 norm1 plan so the levels fit: window 4 → norm1
+32 → QKV 36 → Q/K/V 38 → QKᵀ 40 → masked/accumulated scores **42** (< 44).
+Per image: 17424 rotations (16240 for QKᵀ), 2086 ct×ct (2032 for QKᵀ), 76470
+ct×pt; QKᵀ itself takes 2.1 s.  Isolated 4-image test: wall 154.6 s, compute
+21.8–24.0 s/img, QKᵀ 8.3 s total; keygen 27.2 s, setup 26.6 s, arena 50.1 GB,
+peak GPU 50.73 GB, bundle 12.95 GB (148 rotation keys + relin); output 16
+score ciphertexts = 83.9 MB; client decrypt 0.28 s.  Scores match exact FP64
+to **1.25e-5** relative (max abs 1.75e-3 on a max score of 10.1) and native
+BF16 to 3.00e-3.  The remaining image-chain blocker is **window softmax**
+(see §7 and the softmax probe).
 
 ## 5 · Security parameters and boundary
 
@@ -274,7 +300,9 @@ generation):
 - secret: uniform ternary main key; sparse `h`-weight encapsulation key for
   export/encapsulation; FFN keys: 1 relin + 22 rotation keys (steps 256…30720,
   multiples of `M=256`); the window/RoPE chain adds steps 16, 32, 32736, 32752
-  (26 rotation keys, bundle 2.37 GB); no conjugation key;
+  (26 rotation keys, bundle 2.37 GB); the QKᵀ chain adds all ±1..±63 row shifts
+  (148 rotation keys + relin = 149 keys, bundle 12.95 GB, arena 50.1 GB); no
+  conjugation key;
 - bootstrapping: configured `auto_bts_level=44`; **0 bootstraps executed**
   (final levels 40–42 < 44); no debug refresh;
 - security basis: upstream `ChainSpec::n32` declares Classical 128-bit
@@ -338,7 +366,12 @@ CAPTURE=... WEIGHTS=... PLAN=.../plan_block0_partial.json OUT=.../rope \
   MODE=isolated PERSEUS_DIR=... \
   bash experiments/adaptive_column_fhe/run_block0_rope.sh
 
-# 7. zero-rotation pure-column control
+# 7. partial image -> ... -> RoPE -> QK^T window scores (d32 norm1 plan)
+CAPTURE=... WEIGHTS=... PLAN=.../plan_block0_partial_d32.json OUT=.../qk \
+  MODE=isolated PERSEUS_DIR=... \
+  bash experiments/adaptive_column_fhe/run_block0_qk.sh
+
+# 8. zero-rotation pure-column control
 OUT=.../pure PERSEUS_DIR=... bash experiments/adaptive_column_fhe/run_pure_column.sh
 ```
 
@@ -362,38 +395,33 @@ encrypted input (~30–58 s per image).
 
 ## 7 · What is not done / next blockers
 
-1. **Full vision block 0.**  The image chain now reaches encrypted Q', K', V
-   after the server-side window permutation and 2-D RoPE.  The next operator is
-   window attention: QKᵀ/√80 on 64-token windows (full-attention blocks
-   7/15/23/31), window softmax, AV, output projection and residual.  Three
-   concrete blockers were established in this round:
-   - **Level budget / bootstrap.**  Q'/K' leave the chain at level 40 (V at 38);
-     a QKᵀ product would be at level 42, leaving only two levels before
-     `level_limit=44`, while an exponential/softmax polynomial needs roughly
-     10–20 levels.  Shallower norm1 plans were probed: degree 32/28/24 + one
-     Newton all end at norm1 level 32, QKV 36, Q'/K' 38 (only 2 levels saved;
-     Q/K/V vs exact 6.1e-6 / 3.0e-5 / 1.4e-4, vs native still ~2.4e-3).
-     The window permutation costs 4 levels (patch 0 → window 4) by itself;
-     moving that public permutation into client preprocessing would save them
-     but would deviate from "server computes from pixel_values" and is not used.
-     The eager Perseus `FheOps` has **no bootstrap routes**
-     (`crates/pc-py/src/fhe.rs` lines 9 and 408-442): a reactive refresh raises
-     `NotImplementedError`; only `debug_refresh` (decrypt/re-encrypt, which is
-     prohibited plaintext refresh) or a planned `Program.run` replay can refresh.
-     Real attention therefore needs a planned/bootstrap-capable path or a
-     different attention layout, not merely a smaller polynomial.
-   - **Negative row shifts.**  A window row-shift by r (1..63) requires either
-     63 extra rotation keys (`S-r`) or a reversal/second-pass gadget; the
-     26-key bundle already contains steps 16, 32 and ±40/88 column shifts.
-   - **Nonlinear softmax.**  exp and 1/denominator need calibration on the
-     actual score range and a row-validity mask; AV can then be computed from
-     the diagonal representation with `E_r ⊙ V` shifts, but it needs a real
-     level/accuracy budget test before any full-block claim.
-   Minimal next command: add a `block0_attention.py` that first computes QKᵀ
-   diagonal scores on `NumpyOps`, checks them against the exact
-   `vision_ref._attn` scores, and only then moves to CKKS with a shallower
-   norm1 plan or measured bootstrap.  Do not claim full block 0 until
-   `block_out`/`attn_proj_out` match the captured taps.
+1. **Full vision block 0.**  The image chain now reaches encrypted QKᵀ window
+   scores; the next operator is **window softmax** (64-token windows), then AV,
+   output projection and residual.  The QKᵀ scores leave at **level 42** with
+   the d32 norm1 plan, only two levels before `level_limit=44`; the eager
+   Perseus `FheOps` has **no bootstrap routes** (`crates/pc-py/src/fhe.rs`
+   lines 9 and 408-442): a reactive refresh raises `NotImplementedError`, and
+   `debug_refresh` is prohibited plaintext refresh.  So softmax cannot be
+   appended in the current eager column-packed harness without a planned
+   `Program.run` replay or a different attention/prefill layout.
+   The softmax feasibility probe (`results/softmax_probe.txt`) shows why a
+   simple polynomial is not enough:
+   - per-head shifted scores span [-19.52, 0.25]; row-shifted scores span
+     [-18.20, 0]; row max spans [-1.44, 11.70]; D = Σ exp(s-rowmax) ∈ [1, 62.6].
+     A per-head global shift makes some row denominators near 0, so a
+     **row-max reduction** is required (a 64-way max circuit).
+   - exp needs degree ≥16 (~7.4e-6 probability error) or ≥20 (~2.2e-8);
+     even with exact row max, a degree-20 Chebyshev 1/D on [1,64] has 13%
+     relative error, and combined exp20/inv12 gives **28% attention-output
+     error**.  Newton reciprocal from a constant initial guess needs ~10
+     iterations (~40 levels) at this D range.
+   - AV is another ct×ct pass, then output projection + residual; there is no
+     level budget for this sequence without bootstrap.
+   Minimal next command: add a planned/prefill bootstrap path (or wire
+   `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, which is still
+   unvalidated) and a row-max/exp/reciprocal circuit; test softmax+AV against
+   `vision_ref._attn` before attempting `block_out`.  Do not claim full block 0
+   until `attn_proj_out` and `block_out` match the captured taps.
 2. **32-block vision tower + merger** (`route_a/qwen25vl/vision_ref.py` is a
    verified plaintext reference; all 390 `visual.*` tensors are cached).
 3. **64-layer language prefill + LM head + all 152064 logits.**  The full
@@ -401,7 +429,7 @@ encrypted input (~30–58 s per image).
    would also need PCMM/streaming weights, 64 decoder layers and a full-vocab
    head.  No partial-layer result is reported as a full-vocab first token.
 4. **Mid-circuit ciphertext checkpoint/resume** is not implemented: the FFN run
-   is short (~30–57 s/image) and the window/RoPE chain ~20 s/image, so the
-   documented recovery policy is to re-enter from the client-encrypted input
-   with the saved client key/bundle (or fresh keys).  No claim of resumed
-   ciphertext state is made.
+   is short (~30–57 s/image), the window/RoPE chain ~20 s/image and QKᵀ
+   ~23 s/image, so the documented recovery policy is to re-enter from the
+   client-encrypted input with the saved client key/bundle (or fresh keys).
+   No claim of resumed ciphertext state is made.

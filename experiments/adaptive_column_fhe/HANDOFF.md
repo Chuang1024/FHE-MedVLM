@@ -67,8 +67,13 @@ disk).  Old instance data was not present.
    (2-stage masked block-bit swap; 4 row rotations + 6 masked ct×pt per pack)
    and **2-D RoPE** on 16 heads (48 per-head packs, 40/88-column shifts), giving
    encrypted Q', K', V.  Verified on validation, test and holdout2; Q/K/V vs
-   exact ~4e-7, vs native BF16 0.24–0.44 %.  The chain now stops before
-   QKᵀ/softmax/AV/projection/residual.
+   exact ~4e-7, vs native BF16 0.24–0.44 %.
+9. Implemented the **QKᵀ/√80 window-score operator** on top of it: 148 rotation
+   keys (±1..±63 row shifts), 16 head-score ciphertexts in a diagonal layout
+   covering full 4×64×64 scores, plus the d32 norm1 plan to stay below the
+   level limit (scores at level 42).  Scores match exact FP64 to 1.25e-5 and
+   native BF16 to 3.0e-3; 4 test images isolated, 154.6 s wall, 21.8–24.0
+   s/image, peak GPU 50.73 GB.  The chain now stops before **window softmax**.
 
 ## 3 · Stage table (trusted state)
 
@@ -81,6 +86,7 @@ disk).  Old instance data was not present.
 | Block-0 FFN CKKS (B/C/D/Dsafe) | **verified**; client→evaluator→client; F/Y metrics | `results/summary.json`, `ffn` section | `bash experiments/adaptive_column_fhe/run_ffn.sh` |
 | Image → patch → norm1 → QKV | **verified** plaintext mirror; CKKS runs in `block0_*` | `block0_partial.py`; `results/summary.json` | `bash experiments/adaptive_column_fhe/run_block0_partial.sh` |
 | Image → patch → window → norm1 → QKV → RoPE | **verified** real CKKS on validation/test/holdout2 (encrypted Q',K',V); stops before attention | `block0_rope.py`; `results/summary.json` `block0_rope` | `bash experiments/adaptive_column_fhe/run_block0_rope.sh` |
+| Image → … → RoPE → QKᵀ window scores | **verified** real CKKS on validation/test; full 64×64 per-window scores, 16 head packs at level 42; stops before softmax | `block0_qk.py`; `results/summary.json` `block0_qk`; `softmax_probe.txt` | `bash experiments/adaptive_column_fhe/run_block0_qk.sh` |
 | Pure-column zero-rotation | **verified** real CKKS | `pure_column.py`; `pure_column.json` | `bash experiments/adaptive_column_fhe/run_pure_column.sh` |
 | Full vision block 0 (attention) | **not implemented** | `HANDOFF` §4 | see §4 |
 | 32-block vision tower / merger | not reached (plaintext reference exists) | `route_a/qwen25vl/vision_ref.py`; all `visual.*` cached | see §4 |
@@ -90,39 +96,38 @@ disk).  Old instance data was not present.
 
 - Longest continuous **image-driven** ciphertext chain: **image →
   official processor → encrypted pixel_values → patch projection → server-side
-  window permutation → norm1 → QKV → 2-D RoPE**, ending at encrypted Q', K', V
-  (partial block 0).  Not a complete block 0.
+  window permutation → norm1 → QKV → 2-D RoPE → QKᵀ/√80 window scores**,
+  ending at 16 encrypted head-score packs (partial block 0).  Not a complete
+  block 0.
 - Longest continuous **model-block** ciphertext chain: **encrypted X →
   norm2 → Gate → Up → SiLU → Down → residual → encrypted Y** (complete block-0
   FFN replay), with real official weights and real captured visual activations.
-- **First unimplemented operator:** window QKᵀ/√80 (64-token windows; full
-  attention on blocks 7/15/23/31), followed by window softmax, AV, output
-  projection and first residual.  The window permutation and 2-D RoPE are done
-  and verified (steps 6/8 in §2 and the README).
-- **Attention blockers established in this round:**
-  1. *Level budget / bootstrap*: Q'/K' leave the chain at level 40 (V at 38);
-     a QKᵀ product is at level 42, leaving 2 levels before `level_limit=44`
-     while a softmax exp/reciprocal circuit needs ~10–20.  Probed shallower
-     norm1 plans (degree 32/28/24 + one Newton): all end at norm1 32, QKV 36,
-     Q'/K' 38, saving only 2 levels; Q/K/V vs exact 6.1e-6 / 3.0e-5 / 1.4e-4,
-     vs native ~2.4e-3.  Window permutation itself costs 4 levels.  The eager
-     Perseus `FheOps` has **no bootstrap routes** (`fhe.rs` lines 9, 408-442):
-     reactive refresh raises NotImplementedError; only prohibited
-     `debug_refresh` or a planned `Program.run` replay can refresh.  Real
-     attention thus needs a planned/bootstrap-capable path or another layout.
-  2. *Negative row shifts*: window offsets r=1..63 need either 63 extra rotation
-     keys (S−r) or a reversal/second-pass gadget; the 26-key bundle has 16,
-     32 and ±40/88 column shifts.
-  3. *Nonlinear softmax*: exp and 1/denominator need calibration on the actual
-     score range and a row-validity mask; AV can be built from diagonal terms
-     `E_r ⊙ V` with shifts, but the level/accuracy budget must be tested.
-- **Next command (minimal):** add `block0_attention.py` that computes QKᵀ
-  diagonal scores on `NumpyOps` first and checks them against
-  `route_a/qwen25vl/vision_ref._attn`; then run CKKS with a shallower norm1 plan
-  or measured bootstrap.  Do not claim full block 0 until `attn_proj_out` and
-  `block_out` match the captured taps.  The previous session's
-  `route_a/qwen25vl/vision.py` scaffold targets Perseus' blocked/PCMM attention
-  and was **not** validated on GPU; it is a fallback, not an executed result.
+- **First unimplemented operator:** window softmax (64-token windows; full
+  attention on blocks 7/15/23/31), then AV, output projection and first
+  residual.  Window permutation, 2-D RoPE and QKᵀ are done and verified.
+- **Softmax/level blockers (measured):**
+  1. *Level*: QKᵀ scores leave at **level 42** (d32 norm1 plan: window 4 →
+     norm1 32 → QKV 36 → Q/K/V 38 → QK 40 → masked scores 42), only 2 levels
+     before `level_limit=44`.  The eager Perseus `FheOps` has **no bootstrap
+     routes** (`fhe.rs` lines 9, 408-442): reactive refresh raises
+     `NotImplementedError`; only prohibited `debug_refresh` or a planned
+     `Program.run` replay can refresh.
+  2. *Score range*: per-head shifted scores span [-19.52, 0.25]; row-shifted
+     scores [-18.20, 0]; row max [-1.44, 11.70]; D=Σexp(s−rowmax) ∈ [1, 62.6].
+     A per-head shift makes some row denominators near 0, so a 64-way row-max
+     reduction is needed.
+  3. *Polynomial cost*: exp needs degree ≥16 (~7.4e-6 probability error) or
+     ≥20 (~2.2e-8); 1/D on [1,64] still has 13% error at Chebyshev degree 20;
+     combined exp20/inv12 gives 28% attention-output error.  Newton reciprocal
+     from a constant guess needs ~10 iterations (~40 levels) at this D range.
+  4. AV is another ct×ct pass, then output projection + residual; no level
+     budget remains without bootstrap.
+- **Next command (minimal):** add a planned/prefill bootstrap path (or wire
+  `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, still unvalidated)
+  plus a row-max/exp/reciprocal circuit; test softmax+AV against
+  `route_a/qwen25vl/vision_ref._attn` before attempting `block_out`.  Do not
+  claim full block 0 until `attn_proj_out` and `block_out` match the captured
+  taps.
 
 ## 5 · Accuracy, timing, memory (details in README)
 
@@ -168,6 +173,19 @@ disk).  Old instance data was not present.
   5.29 s, setup 5.56 s, arena 25.96 GB, peak GPU 26.55 GB.  Holdout2: 107.7 s,
   Q/K/V vs exact 4.6e-7/4.8e-7/3.5e-7, vs native 2.813e-3/2.766e-3/4.364e-3.
   Window+RoPE time is 0.23 s for 4 images; QKV dominates.
+- QKᵀ chain (d32 norm1; isolated, 4 test images): scores vs exact 1.25e-5
+  (max abs 1.75e-3 on max target 10.1) and vs native 3.00e-3; 154.6 s wall,
+  21.8–24.0 s/image; per image 17424 rotations (16240 QKᵀ), 2086 ct×ct
+  (2032 QKᵀ), 76470 ct×pt; QKᵀ 2.1 s; levels window 4 → norm1 32 → QKV 36 →
+  Q/K/V 38 → scores 42; 148 rotation keys + relin (149 keys), bundle 12.95 GB,
+  keygen 27.2 s, setup 26.6 s, arena 50.1 GB, peak GPU 50.73 GB; output 16
+  score ciphertexts 83.9 MB, decrypt 0.28 s.  Local diagnostic on validation
+  agrees (scores vs exact 1.161e-5, vs native 2.585e-3; wall 82.6 s).
+- Softmax probe (`results/softmax_probe.txt`): per-head shifted score range
+  [-19.52,0.25], row-shifted [-18.20,0], row max [-1.44,11.70], D_row
+  [1.0,62.59]; exp deg16/20 probability error 7.4e-6/2.2e-8; 1/D on [1,64]
+  degree 20 rel error 0.131; combined exp20/inv12 attention output rel L2
+  0.283.  Full attention is therefore not a small polynomial extension.
 
 ## 6 · Checkpoints, recovery, recomputation boundary
 
@@ -190,10 +208,12 @@ disk).  Old instance data was not present.
 - If the client secret is lost, regenerate keys/bundle (keygen ~4–6 s) and
   recompute from scratch; results are deterministic up to CKKS randomness
   (measured differences are ~1e-12 / below approximation error).
-- Disk: regenerable 2 GB evaluation bundles from earlier runs were cleaned;
-  data disk was 47 GB free after cleanup and ~2.4 GB is used per rope keygen
-  bundle, so the attention stage must keep cleaning bundles.  Weights cache
-  ~1.4 GB; no ciphertext/plaintext dump was written outside private run dirs.
+- Disk: regenerable evaluation bundles from earlier runs were cleaned; data
+  disk was 47 GB free after cleanup.  A rope keygen bundle is ~2.4 GB and a
+  QKᵀ keygen bundle is ~12.95 GB, so the QKᵀ runs were cleaned after their
+  results were extracted; the attention stage must keep doing this.  Weights
+  cache ~1.4 GB; no ciphertext/plaintext dump was written outside private run
+  dirs.
 
 ## 7 · Environment variables and commands
 
@@ -213,8 +233,10 @@ export CUDA_VISIBLE_DEVICES=0
   (`MODE=isolated`, `VARIANT=C`, `B=8`, `T=27`).
 - Partial image chain: `bash experiments/adaptive_column_fhe/run_block0_partial.sh`.
 - Window+RoPE chain: `bash experiments/adaptive_column_fhe/run_block0_rope.sh`.
+- QKᵀ score chain: `bash experiments/adaptive_column_fhe/run_block0_qk.sh`
+  (must use `results/plan_block0_partial_d32.json`).
 - Pure column: `bash experiments/adaptive_column_fhe/run_pure_column.sh`.
-- Tests: `bash experiments/adaptive_column_fhe/run_tests.sh` (26 tests).
+- Tests: `bash experiments/adaptive_column_fhe/run_tests.sh` (28 tests).
 - Weight fetch: `python experiments/adaptive_column_fhe/scripts/fetch_tensors.py --out "$WEIGHTS" --preset visual`.
 - Plan build: `plan.py` → `scripts/make_plan_v3.py` → `scripts/make_block0_plan.py`
   (all now take explicit `--capture/--weights/--out` arguments).
@@ -223,10 +245,10 @@ export CUDA_VISIBLE_DEVICES=0
 
 ## 8 · Unfinished / next steps in priority order
 
-1. QKᵀ/window softmax/AV/proj + first residual on top of the verified
-   Q'/K'/V chain; compare against captured `attn_proj_out`/`block_out` per head
-   and per window.  Resolve the level budget (shallower norm1 or real
-   bootstrap) and negative row-shift keys first.
+1. Window softmax/AV/proj + first residual on top of the verified QKᵀ chain;
+   compare against captured `attn_proj_out`/`block_out` per head and per
+   window.  The row-shift keys are solved; the level/bootstrap and row-max/
+   reciprocal circuit are the open problems.
 2. Full 32-block vision tower + merger (plaintext reference and all visual
    weights ready); needs block-0 attention and per-block calibration.
 3. Decoder prefill: 64 layers × (5120 hidden, 40Q/8KV, head 128, SwiGLU 27648),

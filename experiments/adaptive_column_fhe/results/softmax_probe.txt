@@ -1,0 +1,45 @@
+per-head score min/max (cal): [-2.044, -7.748, -2.864, -5.366, -7.343, -2.482, -3.117, -3.674, -3.217, -11.043, -7.566, -4.288, -1.942, -1.111, -2.625, -3.356] [0.795, 9.161, 4.375, 8.808, 10.169, 4.42, 5.965, 4.367, 6.522, 8.122, 11.703, 5.894, 3.897, 1.128, 4.866, 5.045]
+per-head c: [0.795, 9.161, 4.375, 8.808, 10.169, 4.42, 5.965, 4.367, 6.522, 8.122, 11.703, 5.894, 3.897, 1.128, 4.866, 5.045]
+D range cal/test/hold: 0.0 38.19 0.0 38.02 0.0 36.65
+exp deg 8 test NEGATIVE min -0.005412544247605705 range -19.519356760853192 0.25
+exp deg 8 hold NEGATIVE min -0.005412544246514439 range -19.519356760853192 0.25
+exp deg 12 test NEGATIVE min -9.850099514877031e-05 range -19.519356760853192 0.25
+exp deg 12 hold NEGATIVE min -9.850099508241367e-05 range -19.519356760853192 0.25
+exp deg 16 test NEGATIVE min -6.824892622853129e-07 range -19.519356760853192 0.25
+exp deg 16 hold NEGATIVE min -6.788690474351933e-07 range -19.519356760853192 0.25
+exp deg 20 test: range [-19.519,0.250] prob_max_abs 1.56e-05 rel_p99 8.84e-04
+exp deg 20 hold: range [-19.519,0.250] prob_max_abs 1.17e-05 rel_p99 4.48e-04
+exp deg 24 test: range [-19.519,0.250] prob_max_abs 2.11e-07 rel_p99 1.29e-06
+exp deg 24 hold: range [-19.519,0.250] prob_max_abs 2.77e-08 rel_p99 1.05e-06
+exp deg 28 test: range [-19.519,0.250] prob_max_abs 1.82e-09 rel_p99 9.69e-10
+exp deg 28 hold: range [-19.519,0.250] prob_max_abs 1.34e-11 rel_p99 8.54e-10
+exp deg 32 test: range [-19.519,0.250] prob_max_abs 1.55e-09 rel_p99 2.64e-10
+exp deg 32 hold: range [-19.519,0.250] prob_max_abs 4.50e-12 rel_p99 1.31e-10
+inv deg  6 test: D range [0.00,47.73] rel_max 2.82e+02 rel_p99 2.23e+02
+inv deg  6 hold: D range [0.00,47.73] rel_max 2.70e+02 rel_p99 2.21e+02
+inv deg  8 test: D range [0.00,47.73] rel_max 2.68e+02 rel_p99 2.15e+02
+inv deg  8 hold: D range [0.00,47.73] rel_max 2.68e+02 rel_p99 2.18e+02
+inv deg 10 test: D range [0.00,47.73] rel_max 2.57e+02 rel_p99 2.09e+02
+inv deg 10 hold: D range [0.00,47.73] rel_max 2.57e+02 rel_p99 2.09e+02
+inv deg 12 test: D range [0.00,47.73] rel_max 2.69e+02 rel_p99 2.13e+02
+inv deg 12 hold: D range [0.00,47.73] rel_max 2.69e+02 rel_p99 2.03e+02
+inv deg 16 test: D range [0.00,47.73] rel_max 2.63e+02 rel_p99 2.07e+02
+inv deg 16 hold: D range [0.00,47.73] rel_max 2.51e+02 rel_p99 2.17e+02
+row-shifted score min/max: -18.198 0.0 Drow range: 1.0 62.59 row max range: 11.703 -1.439
+rowmax-exp deg 12 test: min -6.64e-05 prob_max_abs 1.13e-03
+rowmax-exp deg 16 test: min -3.03e-07 prob_max_abs 7.39e-06
+rowmax-exp deg 20 test: min 2.13e-08 prob_max_abs 2.17e-08
+rowmax-exp deg 24 test: min 2.23e-08 prob_max_abs 3.27e-11
+rowmax-exp deg 28 test: min 2.23e-08 prob_max_abs 1.59e-14
+rowmax-inv deg  8 test: D range [0.80,78.24] rel_max 1.49e+00 rel_p99 1.46e+00
+rowmax-inv deg 10 test: D range [0.80,78.24] rel_max 9.64e-01 rel_p99 9.62e-01
+rowmax-inv deg 12 test: D range [0.80,78.24] rel_max 6.79e-01 rel_p99 6.28e-01
+rowmax-inv deg 14 test: D range [0.80,78.24] rel_max 4.42e-01 rel_p99 4.12e-01
+rowmax-inv deg 16 test: D range [0.80,78.24] rel_max 3.05e-01 rel_p99 2.83e-01
+rowmax-inv deg 20 test: D range [0.80,78.24] rel_max 1.31e-01 rel_p99 1.24e-01
+rowmax combined exp16/inv8 test: attn_out_rel_l2 6.168e-01
+rowmax combined exp20/inv10 test: attn_out_rel_l2 4.269e-01
+rowmax combined exp20/inv12 test: attn_out_rel_l2 2.833e-01
+rowmax combined exp24/inv10 test: attn_out_rel_l2 4.269e-01
+rowmax combined exp24/inv12 test: attn_out_rel_l2 2.833e-01
+rowmax combined exp28/inv12 test: attn_out_rel_l2 2.833e-01

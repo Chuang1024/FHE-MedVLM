@@ -54,9 +54,9 @@ The GPU backend and both full projections were validated on an RTX PRO 6000
 `FULL=1` cases passed (`ckks_error` max ≤ 4.9e-12 for patch and ≤ 3.4e-12 for
 k0; `quant_error` unchanged).  The full native model was not loaded by this
 projection harness.  The block-0 FFN and partial encrypted-image experiments
-(patch → window permutation → norm1 → QKV → 2-D RoPE) that continue from this
-baseline live in `experiments/adaptive_column_fhe/` (see its README and
-HANDOFF).
+(patch → window permutation → norm1 → QKV → 2-D RoPE → QKᵀ window scores)
+that continue from this baseline live in `experiments/adaptive_column_fhe/`
+(see its README and HANDOFF).
 
 ## CPU verification
 
