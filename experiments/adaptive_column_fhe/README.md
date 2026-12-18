@@ -390,9 +390,11 @@ ciphertexts than the default `siblings`) gave the same result: slab 68.1 GB,
 total needed 118.8 GB. The slab is intrinsic to the block7 full-attention
 program. Full-attention block 7 is therefore still covered only by the CPU fake
 8-block forward (rel 1.72e-4), not by real CKKS. The 8-block plan also warns
-block 7 has 52 vars predicted past the envelope. Next memory options: stage
-split (run 0..6, hand off ciphertexts, then block7 alone), chunk heads/keys in
-block7, or a larger/multi-GPU device.
+block 7 has 52 vars predicted past the envelope. Reducing `--pt-rows 4
+--stc-cache 2` also leaves the slab at 67,977 MB (total 113.2 GB, OOM), so
+those knobs do not help. Next memory options: stage split (run 0..6, hand off
+ciphertexts, then block7 alone), chunk heads/keys in block7, `PF_ATTN_PACK`/
+`PF_ATTN_BSGS` attention packing replan, or a larger/multi-GPU device.
 
 The 8-block fake (CPU twin, includes full-attention block 7) was extended to
 three images: validation color_blocks_200 1.72e-4, holdout2 geometry_400
@@ -409,7 +411,8 @@ images, but it is **fake arithmetic**, not CKKS.
   (block 7/15 full-attention T=256; norm err 6e-6..1e-5; SiLU gmax 4.2..15.1).
 - **Block 17** needs relaxed norm targets (1.9e-5/4.8e-5) and has **SiLU
   gmax 87.0** (fit err 2.0e-3); **block 18** fails: no degree-31 Chebyshev norm
-  chain meets 2e-4 on normalized range [1.9e-7, 0.153].
+  chain meets 2e-4 on normalized range [1.9e-7, 0.153]; relaxing the target
+  all the way to 1e-2 still fails, so this is not target tuning.
 - Cause: genuine deep-block outlier tokens/channels. `gate_absmax_17` reaches
   92.5 (`gradient_202`), 87.0 (`color_blocks_101`); block-18 `norm1_in` mean
   square spans 0.55..112466, absmax 11648. A single per-block range does not

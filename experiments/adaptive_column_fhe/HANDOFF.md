@@ -144,6 +144,14 @@ disk).  Old instance data was not present.
     color_blocks_200 1.72e-4, geometry_400 2.03e-4, gradient_302 2.68e-4 vs
     vision_ref (380–386 s each).  Still fake, not CKKS; block7 real-CKKS
     remains memory-blocked.
+17. Round-12 negative result: 8-block memory is not tunable with the current
+    knobs — `--pt-rows 4 --stc-cache 2` still gives replay.slab 67,977 MB
+    (total 113.2 GB, OOM), and `program` schedule gives 68,103 MB.  The
+    71 GB slab belongs to the block7 full-attention program; stage split,
+    head/key chunking or PF_ATTN_PACK/BSGS replan are required.  For blocks
+    17/18, relaxing the norm fit target all the way to 1e-2 still fails on
+    block18's [1.9e-7, 0.153] range, so outlier-aware range handling (not
+    target tuning) is required.
 
 ## 3 · Stage table (trusted state)
 
