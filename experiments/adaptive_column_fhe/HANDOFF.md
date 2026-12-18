@@ -1,7 +1,7 @@
 # HANDOFF · Route A / adaptive column-packed CKKS (Lingshu-32B)
 
 Updated: 2026-12-18 (Asia/Shanghai), second milestone.  Branch: `route-a/pro6000`.
-**Latest verified code commit: `3394e28f410cb299c9b57a8ab12b9a08d5d29bcb`**
+**Latest verified code commit: `e3da9270951e6f08c1f02b5f5c170e2c5ec29acc`**
 (pushed to `origin/route-a/pro6000`).  Commits after it add only
 documentation; `git log` shows the exact HEAD.  The repository is
 `https://github.com/Chuang1024/FHE-MedVLM`.
@@ -103,8 +103,12 @@ disk).  Old instance data was not present.
     (1991 bootstraps; placements [158,194,174,190,192,160,144,230]; exits
     level 28, degrees [1,2,2,2,2,2,2,2]).  **Planned 8-block GPU compile
     failed at block_1**: `[plan_deg_error] v_22 expected deg 2 actual 1`
-    (block0 exit deg 1 vs block1 assumed deg 2); block7 also had 52 vars
-    predicted past the envelope.  No 8-block GPU result.
+    (60 errors).  `v_22` is the early node `mult_i(anon_20112)` in
+    `blk1.ln_1`; re-planning block_1 with FIRST_ENTRY_DEG=1 still pins it at
+    deg 2, so this is a planner-vs-runtime anonymous-input degree mismatch,
+    not just the block0 exit.  Removing PCMM calib/shift0 or passing full
+    capture env did not help; BTS_OUT_DEG=2 breaks block0.  Block7 also had
+    52 vars predicted past the envelope.  No 8-block GPU result.
 
 ## 3 · Stage table (trusted state)
 
