@@ -1,5 +1,6 @@
-Alternate blocked/PCMM vision scaffold: structural fake capture + full block0
-on the CPU fake twin (real weights + fitted configs).  No CKKS/GPU result yet.
+Alternate blocked/PCMM vision scaffold: structural fake capture, full block0
+on the CPU fake twin, and -- after planning -- a real CKKS/GPU planned block0
+run (160 bootstraps; 9 images 0.34-0.76% vs HF block_out).
 
 Scaffold fixes (route_a/qwen25vl/vision.py):
 1. fullatt: VISION is the Perseus geometry; use load_spec().vision.fullatt.
@@ -37,7 +38,16 @@ CPU fake twin, compared against HF-captured block_out (window order):
   no GPU, no bootstrap executed.  Full details:
   results/vision_block0_fake_results.json.
 
-Still needed for a real-CKKS full block0 on this path:
-- compile a Qwen vision plan (bootstrap_placements/qwen_vision) and run the
-  planned GPU run with real bootstraps; compare block_out/attn_proj_out.
-- 32-block tower, merger, decoder, LM head, full-vocab first token.
+Real CKKS/GPU planned block0 (see vision_block0_gpu_results.json, plan_notes):
+- make_plan.sh on the real-weight graph produced 230 placements (bts_level 36,
+  max_level 50) -> results/vision_block0_plan.json.
+- Planned run: 160 single bootstrap steps executed, 0 complex pairs/batches;
+  compile ~11 s, session ~18 s (keygen ~12), run 5.4-5.5 s/image; 153 rotation
+  keys, total memory 46.13 GB.
+- rel L2 vs HF block_out: 7 regular images 0.34-0.37%, 2 gradient images 0.75%;
+  vs vision_ref 0.023-0.166%.  Single-process planned run, block 0 only.
+
+Still needed:
+- configs/plans for blocks 1..31 (per-layer fits; full-attention T=256 softmax),
+  merger + image-row handoff, decoder, LM head, full-vocab first token.
+- two-process client/evaluator isolation for the blocked/PCMM path.

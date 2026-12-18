@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.public_summary.v1",
- "generated_utc": "2026-12-18T10:05:12Z",
+ "generated_utc": "2026-12-18T10:17:04Z",
  "model": "lingshu-medical-mllm/Lingshu-32B",
  "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
  "question": "Describe the visible colors briefly.",
@@ -11739,7 +11739,7 @@
   }
  },
  "alternate_blocked_path": {
-  "status": "structural fake capture works; real-weight fake block0 with fitted configs matches HF block_out to 0.33-0.76% rel L2 (CPU fake twin, NOT CKKS/GPU)",
+  "status": "real CKKS/GPU full block0 (attention+FFN+residual) via planned run: real weights, fitted configs, 160 executed bootstrap steps; 9 images match HF block_out to 0.34-0.76% rel L2 (0.023-0.166% vs vision_ref); single-process planned run, block0 only",
   "fixes": [
    "VISION.fullatt -> load_spec().vision.fullatt",
    "residual block grouping B.K -> B.Kh in prefill_stages and hidden",
@@ -11771,7 +11771,9 @@
   ],
   "configs": "results/vision_block0_configs.json",
   "pcmm_calib": "results/pcmm_calib_block0.json",
-  "remaining": "plan compile + planned GPU run with real bootstraps; merger/32 blocks/decoder"
+  "plan": "results/vision_block0_plan.json",
+  "gpu_results": "results/vision_block0_gpu_results.json",
+  "remaining": "32-block tower/merger/decoder/LM head/full-vocab first token; two-process client/evaluator isolation not yet applied to the blocked/PCMM path"
  },
  "vision_block0_fake": {
   "schema": "adaptive_column_fhe.vision_block0_fake.v1",
@@ -11890,6 +11892,157 @@
    "Fake capture is ~42 s/image, 512 rotation keys, CPU fake twin; no CKKS, no GPU, no bootstrap executed."
   ],
   "next": "plan compile + planned GPU run with real bootstraps; then merger/32 blocks/decoder"
+ },
+ "vision_block0_gpu": {
+  "schema": "adaptive_column_fhe.vision_block0_gpu.v1",
+  "path": "route_a/qwen25vl/vision.py QwenVisionPrefill + vision_planned.py QwenVisionPlannedPrefill (Perseus blocked/PCMM planned run)",
+  "status": "REAL CKKS/GPU full block 0 (window attention + FFN + residual), real weights, fitted configs, real bootstraps",
+  "plan": {
+   "plan_source": "make_plan.sh on the fake graph qwen_vis_real_fit (color_blocks_200), 1 block",
+   "block_0_placement_file": "results/vision_block0_plan.json",
+   "placements": 230,
+   "executed_bootstrap_steps": 160,
+   "executed_complex_pairs": 0,
+   "executed_batches": 0,
+   "rules": {
+    "bootstrap_level": 36,
+    "max_level": 50,
+    "unit": 2
+   },
+   "compile": {
+    "record_s": 4.5,
+    "compile_s": 6.5,
+    "session_s": 18.0,
+    "keygen_s": 11.7
+   },
+   "runtime": "1 program, 6 registers, 533 plaintext keys (417 distinct), 5 PCMM linears, 153 rotation keys, arena total 46130.3 MB",
+   "run_s": 5.4,
+   "note": "plan was compiled from the validation image graph; the same plan was applied to all test/holdout images"
+  },
+  "configs": "results/vision_block0_configs.json",
+  "pcmm_calib": "results/pcmm_calib_block0.json",
+  "per_image": [
+   {
+    "name": "color_blocks_200",
+    "split": "validation",
+    "rel_l2_vs_hf_block_out": 0.003571,
+    "max_abs": 0.06065,
+    "rmse": 0.001535,
+    "target_max": 9.8125,
+    "rel_l2_vs_vision_ref": 0.000572,
+    "max_abs_vs_vision_ref": 0.00561
+   },
+   {
+    "name": "geometry_300",
+    "split": "test",
+    "rel_l2_vs_hf_block_out": 0.003444,
+    "max_abs": 0.06114,
+    "rmse": 0.001823,
+    "target_max": 12.875,
+    "rel_l2_vs_vision_ref": 0.000433,
+    "max_abs_vs_vision_ref": 0.00557
+   },
+   {
+    "name": "random_rgb_301",
+    "split": "test",
+    "rel_l2_vs_hf_block_out": 0.00341,
+    "max_abs": 0.08767,
+    "rmse": 0.004251,
+    "target_max": 18.5,
+    "rel_l2_vs_vision_ref": 0.000281,
+    "max_abs_vs_vision_ref": 0.0052
+   },
+   {
+    "name": "gradient_302",
+    "split": "test",
+    "rel_l2_vs_hf_block_out": 0.00756,
+    "max_abs": 0.10312,
+    "rmse": 0.003383,
+    "target_max": 14.75,
+    "rel_l2_vs_vision_ref": 0.00161,
+    "max_abs_vs_vision_ref": 0.0237
+   },
+   {
+    "name": "color_blocks_303",
+    "split": "test",
+    "rel_l2_vs_hf_block_out": 0.003671,
+    "max_abs": 0.06946,
+    "rmse": 0.001577,
+    "target_max": 9.75,
+    "rel_l2_vs_vision_ref": 0.000583,
+    "max_abs_vs_vision_ref": 0.00569
+   },
+   {
+    "name": "geometry_400",
+    "split": "holdout2",
+    "rel_l2_vs_hf_block_out": 0.003401,
+    "max_abs": 0.06782,
+    "rmse": 0.00185,
+    "target_max": 12.75,
+    "rel_l2_vs_vision_ref": 0.000436,
+    "max_abs_vs_vision_ref": 0.00555
+   },
+   {
+    "name": "random_rgb_401",
+    "split": "holdout2",
+    "rel_l2_vs_hf_block_out": 0.003437,
+    "max_abs": 0.11367,
+    "rmse": 0.004306,
+    "target_max": 20.0,
+    "rel_l2_vs_vision_ref": 0.000231,
+    "max_abs_vs_vision_ref": 0.0046
+   },
+   {
+    "name": "gradient_402",
+    "split": "holdout2",
+    "rel_l2_vs_hf_block_out": 0.00751,
+    "max_abs": 0.09069,
+    "rmse": 0.003343,
+    "target_max": 14.5625,
+    "rel_l2_vs_vision_ref": 0.00166,
+    "max_abs_vs_vision_ref": 0.0242
+   },
+   {
+    "name": "checkerboard_403",
+    "split": "holdout2",
+    "rel_l2_vs_hf_block_out": 0.003385,
+    "max_abs": 0.05623,
+    "rmse": 0.001286,
+    "target_max": 9.6875,
+    "rel_l2_vs_vision_ref": 0.000308,
+    "max_abs_vs_vision_ref": 0.00299
+   }
+  ],
+  "summary": {
+   "test_4_rel_l2_vs_hf": [
+    0.003444,
+    0.00341,
+    0.00756,
+    0.003671
+   ],
+   "holdout2_4_rel_l2_vs_hf": [
+    0.003401,
+    0.003437,
+    0.00751,
+    0.003385
+   ],
+   "seven_regular_images_range": [
+    0.003385,
+    0.003671
+   ],
+   "two_gradient_images": [
+    0.00756,
+    0.00751
+   ],
+   "nine_image_mean_rel_l2_vs_hf": 0.004377,
+   "note": "seven of nine images are 0.34-0.37%; the two gradient images are 0.75%. CKKS error vs vision_ref is 0.023-0.166%."
+  },
+  "limitations": [
+   "Single-process planned run; client secret and evaluator are in one process (Perseus example style), not the two-process functional isolation used for the column-packed FFN.",
+   "Only block 0; blocks 1..31, merger, decoder, LM head and full-vocab first token are not run.",
+   "The plan was compiled from the validation image graph and reused for test/holdout; input rows are the client-side official patch rows.",
+   "No claim of full vision tower or end-to-end first token."
+  ]
  },
  "attention_level_probe": {
   "norm1_d44_newton1": {
@@ -13205,7 +13358,7 @@
  },
  "limitations": [
   "The column-packed chain still stops at encrypted QK^T window scores; full block 0 attention+FFN is not implemented in that layout.",
-  "The alternate Perseus blocked/PCMM path reaches a full block-0 (attention+FFN+residual) forward with real weights and fitted configs and matches HF block_out to 0.33-0.76% rel L2 on 8 test/holdout images \u2014 but only on the CPU fake twin; it is not a real CKKS/GPU result and no bootstraps were executed. Plan compile + planned GPU run remain.",
+  "The alternate Perseus blocked/PCMM path now runs a REAL CKKS/GPU full block-0 (window attention+FFN+residual) planned run with real weights, fitted configs and 160 executed bootstrap steps: 9 images match HF block_out to 0.34-0.76% rel L2 (0.023-0.166% vs vision_ref). This is a single-process planned run (Perseus example style, not the two-process functional isolation), block 0 only; blocks 1..31, merger, decoder, LM head and full-vocab first token are not run.",
   "The 32-block vision tower, merger, 64-layer language prefill, LM head and full-vocabulary first token are not reached.",
   "QK^T is complete in ciphertext using 148 rotation keys and the d32 norm1 plan: score packs leave at level 42 (norm1 32, QKV 36, Q/K/V 38, QK 40, mask/accumulate 42), leaving only 2 levels before level_limit=44. The eager Perseus session has no bootstrap routes (reactive refresh raises; debug_refresh is prohibited plaintext refresh), so softmax cannot be appended in this harness.",
   "Shallower norm1 plans were probed: degree 32/28/24 + one Newton all end at norm1 level 32, QKV 36, Q/K/V out level 38 (saving only 2 levels vs degree 44); Q/K/V vs exact rises to 6e-6/3e-5/1.4e-4 respectively, still far below the BF16 floor.",

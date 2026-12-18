@@ -1,0 +1,45 @@
+{
+ "schema": "adaptive_column_fhe.vision_block0_gpu.v1",
+ "path": "route_a/qwen25vl/vision.py QwenVisionPrefill + vision_planned.py QwenVisionPlannedPrefill (Perseus blocked/PCMM planned run)",
+ "status": "REAL CKKS/GPU full block 0 (window attention + FFN + residual), real weights, fitted configs, real bootstraps",
+ "plan": {
+  "plan_source": "make_plan.sh on the fake graph qwen_vis_real_fit (color_blocks_200), 1 block",
+  "block_0_placement_file": "results/vision_block0_plan.json",
+  "placements": 230,
+  "executed_bootstrap_steps": 160,
+  "executed_complex_pairs": 0,
+  "executed_batches": 0,
+  "rules": {"bootstrap_level": 36, "max_level": 50, "unit": 2},
+  "compile": {"record_s": 4.5, "compile_s": 6.5, "session_s": 18.0, "keygen_s": 11.7},
+  "runtime": "1 program, 6 registers, 533 plaintext keys (417 distinct), 5 PCMM linears, 153 rotation keys, arena total 46130.3 MB",
+  "run_s": 5.4,
+  "note": "plan was compiled from the validation image graph; the same plan was applied to all test/holdout images"
+ },
+ "configs": "results/vision_block0_configs.json",
+ "pcmm_calib": "results/pcmm_calib_block0.json",
+ "per_image": [
+  {"name": "color_blocks_200", "split": "validation", "rel_l2_vs_hf_block_out": 0.003571, "max_abs": 0.06065, "rmse": 0.001535, "target_max": 9.8125, "rel_l2_vs_vision_ref": 0.000572, "max_abs_vs_vision_ref": 0.00561},
+  {"name": "geometry_300", "split": "test", "rel_l2_vs_hf_block_out": 0.003444, "max_abs": 0.06114, "rmse": 0.001823, "target_max": 12.875, "rel_l2_vs_vision_ref": 0.000433, "max_abs_vs_vision_ref": 0.00557},
+  {"name": "random_rgb_301", "split": "test", "rel_l2_vs_hf_block_out": 0.003410, "max_abs": 0.08767, "rmse": 0.004251, "target_max": 18.5, "rel_l2_vs_vision_ref": 0.000281, "max_abs_vs_vision_ref": 0.00520},
+  {"name": "gradient_302", "split": "test", "rel_l2_vs_hf_block_out": 0.007560, "max_abs": 0.10312, "rmse": 0.003383, "target_max": 14.75, "rel_l2_vs_vision_ref": 0.00161, "max_abs_vs_vision_ref": 0.0237},
+  {"name": "color_blocks_303", "split": "test", "rel_l2_vs_hf_block_out": 0.003671, "max_abs": 0.06946, "rmse": 0.001577, "target_max": 9.75, "rel_l2_vs_vision_ref": 0.000583, "max_abs_vs_vision_ref": 0.00569},
+  {"name": "geometry_400", "split": "holdout2", "rel_l2_vs_hf_block_out": 0.003401, "max_abs": 0.06782, "rmse": 0.001850, "target_max": 12.75, "rel_l2_vs_vision_ref": 0.000436, "max_abs_vs_vision_ref": 0.00555},
+  {"name": "random_rgb_401", "split": "holdout2", "rel_l2_vs_hf_block_out": 0.003437, "max_abs": 0.11367, "rmse": 0.004306, "target_max": 20.0, "rel_l2_vs_vision_ref": 0.000231, "max_abs_vs_vision_ref": 0.00460},
+  {"name": "gradient_402", "split": "holdout2", "rel_l2_vs_hf_block_out": 0.007510, "max_abs": 0.09069, "rmse": 0.003343, "target_max": 14.5625, "rel_l2_vs_vision_ref": 0.00166, "max_abs_vs_vision_ref": 0.0242},
+  {"name": "checkerboard_403", "split": "holdout2", "rel_l2_vs_hf_block_out": 0.003385, "max_abs": 0.05623, "rmse": 0.001286, "target_max": 9.6875, "rel_l2_vs_vision_ref": 0.000308, "max_abs_vs_vision_ref": 0.00299}
+ ],
+ "summary": {
+  "test_4_rel_l2_vs_hf": [0.003444, 0.003410, 0.007560, 0.003671],
+  "holdout2_4_rel_l2_vs_hf": [0.003401, 0.003437, 0.007510, 0.003385],
+  "seven_regular_images_range": [0.003385, 0.003671],
+  "two_gradient_images": [0.007560, 0.007510],
+  "nine_image_mean_rel_l2_vs_hf": 0.004377,
+  "note": "seven of nine images are 0.34-0.37%; the two gradient images are 0.75%. CKKS error vs vision_ref is 0.023-0.166%."
+ },
+ "limitations": [
+  "Single-process planned run; client secret and evaluator are in one process (Perseus example style), not the two-process functional isolation used for the column-packed FFN.",
+  "Only block 0; blocks 1..31, merger, decoder, LM head and full-vocab first token are not run.",
+  "The plan was compiled from the validation image graph and reused for test/holdout; input rows are the client-side official patch rows.",
+  "No claim of full vision tower or end-to-end first token."
+ ]
+}

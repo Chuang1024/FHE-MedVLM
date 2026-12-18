@@ -1,0 +1,42 @@
+Vision block 0 planned GPU (real CKKS) run notes
+================================================
+
+1. Fit configs on the 16 calibration images:
+   python experiments/adaptive_column_fhe/scripts/fit_vision_block0.py \
+     --capture runs/capture_block0_v1 --weights weights \
+     --out plans/vision_block0_configs.json
+   (needs scipy, omegaconf and the Perseus calibrate helpers; run in the Perseus venv)
+
+2. Record a real-weight fake graph with fitted configs (1 block) and PCMM calib:
+   LINGSHU_CONFIG=weights/meta/config.json \
+   PF_PCMM_CALIB=plans/pcmm_calib_block0.json \
+   python -m route_a.qwen25vl.run_vision --fake --capture runs/qwen_vis_real_fit \
+     --layers 1 --checkpoint weights --configs plans/vision_block0_configs.json \
+     --patch-rows runs/patch_rows_color_blocks_200.npy --check
+   (then a second pass with PF_PCMM_CALIB_IN=plans/pcmm_calib_block0.json was used
+   for the 8-image fake-twin eval; see vision_block0_fake_results.json)
+
+3. Plan (CPU) from that graph (Perseus root; shell scripts had CRLF and were
+   stripped with a small Python replace before running):
+   CUDA_VISIBLE_DEVICES="" bash python/perseus/examples/gpt2/make_plan.sh \
+     /abs/path/runs/qwen_vis_real_fit qwen_vision_probe
+   -> 1 block, 230 placements (158 placements + 2 hints + 70 deliberate),
+      bts_level 36, max_level 50, rules unit 2, sparse slots 512.
+   Copy plans/pcmm_calib_block0.json -> bootstrap_placements/qwen_vision_probe/pcmm_calib.json.
+
+4. Compile (CPU) and planned GPU run (Perseus venv, CUDA visible):
+   python -m route_a.qwen25vl.run_vision \
+     --plan bootstrap_placements/qwen_vision_probe --layers 1 \
+     --checkpoint weights --configs plans/vision_block0_configs.json \
+     --patch-rows runs/patch_rows_<image>.npy \
+     --work-dir runs/qwen_vis_gpu_<image> --check --out runs/vis_hidden_<image>.npy \
+     --set LN_CHEB=1 --set GELU_FOLD=1 --set SM_DEN_RECIP=1 --set SM_GS_FIRST=1 \
+     --set SM_FOLD=1 --set SM_PERIODIC=0 --set SM_CHEB_GS=0 --set CHEB_BSGS=0 \
+     --set IMPL_DEAD_OPS=0 --set IMPL_SCOPED_NAMES=0 --set LADDER_RADIX_BITS=3 \
+     --set PF_LAYOUT=blocked --set PF_LINEAR=pcmm --set PF_NCH=512
+
+Results: compile ~11 s (record 4.5 s + compile 6.5 s), session ~18 s (keygen ~12 s),
+planned run ~5.4 s/image; 1 program, 6 registers, 533 plaintext keys (417 distinct),
+5 PCMM linears, 153 rotation keys, arena total 46130.3 MB; 230 planned placements,
+160 single bootstrap steps executed (PC_BTS_COUNT=1), 0 complex pairs, 0 batches.
+Hidden vs HF block_out and vs vision_ref: see vision_block0_gpu_results.json.
