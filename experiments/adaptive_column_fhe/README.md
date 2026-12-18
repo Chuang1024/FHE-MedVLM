@@ -381,13 +381,18 @@ Real CKKS/GPU planned results (all vs `vision_ref`, single-process plans):
 |---|---|---|---|---|---|
 | 0..1 | 5 (val + 4 test) | 0.00019–0.00072 | 363 | 11.2 s | 46.9 GB |
 | 0..3 | validation | 0.000247 | 739 | 22.3 s | 47.7 GB |
-| 0..6 | validation / test / holdout2 | 0.000250 / 0.000356 / 0.000990 | 1229 | 38.0 s | 49.2 GB |
+| 0..6 | 5 images: validation / 2 test / 2 holdout2 | 0.000250 / 0.000356–0.00137 / 0.000365–0.000990 | 1229 | 38.0 s | 49.2 GB |
 
 8-block plan (1983 bootstraps, exits all 28/1) compiles, but **session setup
 OOMs**: plan needs 118.7 GB, device has 101.4 GB free; `replay.slab` alone is
-71.3 GB. Full-attention block 7 is therefore still covered only by the CPU fake
+71.3 GB. Trying `VISION_SCHEDULE=program` (capture order, fewer live
+ciphertexts than the default `siblings`) gave the same result: slab 68.1 GB,
+total needed 118.8 GB. The slab is intrinsic to the block7 full-attention
+program. Full-attention block 7 is therefore still covered only by the CPU fake
 8-block forward (rel 1.72e-4), not by real CKKS. The 8-block plan also warns
-block 7 has 52 vars predicted past the envelope.
+block 7 has 52 vars predicted past the envelope. Next memory options: stage
+split (run 0..6, hand off ciphertexts, then block7 alone), chunk heads/keys in
+block7, or a larger/multi-GPU device.
 
 ### All-32-block capture and deep-block outlier finding (round 8)
 

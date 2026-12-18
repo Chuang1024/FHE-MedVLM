@@ -129,6 +129,13 @@ disk).  Old instance data was not present.
     OOMs: 118.7 GB needed vs 101.4 GB free (replay.slab 71.3 GB), so
     full-attention block 7 is still fake-only.  See
     `results/vision_multi_block_gpu_results.json`.
+15. Extended 7-block (0..6) real-CKKS evaluation to 5 images: validation
+    color_blocks_200 0.000250; test geometry_300 0.000356, gradient_302 0.00137;
+    holdout2 checkerboard_403 0.000365, random_rgb_401 0.000990.  Tried
+    `VISION_SCHEDULE=program` to reduce the 8-block slab: replay.slab 68.1 GB,
+    total 118.8 GB needed vs 101.4 GB free — still OOM (the block7
+    full-attention program needs the slab).  Need stage split / chunked block7
+    or a larger device before real-CKKS full-attention block 7.
 
 ## 3 · Stage table (trusted state)
 
