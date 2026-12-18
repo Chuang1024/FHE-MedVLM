@@ -46,7 +46,11 @@ class QwenVisionPlannedPrefill(EncoderPlannedPrefill):
     def linears(self):
         out = {}
         for b in range(self.model.n_layers):
-            out.update(self.model.pcmm_weights(b))
+            # `pcmm_weights(b)` is keyed by bare roles ("qkv", ...); keep every
+            # block by the linear's own name ("b0.qkv", "b1.qkv", ...), or block 1
+            # overwrites block 0 and the session declares only the last block.
+            for lin in self.model.pcmm_weights(b).values():
+                out[lin.name] = lin
         for lin in self.model.extra_linears():
             out[lin.name] = lin
         return out
@@ -98,6 +102,8 @@ class QwenVisionPlannedPrefill(EncoderPlannedPrefill):
         lins = self.linears()
         t = self.model.rt.dims.t
         specs = session_specs(lins.values(), t)
+        if os.environ.get("VISION_DEBUG"):
+            self.log(f"[debug] model.n_layers={self.model.n_layers} linears={sorted(lins)} specs={[s[0] for s in specs]}")
         self.rot_keys = plan_rot_scope(self.plan_dir, progs)
         reg_levels = register_levels(self.n_regs, [(progs[b], j, r) for b in range(self.n_stages)
                                                    for j, r in self.reg[b]])
