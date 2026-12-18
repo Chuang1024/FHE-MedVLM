@@ -100,11 +100,16 @@ disk).  Old instance data was not present.
   projection and first residual.  The window permutation and 2-D RoPE are done
   and verified (steps 6/8 in §2 and the README).
 - **Attention blockers established in this round:**
-  1. *Level budget*: Q'/K'/V leave the chain at level 40; a QKᵀ product is at
-     level 42, leaving 2 levels before `level_limit=44` while a softmax exp /
-     reciprocal circuit needs roughly 10–20.  Either use a shallower norm1 plan
-     (degree 28/36, no Newton) to free levels or exercise a real reactive
-     bootstrap and report it.
+  1. *Level budget / bootstrap*: Q'/K' leave the chain at level 40 (V at 38);
+     a QKᵀ product is at level 42, leaving 2 levels before `level_limit=44`
+     while a softmax exp/reciprocal circuit needs ~10–20.  Probed shallower
+     norm1 plans (degree 32/28/24 + one Newton): all end at norm1 32, QKV 36,
+     Q'/K' 38, saving only 2 levels; Q/K/V vs exact 6.1e-6 / 3.0e-5 / 1.4e-4,
+     vs native ~2.4e-3.  Window permutation itself costs 4 levels.  The eager
+     Perseus `FheOps` has **no bootstrap routes** (`fhe.rs` lines 9, 408-442):
+     reactive refresh raises NotImplementedError; only prohibited
+     `debug_refresh` or a planned `Program.run` replay can refresh.  Real
+     attention thus needs a planned/bootstrap-capable path or another layout.
   2. *Negative row shifts*: window offsets r=1..63 need either 63 extra rotation
      keys (S−r) or a reversal/second-pass gadget; the 26-key bundle has 16,
      32 and ±40/88 column shifts.

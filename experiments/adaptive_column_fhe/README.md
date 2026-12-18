@@ -367,11 +367,21 @@ encrypted input (~30–58 s per image).
    window attention: QKᵀ/√80 on 64-token windows (full-attention blocks
    7/15/23/31), window softmax, AV, output projection and residual.  Three
    concrete blockers were established in this round:
-   - **Level budget.**  Q'/K'/V leave the current chain at level 40; a QKᵀ
-     product at level 42 leaves only two levels before `level_limit=44`, while
-     an exponential/softmax polynomial needs roughly 10–20 levels.  Options:
-     recompute norm1 with a shallower plan (e.g. degree 28/36 without Newton)
-     to free ~10 levels, or exercise real reactive bootstrapping and report it.
+   - **Level budget / bootstrap.**  Q'/K' leave the chain at level 40 (V at 38);
+     a QKᵀ product would be at level 42, leaving only two levels before
+     `level_limit=44`, while an exponential/softmax polynomial needs roughly
+     10–20 levels.  Shallower norm1 plans were probed: degree 32/28/24 + one
+     Newton all end at norm1 level 32, QKV 36, Q'/K' 38 (only 2 levels saved;
+     Q/K/V vs exact 6.1e-6 / 3.0e-5 / 1.4e-4, vs native still ~2.4e-3).
+     The window permutation costs 4 levels (patch 0 → window 4) by itself;
+     moving that public permutation into client preprocessing would save them
+     but would deviate from "server computes from pixel_values" and is not used.
+     The eager Perseus `FheOps` has **no bootstrap routes**
+     (`crates/pc-py/src/fhe.rs` lines 9 and 408-442): a reactive refresh raises
+     `NotImplementedError`; only `debug_refresh` (decrypt/re-encrypt, which is
+     prohibited plaintext refresh) or a planned `Program.run` replay can refresh.
+     Real attention therefore needs a planned/bootstrap-capable path or a
+     different attention layout, not merely a smaller polynomial.
    - **Negative row shifts.**  A window row-shift by r (1..63) requires either
      63 extra rotation keys (`S-r`) or a reversal/second-pass gadget; the
      26-key bundle already contains steps 16, 32 and ±40/88 column shifts.

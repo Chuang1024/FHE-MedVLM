@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.public_summary.v1",
- "generated_utc": "2026-12-18T09:20:30Z",
+ "generated_utc": "2026-12-18T09:25:16Z",
  "model": "lingshu-medical-mllm/Lingshu-32B",
  "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
  "question": "Describe the visible colors briefly.",
@@ -8195,6 +8195,187 @@
    ]
   }
  },
+ "attention_level_probe": {
+  "norm1_d44_newton1": {
+   "levels": {
+    "x": 0,
+    "patch": 0,
+    "window": 4,
+    "norm1": 34,
+    "qkv": 38,
+    "out": 40
+   },
+   "Q_vs_exact": {
+    "rel_l2": 3.1270607646104464e-07,
+    "max_abs": 4.605659869483247e-06,
+    "rmse": 1.966267730951828e-07,
+    "max_per_image_rel_l2": 3.1270607646104464e-07,
+    "nonfinite": 0,
+    "max_abs_target": 5.941407572438047
+   },
+   "K_vs_exact": {
+    "rel_l2": 3.198789765427592e-07,
+    "max_abs": 4.43201104749491e-06,
+    "rmse": 1.9846528474097224e-07,
+    "max_per_image_rel_l2": 3.198789765427592e-07,
+    "nonfinite": 0,
+    "max_abs_target": 5.107604195082066
+   },
+   "V_vs_exact": {
+    "rel_l2": 3.752348276902768e-07,
+    "max_abs": 1.0538493335765509e-06,
+    "rmse": 3.3796517848088684e-08,
+    "max_per_image_rel_l2": 3.752348276902768e-07,
+    "nonfinite": 0,
+    "max_abs_target": 1.5964974857193415
+   },
+   "Q_vs_native_rope": {
+    "rel_l2": 0.0023926304553920632,
+    "max_abs": 0.02295053382518475,
+    "rmse": 0.001504196501570298,
+    "max_per_image_rel_l2": 0.0023926304553920632,
+    "nonfinite": 0,
+    "max_abs_target": 5.9383832145801785
+   },
+   "QKV_vs_exact": {
+    "rel_l2": 3.169275160343556e-07,
+    "max_abs": 3.7787141162759497e-06,
+    "rmse": 1.2844645663375907e-07,
+    "max_per_image_rel_l2": 3.169275160343556e-07,
+    "nonfinite": 0,
+    "max_abs_target": 5.282970964305073
+   }
+  },
+  "norm1_d32_newton1": {
+   "levels": {
+    "x": 0,
+    "patch": 0,
+    "window": 4,
+    "norm1": 32,
+    "qkv": 36,
+    "out": 38
+   },
+   "Q_vs_exact": {
+    "rel_l2": 6.092219915988159e-06,
+    "max_abs": 0.00012331679224342196,
+    "rmse": 3.830733181215252e-06,
+    "max_per_image_rel_l2": 6.092219915988159e-06,
+    "nonfinite": 0,
+    "max_abs_target": 5.941407572438047
+   },
+   "K_vs_exact": {
+    "rel_l2": 6.357337724268194e-06,
+    "max_abs": 0.0001186674094442175,
+    "rmse": 3.944338122117116e-06,
+    "max_per_image_rel_l2": 6.357337724268194e-06,
+    "nonfinite": 0,
+    "max_abs_target": 5.107604195082066
+   },
+   "V_vs_exact": {
+    "rel_l2": 6.8052927930515634e-06,
+    "max_abs": 2.82170183776298e-05,
+    "rmse": 6.129367062155466e-07,
+    "max_per_image_rel_l2": 6.8052927930515634e-06,
+    "nonfinite": 0,
+    "max_abs_target": 1.5964974857193415
+   },
+   "Q_vs_native_rope": {
+    "rel_l2": 0.0023918370607568743,
+    "max_abs": 0.022936355934156438,
+    "rmse": 0.0015036977110312387,
+    "max_per_image_rel_l2": 0.0023918370607568743,
+    "nonfinite": 0,
+    "max_abs_target": 5.9383832145801785
+   },
+   "QKV_vs_exact": {}
+  },
+  "norm1_d28_newton1": {
+   "levels": {
+    "x": 0,
+    "patch": 0,
+    "window": 4,
+    "norm1": 32,
+    "qkv": 36,
+    "out": 38
+   },
+   "Q_vs_exact": {
+    "rel_l2": 2.9582796741451435e-05,
+    "max_abs": 0.0005944393883128285,
+    "rmse": 1.8601396967503154e-05,
+    "max_per_image_rel_l2": 2.9582796741451435e-05,
+    "nonfinite": 0,
+    "max_abs_target": 5.941407572438047
+   },
+   "K_vs_exact": {
+    "rel_l2": 2.9809666095887593e-05,
+    "max_abs": 0.0005587244897666821,
+    "rmse": 1.8495069396856105e-05,
+    "max_per_image_rel_l2": 2.9809666095887593e-05,
+    "nonfinite": 0,
+    "max_abs_target": 5.107604195082066
+   },
+   "V_vs_exact": {
+    "rel_l2": 3.7426734990375017e-05,
+    "max_abs": 0.00021753407421076787,
+    "rmse": 3.3709379400729623e-06,
+    "max_per_image_rel_l2": 3.7426734990375017e-05,
+    "nonfinite": 0,
+    "max_abs_target": 1.5964974857193415
+   },
+   "Q_vs_native_rope": {
+    "rel_l2": 0.0023913926966846366,
+    "max_abs": 0.02292255231834872,
+    "rmse": 0.0015034183486744746,
+    "max_per_image_rel_l2": 0.0023913926966846366,
+    "nonfinite": 0,
+    "max_abs_target": 5.9383832145801785
+   },
+   "QKV_vs_exact": {}
+  },
+  "norm1_d24_newton1": {
+   "levels": {
+    "x": 0,
+    "patch": 0,
+    "window": 4,
+    "norm1": 32,
+    "qkv": 36,
+    "out": 38
+   },
+   "Q_vs_exact": {
+    "rel_l2": 0.00013586863281639473,
+    "max_abs": 0.002649470719401137,
+    "rmse": 8.543297635237997e-05,
+    "max_per_image_rel_l2": 0.00013586863281639473,
+    "nonfinite": 0,
+    "max_abs_target": 5.941407572438047
+   },
+   "K_vs_exact": {
+    "rel_l2": 0.00013998662110167452,
+    "max_abs": 0.0025495783884035284,
+    "rmse": 8.685311212741315e-05,
+    "max_per_image_rel_l2": 0.00013998662110167452,
+    "nonfinite": 0,
+    "max_abs_target": 5.107604195082066
+   },
+   "V_vs_exact": {
+    "rel_l2": 0.0001530702496885076,
+    "max_abs": 0.0006062445923298299,
+    "rmse": 1.3786677152151485e-05,
+    "max_per_image_rel_l2": 0.0001530702496885076,
+    "nonfinite": 0,
+    "max_abs_target": 1.5964974857193415
+   },
+   "Q_vs_native_rope": {
+    "rel_l2": 0.0023798295959666085,
+    "max_abs": 0.02290700800384826,
+    "rmse": 0.0014961488701772147,
+    "max_per_image_rel_l2": 0.0023798295959666085,
+    "nonfinite": 0,
+    "max_abs_target": 5.9383832145801785
+   },
+   "QKV_vs_exact": {}
+  }
+ },
  "pure_column": {
   "mode": "perseus",
   "example": [
@@ -9261,7 +9442,8 @@
  "limitations": [
   "Full vision block 0 (QK^T, window softmax, AV, output projection, residual) is not implemented in ciphertext; the farthest image chain stops after QKV + encrypted window permutation + 2-D RoPE (encrypted Q',K',V).",
   "The 32-block vision tower, merger, 64-layer language prefill, LM head and full-vocabulary first token are not reached.",
-  "The window permutation is implemented server-side on ciphertext with a 2-stage masked block-bit gadget (correct), but no encrypted attention follows it; the 4-level budget left after RoPE and the lack of negative row-shift keys are the immediate attention blockers (see README).",
+  "The window permutation is implemented server-side on ciphertext with a 2-stage masked block-bit gadget (correct), but no encrypted attention follows it; the attention blockers are the level budget (Q/K at level 40; QK at 42; only 2 levels left before level_limit=44), the eager Perseus session's lack of bootstrap routes (debug_refresh is prohibited plaintext refresh), and negative row-shift keys (see README).",
+  "Shallower norm1 plans were probed: degree 32/28/24 + one Newton all end at norm1 level 32, QKV 36, Q/K/V out level 38 (saving only 2 levels vs degree 44); Q/K/V vs exact rises to 6e-6/3e-5/1.4e-4 respectively, still far below the BF16 floor.",
   "FFN weights are full FP64 from BF16 public weights (no int8/coeff16 quantization); routes A's quantized projections are separate.",
   "FFN is short enough (~40-57 s/image) that no mid-circuit ciphertext checkpoint/resume is claimed; recovery is re-execution from the client-encrypted input with the saved client key/bundle (or fresh keys).",
   "The exploratory 1% per-image Y gate was fixed before seeing test outputs; D failed test geometry_300; Dsafe was defined after seeing test and evaluated on a fresh holdout2."
