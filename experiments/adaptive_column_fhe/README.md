@@ -438,6 +438,11 @@ to **66.4 GB**; the run executes **1465 single bootstrap steps** (0 batches).
   1e-2.  Block17 norm can be fitted at deg60/39 (target 1e-3, err ~9e-4) but
   its SiLU gmax is 87 (fit err 2e-3); block18 SiLU gmax is only 7.78, so the
   unresolved issue there is the RMSNorm dynamic range, not SiLU.
+`norm_blocked` only supports a global `cfg.epsilon` term before the
+inverse-sqrt polynomial (no per-token/per-channel range-reduction hook);
+raising it enough to narrow block18's range would corrupt normal tokens.
+The fix therefore requires model-level range reduction or a different
+norm approximation, not a config change.
 - Cause: genuine deep-block outlier tokens/channels. `gate_absmax_17` reaches
   92.5 (`gradient_202`), 87.0 (`color_blocks_101`); block-18 `norm1_in` mean
   square spans 0.55..112466, absmax 11648. A single per-block range does not

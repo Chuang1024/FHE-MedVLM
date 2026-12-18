@@ -171,6 +171,13 @@ disk).  Old instance data was not present.
     RMSNorm range [1.9e-7, 0.153] fails even at degree 95 for targets 1e-3 and
     1e-2.  This is an RMSNorm dynamic-range problem, not target tuning or
     SiLU; per-token/per-channel range reduction is needed.
+21. Checked `perseus.impl.blocked.norm_blocked`: it only adds a global
+    `cfg.epsilon * c^2` to V before the inverse-sqrt polynomial; there is no
+    per-token/per-channel range-reduction hook.  Raising the global epsilon
+    enough to narrow block18's [1.9e-7, 0.153] range would need eps comparable
+    to ms_max/100, corrupting normal tokens.  So blocks 17..31 need a
+    model-level range-reduction/norm change, not config tuning; 8-block real
+    CKKS remains the farthest result.
 
 ## 3 · Stage table (trusted state)
 

@@ -27,6 +27,7 @@
                 "gate_gmax_cal": 7.78125},
    "note": "Higher polynomial degree does not rescue block18 norm over [1.9e-7,0.153]; block17 norm can be fitted at deg60 but its SiLU gmax is 87 (fit err 2e-3). Block18's activation gmax is small (7.78): the hard problem is RMSNorm dynamic range, not SiLU."
   },
+  "implementation_limit": "Perseus `norm_blocked` only adds a global epsilon (c^2 * cfg.epsilon) to V before the inverse-sqrt polynomial; there is no per-token/per-channel range reduction hook. Raising the global epsilon enough to narrow block18's [1.9e-7,0.153] ratio (needs eps >> ms_min ~0.55, i.e. comparable to ms_max/100) would corrupt all normal tokens' RMS. So block17/18 cannot be fixed by config values alone; model-level range reduction or a different norm approximation is required.",
   "interpretation": "Deep blocks have large outlier tokens/channels (SiLU input |x| up to ~92; block-18 RMS values spanning ~2e5). A single per-block Chebyshev range does not cover this at deg<=31 (or even deg95 for block18); per-token/per-channel range reduction/range handling, or a different norm/activation approximation, is needed before 32-block configs/plans."
  },
  "next": "introduce outlier-aware range handling (e.g. per-token RMS/activation scaling or split high/low range), fit blocks 17..31, then plan; independent of the multi-block plan entry-degree blocker"
