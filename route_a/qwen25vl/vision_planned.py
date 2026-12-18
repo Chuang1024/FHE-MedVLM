@@ -31,8 +31,62 @@ from perseus.impl.pcmm import session_specs
 from perseus.impl.prefill import PlannedPrefill
 
 
+def _compile_blocks_nobatch(work_dir, plan_dir, cfg, schedule, jobs, workers=None, log=print):
+    """`perseus.impl.prefill.compile_blocks` with `no_batch=True`.
+
+    The default batched compile keeps the block7 full-attention program's
+    sibling/refresh batches alive: 8 blocks need a 71.3 GB `replay.slab` and
+    118.7 GB total (OOM on a 101.4 GB-free GPU).  Compiling without batching
+    drops the slab to 21.2 GB and the 8-block session to 66.4 GB, at the cost
+    of 1465 single bootstrap steps instead of batched refreshes (48 s/run).
+    """
+    import hashlib
+    import json
+    from concurrent.futures import ThreadPoolExecutor
+
+    shared = sorted(f for f in os.listdir(plan_dir) if not f.endswith("_placement.json"))
+    so = os.stat(_pc.__file__)
+    salt = json.dumps([cfg.to_json(), schedule, so.st_size, so.st_mtime_ns])
+
+    def one(lab):
+        t0 = time.time()
+        live, metas = jobs[lab]
+        gdir = os.path.join(work_dir, lab)
+        h = hashlib.sha1(salt.encode())
+        for f in [os.path.join(gdir, lab, "graph.json"), os.path.join(plan_dir, f"{lab}_placement.json")] + \
+                 [os.path.join(plan_dir, f) for f in shared]:
+            with open(f, "rb") as fh:
+                for chunk in iter(lambda: fh.read(1 << 24), b""):
+                    h.update(chunk)
+        h.update(json.dumps([live, sorted(metas.items())]).encode())
+        path = os.path.join(gdir, f"program_{h.hexdigest()[:20]}.json")
+        if os.path.exists(path):
+            log(f"[planned] {lab}: compiled program cached ({os.path.basename(path)})")
+            return path
+        progs = _pc.Program.compile(gdir, plan_dir, config=cfg, blocks=[lab], live_out={lab: live},
+                                    input_metas={lab: metas}, schedule=schedule, no_batch=True)
+        progs[lab].save(path + ".tmp")
+        del progs
+        os.replace(path + ".tmp", path)
+        log(f"[planned] {lab} compiled in {time.time() - t0:.0f} s")
+        return path
+    with ThreadPoolExecutor(max_workers=workers or len(jobs)) as ex:
+        paths = dict(zip(jobs, ex.map(one, jobs)))
+    return {lab: _pc.Program.load(p, plan_dir) for lab, p in paths.items()}
+
+
 class QwenVisionPlannedPrefill(EncoderPlannedPrefill):
     """One compiled Program per stage (stem+block0, block1..31); optional pooled PCMM."""
+
+    def prepare(self, rows):
+        """Upstream `EncoderPlannedPrefill.prepare`, but compile with `no_batch=True`."""
+        import perseus.impl.prefill as _pf
+        orig = _pf.compile_blocks
+        _pf.compile_blocks = _compile_blocks_nobatch
+        try:
+            return super().prepare(rows)
+        finally:
+            _pf.compile_blocks = orig
 
     def __init__(self, model, plan_dir, config, keys, **kw):
         super().__init__(model, plan_dir, config, keys, **kw)

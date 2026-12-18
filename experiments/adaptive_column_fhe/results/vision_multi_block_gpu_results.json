@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.vision_multi_block_gpu.v1",
- "status": "REAL CKKS/GPU planned multi-block vision chain: 2, 4 and 7 blocks (0..6) verified; 8 blocks (including full-attention block 7) compiles but OOMs at session setup",
+ "status": "REAL CKKS/GPU planned multi-block vision chain: 2, 4, 7 blocks (0..6) and now 8 blocks (0..7, including full-attention block 7) verified; the 8-block batch-compile OOM is fixed by no_batch=True (slab 71.3 -> 21.2 GB, total 66.4 GB)",
  "fixes": [
   "Planner: non-entry anonymous inputs of a vision block were treated as KV-cache entries (kv_entry_deg=2). Setting KV_ENTRY_LEVEL=28 KV_ENTRY_DEG=1 makes block1..7 plans enter/exit at deg 1 and resolves the v_22 plan_deg_error. Block0 must keep the old plan: with KV_ENTRY_* its other anonymous inputs are patch-embed outputs at level 32, causing [plan_level_error] v_16 expected 28 actual 32.",
   "Runtime: QwenVisionPlannedPrefill.linears() keyed PCMM weights by bare role names, so block 1 overwrote block 0 and the session declared only the last block's linears (b0.qkv not declared). Keying by lin.name fixes 2..8-block planned runs.",
@@ -42,23 +42,29 @@
    {"name": "checkerboard_403", "split": "holdout2", "rel_l2": 0.000365, "max_abs": 0.012, "ref_absmax": 32.7}
   ]
  },
- "blocks_8_attempt": {
-  "plan": "qwen_vision_l8_kv1 (all blocks KV-fixed; block0 must use old plan) / qwen_vision_l8_mix",
-  "plan_blocks": 8, "plan_bootstraps": 1983,
-  "placements": [158, 194, 174, 190, 188, 156, 140, 226],
-  "exit_levels": [28, 28, 28, 28, 28, 28, 28, 28],
-  "exit_degs": [1, 1, 1, 1, 1, 1, 1, 1],
-  "compile": "all 8 blocks compile (record 34 s, compile 55 s)",
-  "setup": "OOM: plan needs 118715806976 B, device has 101390548992 B free; replay.slab 71279050752 B. No 8-block GPU result; full-attention block 7 is covered only by the CPU fake 8-block forward (rel 1.72e-4).",
-  "schedule_program_attempt": "VISION_SCHEDULE=program (capture order, fewer live ciphertexts than siblings) was also tried: replay.slab 68103 MB, total needed 118848 MB vs 101391 MB free; still OOM. The slab is intrinsic to the block7 full-attention program.",
-  "pt_rows_stc_cache_attempt": "reusing the cached 8-block programs with --pt-rows 4 --stc-cache 2 still gives replay.slab 67977 MB and total 113212 MB (OOM); pt_store barely changes (6553 vs 6557 MB). These knobs do not reduce the block7 register slab.",
-  "next_memory_options": "stage split (run blocks 0..6, hand off ciphertexts, then block7 alone), chunk heads/keys in block7, PF_ATTN_PACK/BSGS attention packing replan, or a larger/multi-GPU device",
-  "pack_attention_attempt": "PF_ATTN_PACK=3 fake capture for 8 blocks fails at block7 with KeyError: no rotation key for 32000: the packed-attention path needs rotation steps outside vision_rot_steps (base BSGS + RoPE + 26). Packing therefore needs an extended rotation scope (and corresponding plan) before it can be evaluated; not tested further.",
-  "warning": "make_plan reported block7: 52 vars predicted past envelope with no placed/hinted refresh (possible bts_depth_error when memory allows)."
+ "blocks_8": {
+  "plan": "qwen_vision_l8_mix (block0 old plan + block1..7 KV-fixed); 8 blocks, 1983 bootstraps",
+  "fix": "compile with no_batch=True (QwenVisionPlannedPrefill.prepare): replay.slab 71279 MB -> 21199.5 MB, total needed 118.7 GB -> 66.44 GB; 1465 single bootstrap steps, 0 batches",
+  "blocks": "0..7 (includes full-attention block 7)",
+  "compile_s": 87, "session_setup_s": 44.6, "run_s": 48.4, "memory_total_mb": 66440.4,
+  "registers": 48, "pcmm_linears": 33, "pt_keys": [4908, 1256], "rotation_keys": 153,
+  "images": [
+   {"name": "color_blocks_200", "split": "validation", "rel_l2": 0.000344, "max_abs": 0.0142, "ref_absmax": 41.2, "note": "self-contained no_batch runner; batch-compile run gave 0.000357"},
+   {"name": "geometry_300", "split": "test", "rel_l2": 0.000399, "max_abs": 0.0152, "ref_absmax": 38.1},
+   {"name": "gradient_302", "split": "test", "rel_l2": 0.00134, "max_abs": 0.0477, "ref_absmax": 35.7},
+   {"name": "checkerboard_403", "split": "holdout2", "rel_l2": 0.000357, "max_abs": 0.014, "ref_absmax": 39.1}
+  ],
+  "note": "real CKKS/GPU planned run, full-attention block7 now in real CKKS; single-process; 4 images"
+ },
+ "blocks_8_history": {
+  "batched_compile_oom": "before no_batch: plan needs 118715806976 B vs 101390548992 B free; replay.slab 71279050752 B",
+  "schedule_program_attempt": "program schedule: slab 68103 MB, total 118848 MB; still OOM",
+  "pt_rows_stc_cache_attempt": "--pt-rows 4 --stc-cache 2: slab 67977 MB, total 113212 MB; still OOM",
+  "pack_attention_attempt": "PF_ATTN_PACK=3 fake capture fails at block7 with KeyError: no rotation key for 32000 (needs extended rotation scope); not evaluated further"
  },
  "limitations": [
   "Single-process planned runs (client secret and evaluator in one process).",
-  "8 blocks including full-attention block 7 do not fit in the 96 GB GPU at current plan/runner memory settings; 7 blocks (0..6) fit at ~49 GB.",
-  "Still no merger, decoder, LM head, full-vocab first token; blocks 8..31 configs are blocked by deep-block outliers (see vision_l32_fit_probe.json)."
+  "8 blocks (0..7) now fit in 66.4 GB with no_batch; blocks 8..31 configs are blocked by deep-block outliers (block 17/18; see vision_l32_fit_probe.json).",
+  "Still no merger, decoder, LM head, full-vocab first token."
  ]
 }

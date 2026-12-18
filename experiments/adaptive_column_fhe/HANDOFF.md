@@ -156,6 +156,16 @@ disk).  Old instance data was not present.
     block7 with `KeyError: no rotation key for 32000`; the packed path needs
     rotation steps outside `vision_rot_steps`.  Packing therefore needs an
     extended rotation key scope/plan; not evaluated further.
+19. **Fixed the 8-block OOM with `no_batch=True` and ran full-attention block 7
+    in real CKKS**: compiling block programs without refresh batching drops
+    `replay.slab` from 71.3 GB to 21.2 GB (total 66.4 GB).  8 blocks (0..7)
+    now run in 48.4 s with 1465 single bootstrap steps (0 batches), 48
+    registers, 33 PCMM linears, 4908 PT keys (1256 distinct), 153 rotation
+    keys; rel L2 vs vision_ref: val color_blocks_200 0.000344, test
+    geometry_300 0.000399, gradient_302 0.00134, holdout2 checkerboard_403
+    0.000357.  Self-contained in `QwenVisionPlannedPrefill.prepare` (no
+    server Perseus patch needed).  Blocks 8..31, merger, decoder, LM head and
+    full-vocab first token remain.
 
 ## 3 · Stage table (trusted state)
 
@@ -172,7 +182,7 @@ disk).  Old instance data was not present.
 | Pure-column zero-rotation | **verified** real CKKS | `pure_column.py`; `pure_column.json` | `bash experiments/adaptive_column_fhe/run_pure_column.sh` |
 | Full block 0 (attention+FFN+residual), blocked/PCMM path | **real CKKS/GPU planned run verified**: 9 images 0.34–0.76% vs HF block_out; 160 bootstraps; single-process, block0 only | `vision_block0_gpu_results.json`, `vision_block0_plan.json`, `vision_block0_configs.json` | extend to blocks 1..31 / merger / decoder |
 | Vision blocks 0..6 | **real CKKS/GPU planned run verified**: val/test/holdout2 0.00025/0.00036/0.00099 vs vision_ref; 1229 bootstraps; 38 s; 49.2 GB | `vision_multi_block_gpu_results.json` | block7 memory + blocks 8..31 |
-| Vision blocks 0..7 | **fake twin 1.72e-4; 8-block plan compiles (1983 bootstraps) but session setup OOMs (118.7 GB needed vs 101.4 GB free)** | `vision_l8_fake_results.json`, `vision_l8_plan_notes.txt` | reduce replay.slab / split stages |
+| Vision blocks 0..7 (full attention) | **REAL CKKS/GPU**: no_batch compile; 1465 boots; 4 images 0.000344–0.00134 vs vision_ref; 48 s; 66.4 GB | `vision_multi_block_gpu_results.json` | blocks 8..31 / merger / decoder |
 | Column-packed full block 0 in real CKKS | **not implemented** (column chain stops at QKᵀ scores) | `HANDOFF` §4 | planned/bootstrap softmax+AV |
 | 32-block vision tower / merger | not reached (plaintext reference exists) | `route_a/qwen25vl/vision_ref.py`; all `visual.*` cached | see §4 |
 | Decoder prefill / LM head / full-vocab first token | **not reached** | — | see §4 |

@@ -25,7 +25,8 @@ baseline was re-validated on the new machine (see [Baseline](#baseline)).
 | Vision blocks 0..6 (7 blocks), real CKKS | **done on 8 images**: planned GPU, 1229 bootstrap steps; val/test/holdout2 vs `vision_ref` rel L2 0.000208–0.00137; 38 s run, 49.2 GB | `results/vision_multi_block_gpu_results.json` |
 | Vision blocks 0..3 (4 blocks), real CKKS | **done**: 739 bootstraps; val rel L2 0.00025; 22 s run, 47.7 GB | same |
 | Vision blocks 0..1 (2 blocks), real CKKS | **done on 5 images**: rel L2 0.00019–0.00072; 363 bootstraps; 11 s run | same |
-| Vision blocks 0..7 incl. full-attention block 7 | **fake twin on 3 images** (1.72e-4/2.03e-4/2.68e-4); 8-block plan compiles (1983 bootstraps) but session setup **OOMs** (118.7 GB needed vs 101.4 GB free; replay.slab 71.3 GB) | `vision_l8_fake_results.json`, `vision_l8_plan_notes.txt` |
+| Vision blocks 0..7 incl. full-attention block 7 | **REAL CKKS/GPU done on 4 images**: no_batch compile; 1465 boots; val/test/holdout2 rel 0.000344–0.00134; 48 s, 66.4 GB | `vision_multi_block_gpu_results.json` |
+| Vision blocks 0..7 fake | 3 images (1.72e-4/2.03e-4/2.68e-4); superseded by the real run | `vision_l8_fake_results.json` |
 | All 32 vision blocks: calibration capture | **done** (24 images, 342 s; manifest `results/vision_l32_capture_manifest.json`) | per-block stats |
 | 32-block norm/SiLU/softmax config fit | **blocks 0..16 fit; block 17 degrades (SiLU gmax 87, err 2e-3); block 18 fails** (norm dynamic range [1.9e-7,0.153], deg31 cannot meet 2e-4) | `results/vision_l32_fit_probe.json` |
 | 32-block vision tower / merger / decoder / LM head / full-vocab first token | **not reached** | blockers in §7 |
@@ -406,6 +407,23 @@ three images: validation color_blocks_200 1.72e-4, holdout2 geometry_400
 rotation keys). This validates the full-attention block 7 wiring on unseen
 images, but it is **fake arithmetic**, not CKKS.
 
+### 8-block real CKKS (including full-attention block 7): `no_batch` (round 14)
+
+The 8-block plan compiled but session setup OOM'd with the default batched
+compile (118.7 GB needed vs 101.4 GB free; `replay.slab` 71.3 GB). Compiling
+with **`no_batch=True`** (`QwenVisionPlannedPrefill.prepare`, batched refresh
+siblings no longer kept live) drops `replay.slab` to **21.2 GB** and the session
+to **66.4 GB**; the run executes **1465 single bootstrap steps** (0 batches).
+
+| blocks | images | rel L2 vs vision_ref | boots | run | memory |
+|---|---|---|---|---|---|
+| 0..7 (full tower) | 4: val + 2 test + holdout2 | 0.000344 / 0.000399, 0.00134 / 0.000357 | 1465 | 48.4 s | 66.4 GB |
+
+- compile 87 s, setup 44.6 s; 48 registers, 33 PCMM linears, 4908 PT keys
+  (1256 distinct), 153 rotation keys.
+- Full-attention block 7 is now real CKKS (previously fake-only).  Blocks 8..31,
+  merger, decoder, LM head and full-vocab first token remain.
+
 ### All-32-block capture and deep-block outlier finding (round 8)
 
 - Captured per-layer calibration stats for **all 32 blocks** (`capture_layers.py
@@ -575,13 +593,11 @@ encrypted input (~30–58 s per image).
      `block_out` on 8 test/holdout images.  This is CPU fake arithmetic, not
      CKKS/GPU; plan compile + planned bootstrap remain.  The 8-block structural
      capture (including full-attention block 7) also succeeds.
-   Real-CKKS planned GPU now reaches **blocks 0..6** (7 blocks): 1229 bootstrap
-   steps, 0.025–0.099% vs `vision_ref`, 38 s, 49.2 GB; 2-block and 4-block
-   runs are also verified.  The 8-block plan (incl. full-attention block 7)
-   compiles but OOMs at session setup (118.7 GB needed vs 101.4 GB free;
-   replay.slab 71.3 GB), so block 7 real CKKS needs a lower-memory plan/runner
-   (e.g. less live register slab or stage splitting).  Then blocks 8..31 need
-   outlier-aware configs (block 17/18), merger/image-row handoff and decoder.
+   Real-CKKS planned GPU now reaches the **full 8-block vision prefix
+   (blocks 0..7, including full-attention block 7)**: 1465 bootstrap steps,
+   0.000344–0.00134 vs `vision_ref`, 48 s, 66.4 GB, using `no_batch` compile
+   (slab 71.3 → 21.2 GB).  Blocks 8..31 need outlier-aware configs
+   (block 17/18), then merger/image-row handoff and decoder.
 2. **32-block vision tower + merger** (`route_a/qwen25vl/vision_ref.py` is a
    verified plaintext reference; all 390 `visual.*` tensors are cached).
    Block 0 is calibrated/planned/run in CKKS; blocks 0..7 are captured, fitted
