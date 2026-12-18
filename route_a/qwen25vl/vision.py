@@ -330,7 +330,7 @@ class QwenVisionPrefill(ImplModel):
     # 鈹€鈹€ stages / forward 鈹€鈹€
     def prefill_stages(self, ch):
         B = self.blocks_obj
-        fullatt = set(VISION.fullatt)        # (7,15,23,31); WindowPlan carries no layer roles
+        fullatt = set(load_spec().vision.fullatt)   # (7,15,23,31); VISION is the Perseus geometry
 
         def block_fn(b):
             def compute(Xs):

@@ -1,0 +1,17 @@
+Alternate blocked/PCMM vision scaffold: attempted 2026-12-18, no results claimed.
+
+Command (server, Perseus venv, LINGSHU_CONFIG=weights/meta/config.json):
+  python -m route_a.qwen25vl.run_vision --fake --capture <run>/qwen_vis_probe \
+      --layers 1 --synthetic --placeholder-configs --structure-only
+
+Attempt 1: FileNotFoundError lingshu_meta/config.json; fixed by setting LINGSHU_CONFIG.
+Attempt 2: AttributeError 'VisionGeometry' object has no attribute 'fullatt' at
+  vision.py:333; fixed to use load_spec().vision.fullatt.
+Attempt 3: AssertionError at perseus/impl/pcmm.py:585 apply(): len(xs) == lin.n_in,
+  at vision.py:341 pcmm_run(self.rt, x, self.embed_weights()).
+Shape probe: VISION.t=64, Shape.nch=512, B.K=4, B.t=64, B.nch=512;
+  build_stem PcmmLinear has n_in=3, n_out=3 (1536x1536), while encode_blocked
+  emits 4 channel blocks for the 2048-wide hidden layout; Xg has 4 elements.
+  Fixing this needs a blocked-layout/stem redesign (input 1536 vs hidden 2048),
+  not a one-line change.  The scaffold remains unvalidated on GPU; no accuracy
+  or performance claim is made from it.

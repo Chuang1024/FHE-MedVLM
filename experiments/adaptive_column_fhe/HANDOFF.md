@@ -70,9 +70,15 @@ disk).  Old instance data was not present.
 9. Implemented the **QKᵀ/√80 window-score operator** on top of it: 148 rotation
    keys (±1..±63 row shifts), 16 head-score ciphertexts in a diagonal layout
    covering full 4×64×64 scores, plus the d32 norm1 plan to stay below the
-   level limit (scores at level 42).  Scores match exact FP64 to 1.25e-5 and
-   native BF16 to 3.0e-3; 4 test images isolated, 154.6 s wall, 21.8–24.0
-   s/image, peak GPU 50.73 GB.  The chain now stops before **window softmax**.
+   level limit (scores at level 42).  Scores match exact FP64 to 1.25e-5
+   (test) and 2.02e-5 (holdout2), native BF16 to 3.0e-3; 4 test images
+   isolated, 154.6 s wall, 21.8–24.0 s/image; holdout2 158.5 s, peak GPU
+   50.73 GB.  The chain now stops before **window softmax**.
+10. Attempted the alternate blocked/PCMM vision scaffold
+    (`run_vision.py --fake --layers 1 --synthetic --placeholder-configs --structure-only`):
+    fixed `VISION.fullatt` → `load_spec().vision.fullatt`, then it fails at the
+    stem PCMM `len(xs)==lin.n_in` (stem n_in=3 for 1536, `encode_blocked` emits
+    4 blocks for hid=2048).  No result claimed; needs a layout redesign.
 
 ## 3 · Stage table (trusted state)
 
@@ -121,6 +127,14 @@ disk).  Old instance data was not present.
      from a constant guess needs ~10 iterations (~40 levels) at this D range.
   4. AV is another ct×ct pass, then output projection + residual; no level
      budget remains without bootstrap.
+  5. Easy shifts were tested (`results/softmax_shift_probe.txt`): self-score
+     shift gives D up to 4.9e7, row mean up to 1.6e5, so both are rejected;
+     exact row max + exp24/inv16 still leaves 12.2% attention-output error.
+     A row-max reduction plus Newton or planned-bootstrap reciprocal is needed.
+  6. The alternate blocked/PCMM scaffold was tried
+     (`results/alternate_blocked_path.txt`); after the `fullatt` fix it fails
+     at the stem `len(xs)==lin.n_in` mismatch (3 vs 4 input blocks), so it is
+     not runnable without a layout redesign.
 - **Next command (minimal):** add a planned/prefill bootstrap path (or wire
   `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, still unvalidated)
   plus a row-max/exp/reciprocal circuit; test softmax+AV against
@@ -180,11 +194,16 @@ disk).  Old instance data was not present.
   keygen 27.2 s, setup 26.6 s, arena 50.1 GB, peak GPU 50.73 GB; output 16
   score ciphertexts 83.9 MB, decrypt 0.28 s.  Local diagnostic on validation
   agrees (scores vs exact 1.161e-5, vs native 2.585e-3; wall 82.6 s).
+  Holdout2: scores vs exact 2.02e-5 (max abs 1.60e-3), vs native 2.998e-3;
+  158.5 s wall, 22.0–23.5 s/image.
 - Softmax probe (`results/softmax_probe.txt`): per-head shifted score range
   [-19.52,0.25], row-shifted [-18.20,0], row max [-1.44,11.70], D_row
   [1.0,62.59]; exp deg16/20 probability error 7.4e-6/2.2e-8; 1/D on [1,64]
   degree 20 rel error 0.131; combined exp20/inv12 attention output rel L2
-  0.283.  Full attention is therefore not a small polynomial extension.
+  0.283.  Shift probe (`results/softmax_shift_probe.txt`): self-score shift
+  gives D up to 4.9e7, row-mean up to 1.6e5 (rejected); even exact row max +
+  exp24/inv16 leaves 12.2% attention-output error.  Full attention is not a
+  small polynomial extension.
 
 ## 6 · Checkpoints, recovery, recomputation boundary
 
@@ -249,7 +268,8 @@ export CUDA_VISIBLE_DEVICES=0
    window.  The row-shift keys are solved; the level/bootstrap and row-max/
    reciprocal circuit are the open problems.
 2. Full 32-block vision tower + merger (plaintext reference and all visual
-   weights ready); needs block-0 attention and per-block calibration.
+   weights ready); needs block-0 attention and per-block calibration.  The
+   blocked/PCMM scaffold is not runnable yet (stem/layout mismatch above).
 3. Decoder prefill: 64 layers × (5120 hidden, 40Q/8KV, head 128, SwiGLU 27648),
    mRoPE [16,24,24], image-row handoff; the full 66.9 GB checkpoint does not
    fit the 50 GB data disk (needs striped/streamed weights and a new disk/stream

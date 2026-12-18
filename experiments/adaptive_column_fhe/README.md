@@ -261,6 +261,7 @@ are not computed.
 | `block0_qk`, plaintext mirror, 1 val | — | — | scores **1.161e-5** vs exact / 2.585e-3 vs native | 6.2 s |
 | `block0_qk`, CKKS local diagnostic, 1 val | — | — | scores **1.161e-5** vs exact / 2.585e-3 vs native | 82.6 s; scores level 42 |
 | `block0_qk`, CKKS isolated, 4 test | — | — | scores **1.25e-5** vs exact (max abs 1.75e-3) / 2.997e-3 vs native | 154.6 s; 21.8–24.0 s/img; scores level 42 |
+| `block0_qk`, CKKS isolated, 4 holdout2 | — | — | scores **2.02e-5** vs exact (max abs 1.60e-3) / 2.998e-3 vs native | 158.5 s; 22.0–23.5 s/img; scores level 42 |
 
 `block0_rope` per-image budget: 74438 ct×pt (patch 12800, window 60, gamma 10,
 QKV 61440, RoPE 128), 1184 rotations (window 40, RMSNorm 70, QKV baby+giant
@@ -275,6 +276,7 @@ time (0.23 s combined for 4 images).
 
 `block0_qk` uses the degree-32 norm1 plan so the levels fit: window 4 → norm1
 32 → QKV 36 → Q/K/V 38 → QKᵀ 40 → masked/accumulated scores **42** (< 44).
+Holdout2 agrees: scores vs exact 2.02e-5 (2.998e-3 vs native), 158.5 s wall.
 Per image: 17424 rotations (16240 for QKᵀ), 2086 ct×ct (2032 for QKᵀ), 76470
 ct×pt; QKᵀ itself takes 2.1 s.  Isolated 4-image test: wall 154.6 s, compute
 21.8–24.0 s/img, QKᵀ 8.3 s total; keygen 27.2 s, setup 26.6 s, arena 50.1 GB,
@@ -415,8 +417,18 @@ encrypted input (~30–58 s per image).
      relative error, and combined exp20/inv12 gives **28% attention-output
      error**.  Newton reciprocal from a constant initial guess needs ~10
      iterations (~40 levels) at this D range.
+   - Easy row shifts were also tested (`results/softmax_shift_probe.txt`):
+     self-score shift gives D up to 4.9e7, row-mean shift up to 1.6e5, so both
+     are rejected; even exact row max + exp24/inv16 Chebyshev still leaves
+     12.2% attention-output error.  A row-max reduction plus Newton or planned
+     bootstrap reciprocal is required.
    - AV is another ct×ct pass, then output projection + residual; there is no
      level budget for this sequence without bootstrap.
+   - The alternate blocked/PCMM scaffold was attempted (`results/alternate_blocked_path.txt`):
+     after fixing `VISION.fullatt`, fake capture still fails at the stem PCMM
+     `len(xs)==lin.n_in` (stem expects 3 blocks of 1536, `encode_blocked` emits
+     4 blocks for hid=2048); it needs a blocked-layout/stem redesign and is not
+     an executed result.
    Minimal next command: add a planned/prefill bootstrap path (or wire
    `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, which is still
    unvalidated) and a row-max/exp/reciprocal circuit; test softmax+AV against
