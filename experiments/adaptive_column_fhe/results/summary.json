@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.public_summary.v1",
- "generated_utc": "2026-12-18T09:46:39Z",
+ "generated_utc": "2026-12-18T10:05:12Z",
  "model": "lingshu-medical-mllm/Lingshu-32B",
  "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
  "question": "Describe the visible colors briefly.",
@@ -11739,28 +11739,157 @@
   }
  },
  "alternate_blocked_path": {
-  "status": "structural fake capture works (placeholder configs/synthetic weights); no accuracy claim",
-  "attempt": "route_a.qwen25vl.run_vision --fake --synthetic --placeholder-configs --structure-only",
+  "status": "structural fake capture works; real-weight fake block0 with fitted configs matches HF block_out to 0.33-0.76% rel L2 (CPU fake twin, NOT CKKS/GPU)",
   "fixes": [
    "VISION.fullatt -> load_spec().vision.fullatt",
    "residual block grouping B.K -> B.Kh in prefill_stages and hidden",
    "vision_table_from_plan tuple -> TableRope.vision(plan)",
-   "window-attention even/odd join order"
+   "window-attention even/odd join order",
+   "run_vision._store accepts the local BF16+manifest cache"
   ],
   "fake_runs": [
    {
     "layers": 1,
     "rotation_keys": 512,
-    "seconds": 9.5
+    "seconds": 9.5,
+    "configs": "placeholder"
    },
    {
     "layers": 8,
     "fullatt_block": 7,
     "rotation_keys": 512,
-    "seconds": 73.9
+    "seconds": 73.9,
+    "configs": "placeholder"
+   },
+   {
+    "layers": 1,
+    "images": 8,
+    "seconds_per_image": 42,
+    "configs": "fitted on calibration",
+    "real_weights": true
    }
   ],
-  "remaining": "vision config fitter, pcmm_calib.json, plan compile, real visual.* weights, block_out compare"
+  "configs": "results/vision_block0_configs.json",
+  "pcmm_calib": "results/pcmm_calib_block0.json",
+  "remaining": "plan compile + planned GPU run with real bootstraps; merger/32 blocks/decoder"
+ },
+ "vision_block0_fake": {
+  "schema": "adaptive_column_fhe.vision_block0_fake.v1",
+  "path": "route_a/qwen25vl/vision.py QwenVisionPrefill (Perseus blocked/PCMM layout), CPU fake twin",
+  "status": "REAL WEIGHTS + fitted vision configs, block0 attention+FFN+residual; FAKE TWIN arithmetic, NOT CKKS/GPU",
+  "calibration": "configs fitted on capture_block0_v1 calibration split (16 images); test/holdout2 not used for fitting",
+  "config_fit": {
+   "norm1": {
+    "fit_err": 8.038631274964736e-06,
+    "cheb_lo": 0.0007789903026870194,
+    "cheb_hi": 0.6166495910900859,
+    "nr_iters": 3
+   },
+   "norm2": {
+    "fit_err": 7.430555153842278e-06
+   },
+   "silu": {
+    "gmax": 9.093813089304604,
+    "fit_err_max": 3.8987047901173355e-07,
+    "d1": 31,
+    "d2": 27,
+    "safety": 1.5
+   },
+   "softmax": {
+    "clip_lo": -17.388338952715984,
+    "clip_hi": 16.49428075351853,
+    "delta1": 4,
+    "delta2": 4,
+    "gs_iters_scaled": 10,
+    "per_step_refine_iters": [
+     9,
+     9
+    ],
+    "rows": 16384,
+    "T": 64,
+    "kc_max": 64
+   }
+  },
+  "pcmm_calib_max_abs": {
+   "emb": 1.7229606100351191,
+   "b0.qkv": 2.266964009923883,
+   "b0.out": 4.403520525816144,
+   "b0.gate_up": 5.267158875080614,
+   "b0.down": 15.921535926070378
+  },
+  "per_image": [
+   {
+    "name": "geometry_300",
+    "split": "test",
+    "rel_l2": 0.00347,
+    "max_abs": 0.06108,
+    "rmse": 0.001837,
+    "target_max": 12.875
+   },
+   {
+    "name": "random_rgb_301",
+    "split": "test",
+    "rel_l2": 0.003409,
+    "max_abs": 0.08709,
+    "rmse": 0.004251,
+    "target_max": 18.5
+   },
+   {
+    "name": "gradient_302",
+    "split": "test",
+    "rel_l2": 0.007559,
+    "max_abs": 0.08367,
+    "rmse": 0.003383,
+    "target_max": 14.75
+   },
+   {
+    "name": "color_blocks_303",
+    "split": "test",
+    "rel_l2": 0.003616,
+    "max_abs": 0.0638,
+    "rmse": 0.001553,
+    "target_max": 9.75
+   },
+   {
+    "name": "geometry_400",
+    "split": "holdout2",
+    "rel_l2": 0.00343,
+    "max_abs": 0.06765,
+    "rmse": 0.001866,
+    "target_max": 12.75
+   },
+   {
+    "name": "random_rgb_401",
+    "split": "holdout2",
+    "rel_l2": 0.003439,
+    "max_abs": 0.11295,
+    "rmse": 0.004308,
+    "target_max": 20.0
+   },
+   {
+    "name": "gradient_402",
+    "split": "holdout2",
+    "rel_l2": 0.00751,
+    "max_abs": 0.08119,
+    "rmse": 0.003342,
+    "target_max": 14.5625
+   },
+   {
+    "name": "checkerboard_403",
+    "split": "holdout2",
+    "rel_l2": 0.003348,
+    "max_abs": 0.05568,
+    "rmse": 0.001272,
+    "target_max": 9.6875
+   }
+  ],
+  "comparison": "hidden vs HF-captured block_out (window order), same real weights and real patch rows",
+  "observations": [
+   "Six of eight images are 0.33-0.36% relative L2; the two gradient images are 0.75%.",
+   "Validation image color_blocks_200 with --check vs vision_ref: max_abs 0.00196, rel 0.0002; vs HF block_out: rel 0.00352.",
+   "Fake capture is ~42 s/image, 512 rotation keys, CPU fake twin; no CKKS, no GPU, no bootstrap executed."
+  ],
+  "next": "plan compile + planned GPU run with real bootstraps; then merger/32 blocks/decoder"
  },
  "attention_level_probe": {
   "norm1_d44_newton1": {
@@ -13075,7 +13204,8 @@
   }
  },
  "limitations": [
-  "Full vision block 0 (window softmax, AV, output projection, residual) is not implemented in ciphertext; the farthest image chain stops after QK^T window scores (encrypted Q',K',V plus 16 encrypted head-score packs).",
+  "The column-packed chain still stops at encrypted QK^T window scores; full block 0 attention+FFN is not implemented in that layout.",
+  "The alternate Perseus blocked/PCMM path reaches a full block-0 (attention+FFN+residual) forward with real weights and fitted configs and matches HF block_out to 0.33-0.76% rel L2 on 8 test/holdout images \u2014 but only on the CPU fake twin; it is not a real CKKS/GPU result and no bootstraps were executed. Plan compile + planned GPU run remain.",
   "The 32-block vision tower, merger, 64-layer language prefill, LM head and full-vocabulary first token are not reached.",
   "QK^T is complete in ciphertext using 148 rotation keys and the d32 norm1 plan: score packs leave at level 42 (norm1 32, QKV 36, Q/K/V 38, QK 40, mask/accumulate 42), leaving only 2 levels before level_limit=44. The eager Perseus session has no bootstrap routes (reactive refresh raises; debug_refresh is prohibited plaintext refresh), so softmax cannot be appended in this harness.",
   "Shallower norm1 plans were probed: degree 32/28/24 + one Newton all end at norm1 level 32, QKV 36, Q/K/V out level 38 (saving only 2 levels vs degree 44); Q/K/V vs exact rises to 6e-6/3e-5/1.4e-4 respectively, still far below the BF16 floor.",

@@ -105,6 +105,12 @@ def _load_rows(a):
 def _store(a):
     from . import vision_ref
     if a.checkpoint:
+        from pathlib import Path
+        ck = Path(a.checkpoint)
+        if (ck / "manifest.json").exists() and (ck / "tensors").is_dir():
+            # the local BF16 + manifest cache used by the column-packed experiments
+            from experiments.adaptive_column_fhe.vision_capture import LocalVisionWeights
+            return LocalVisionWeights(ck)
         return vision_ref.SafetensorsVisionWeights(a.checkpoint)
     return vision_ref.SyntheticVisionWeights(seed=a.seed)
 

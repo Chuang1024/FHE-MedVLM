@@ -74,16 +74,18 @@ disk).  Old instance data was not present.
    (test) and 2.02e-5 (holdout2), native BF16 to 3.0e-3; 4 test images
    isolated, 154.6 s wall, 21.8–24.0 s/image; holdout2 158.5 s, peak GPU
    50.73 GB.  The chain now stops before **window softmax**.
-10. Repaired the alternate blocked/PCMM vision scaffold enough to run its
-    structural fake capture: fixed `VISION.fullatt` → `load_spec().vision.fullatt`,
-    residual block grouping `B.K` → `B.Kh` (3 residual blocks, not 4 head
-    blocks), `vision_table_from_plan` tuple → `TableRope.vision(plan)`, and the
-    window-attention even/odd join.  `--fake --layers 1 --synthetic
-    --placeholder-configs --structure-only` completes (512 rotation keys,
-    9.5 s) and `--layers 8` including full-attention block 7 completes
-    (73.9 s).  Placeholder configs overflow and there is no accuracy claim; a
-    real block-0 result on this path still needs a vision config fitter, PCMM
-    calibration, plan compile and real weights.
+10. Repaired the alternate blocked/PCMM vision scaffold and calibrated it for
+    full block 0: fixed `VISION.fullatt`, residual block grouping `B.K`→`B.Kh`,
+    `TableRope.vision(plan)`, window-attention join, and local-weight loading.
+    Fitted norm/SiLU/window-softmax configs on the 16 calibration images and
+    recorded PCMM band shifts (`results/vision_block0_configs.json`,
+    `results/pcmm_calib_block0.json`).  With **real weights and real patch
+    rows** the CPU **fake twin** full block 0 (window attention + FFN +
+    residual) matches the HF-captured `block_out` to **0.33–0.76% rel L2** on
+    the 4 test and 4 holdout2 images (6 images 0.33–0.36%, two gradient images
+    0.75%; validation image color_blocks_200 matched `vision_ref` at 0.02%).
+    This is **fake arithmetic, not CKKS/GPU**; no bootstrap was executed.
+    Plan compile + planned GPU run remain.
 
 ## 3 · Stage table (trusted state)
 
@@ -98,7 +100,8 @@ disk).  Old instance data was not present.
 | Image → patch → window → norm1 → QKV → RoPE | **verified** real CKKS on validation/test/holdout2 (encrypted Q',K',V); stops before attention | `block0_rope.py`; `results/summary.json` `block0_rope` | `bash experiments/adaptive_column_fhe/run_block0_rope.sh` |
 | Image → … → RoPE → QKᵀ window scores | **verified** real CKKS on validation/test; full 64×64 per-window scores, 16 head packs at level 42; stops before softmax | `block0_qk.py`; `results/summary.json` `block0_qk`; `softmax_probe.txt` | `bash experiments/adaptive_column_fhe/run_block0_qk.sh` |
 | Pure-column zero-rotation | **verified** real CKKS | `pure_column.py`; `pure_column.json` | `bash experiments/adaptive_column_fhe/run_pure_column.sh` |
-| Full vision block 0 (attention) | **not implemented** | `HANDOFF` §4 | see §4 |
+| Full block 0 (attention+FFN+residual), blocked/PCMM path | **fake twin only** (real weights+configs, 0.33–0.76% vs HF block_out); not CKKS/GPU | `vision_block0_fake_results.json`, `vision_block0_configs.json` | plan compile + planned GPU run |
+| Full vision block 0 (attention) in real CKKS | **not implemented** in column layout | `HANDOFF` §4 | see §4 |
 | 32-block vision tower / merger | not reached (plaintext reference exists) | `route_a/qwen25vl/vision_ref.py`; all `visual.*` cached | see §4 |
 | Decoder prefill / LM head / full-vocab first token | **not reached** | — | see §4 |
 
@@ -112,9 +115,16 @@ disk).  Old instance data was not present.
 - Longest continuous **model-block** ciphertext chain: **encrypted X →
   norm2 → Gate → Up → SiLU → Down → residual → encrypted Y** (complete block-0
   FFN replay), with real official weights and real captured visual activations.
-- **First unimplemented operator:** window softmax (64-token windows; full
-  attention on blocks 7/15/23/31), then AV, output projection and first
-  residual.  Window permutation, 2-D RoPE and QKᵀ are done and verified.
+- On the alternate Perseus blocked/PCMM path, **full block 0** (attention + FFN
+  + residual) runs with real weights and fitted configs on the **CPU fake
+  twin**, matching HF `block_out` to 0.33–0.76% rel L2 on 8 test/holdout
+  images.  It is not a CKKS/GPU result; plan compile + planned bootstrap run
+  are the next step.
+- **First unimplemented operator in the real-CKKS column chain:** window
+  softmax (64-token windows; full attention on blocks 7/15/23/31), then AV,
+  output projection and first residual.  Window permutation, 2-D RoPE and QKᵀ
+  are done and verified.  (The alternate blocked/PCMM fake-twin path has a
+  full block-0 result; it still needs a planned GPU/bootstrap run.)
 - **Softmax/level blockers (measured):**
   1. *Level*: QKᵀ scores leave at **level 42** (d32 norm1 plan: window 4 →
      norm1 32 → QKV 36 → Q/K/V 38 → QK 40 → masked scores 42), only 2 levels
@@ -136,11 +146,12 @@ disk).  Old instance data was not present.
      shift gives D up to 4.9e7, row mean up to 1.6e5, so both are rejected;
      exact row max + exp24/inv16 still leaves 12.2% attention-output error.
      A row-max reduction plus Newton or planned-bootstrap reciprocal is needed.
-  6. The alternate blocked/PCMM scaffold now runs its structural fake capture
-     for 1 and 8 blocks (including full-attention block 7) after four fixes
-     (`results/alternate_blocked_path.txt`); it still uses placeholder configs
-     and synthetic weights, and a real block-0 result needs a vision config
-     fitter, PCMM calibration and plan compile.
+  6. The alternate blocked/PCMM scaffold now has a full block-0 fake-twin
+     result: real weights, fitted norm/SiLU/window-softmax configs and PCMM
+     calibration; hidden matches HF `block_out` at 0.33–0.36% (six images) and
+     0.75% (two gradient images) on test/holdout2.  This is CPU fake arithmetic,
+     not CKKS/GPU; plan compile and planned bootstrap remain.  The 8-block
+     structural fake capture (including full-attention block 7) also succeeds.
 - **Next command (minimal):** add a planned/prefill bootstrap path (or wire
   `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, now structurally
   working in fake mode but uncalibrated) plus a row-max/exp/reciprocal circuit;
@@ -203,6 +214,14 @@ disk).  Old instance data was not present.
   agrees (scores vs exact 1.161e-5, vs native 2.585e-3; wall 82.6 s).
   Holdout2: scores vs exact 2.02e-5 (max abs 1.60e-3), vs native 2.998e-3;
   158.5 s wall, 22.0–23.5 s/image.
+- Blocked/PCMM fake-twin full block 0 (`results/vision_block0_fake_results.json`):
+  real weights + fitted configs; rel L2 vs HF block_out: test geometry_300
+  0.00347, random_rgb_301 0.00341, gradient_302 0.00756, color_blocks_303
+  0.00362; holdout2 geometry_400 0.00343, random_rgb_401 0.00344, gradient_402
+  0.00751, checkerboard_403 0.00335.  Config fit: norm 8.0e-6/7.4e-6, SiLU
+  max err 3.9e-7, softmax clip [-17.39,16.49] d1/d2=4/4 gs10; PCMM calib
+  emb 1.72 / qkv 2.27 / out 4.40 / gate_up 5.27 / down 15.92.  Fake capture
+  ~42 s/image, 512 rotation keys; not CKKS/GPU.
 - Softmax probe (`results/softmax_probe.txt`): per-head shifted score range
   [-19.52,0.25], row-shifted [-18.20,0], row max [-1.44,11.70], D_row
   [1.0,62.59]; exp deg16/20 probability error 7.4e-6/2.2e-8; 1/D on [1,64]
@@ -260,6 +279,8 @@ export CUDA_VISIBLE_DEVICES=0
 - Window+RoPE chain: `bash experiments/adaptive_column_fhe/run_block0_rope.sh`.
 - QKᵀ score chain: `bash experiments/adaptive_column_fhe/run_block0_qk.sh`
   (must use `results/plan_block0_partial_d32.json`).
+- Vision block0 config fit: `python experiments/adaptive_column_fhe/scripts/fit_vision_block0.py --capture ... --weights ... --out ...`.
+- Fake-twin full block0: `run_vision.py --fake --layers 1 --checkpoint "$WEIGHTS" --configs ... --patch-rows ...` (see `results/alternate_blocked_path.txt`).
 - Pure column: `bash experiments/adaptive_column_fhe/run_pure_column.sh`.
 - Tests: `bash experiments/adaptive_column_fhe/run_tests.sh` (28 tests).
 - Weight fetch: `python experiments/adaptive_column_fhe/scripts/fetch_tensors.py --out "$WEIGHTS" --preset visual`.
@@ -270,10 +291,11 @@ export CUDA_VISIBLE_DEVICES=0
 
 ## 8 · Unfinished / next steps in priority order
 
-1. Window softmax/AV/proj + first residual on top of the verified QKᵀ chain;
-   compare against captured `attn_proj_out`/`block_out` per head and per
-   window.  The row-shift keys are solved; the level/bootstrap and row-max/
-   reciprocal circuit are the open problems.
+1. Compile a Qwen vision plan and run the calibrated blocked/PCMM block 0 on
+   the GPU with real bootstraps; compare against captured `attn_proj_out`/
+   `block_out`.  The fake-twin path already matches HF block_out at 0.33–0.76%.
+   Independently, the real-CKKS column chain still needs planned/bootstrap
+   softmax+AV; the level/bootstrap and row-max/reciprocal circuit are open.
 2. Full 32-block vision tower + merger (plaintext reference and all visual
    weights ready); needs block-0 attention and per-block calibration.  The
    blocked/PCMM scaffold now runs fake structure capture for 1/8 blocks but

@@ -21,7 +21,8 @@ baseline was re-validated on the new machine (see [Baseline](#baseline)).
 | Full block-0 FFN CKKS replay | **done** for B/C/D/Dsafe; client encrypts real X, evaluator runs norm2+Gate+Up+SiLU+Down+residual, client decrypts only Y | this README, `results/summary.json` |
 | Encrypted image → block 0 | **partial**: official pixel_values → patch embed → server-side window permutation → norm1 → QKV → 2-D RoPE → **QKᵀ window scores**; stops before window softmax/AV/proj/residual | `block0_partial.py`, `block0_rope.py`, `block0_qk.py` |
 | Pure-column zero-rotation control | **done** with real CKKS; `[1,3,7,9]×5 + [2,4,8,10]×6 = [17,39,83,105]` | `pure_column.py` |
-| Full vision block 0 / 32 blocks / merger / decoder / LM head / full-vocab first token | **not reached** | blockers in §7 |
+| Full block 0 (attention+FFN+residual), Perseus blocked/PCMM path | **fake twin only**: real weights + fitted norm/SiLU/softmax configs + PCMM calib; matches HF `block_out` to 0.33–0.76% rel L2 on 8 test/holdout images; **not CKKS/GPU** | `results/vision_block0_fake_results.json`, `results/vision_block0_configs.json` |
+| Full vision block 0 in real CKKS / 32 blocks / merger / decoder / LM head / full-vocab first token | **not reached** | blockers in §7 |
 
 The farthest continuous ciphertext chain is: **official image preprocessing →
 encrypted pixel_values → patch projection → server-side window permutation →
@@ -286,6 +287,42 @@ to **1.25e-5** relative (max abs 1.75e-3 on a max score of 10.1) and native
 BF16 to 3.00e-3.  The remaining image-chain blocker is **window softmax**
 (see §7 and the softmax probe).
 
+### Alternate Perseus blocked/PCMM path: full block 0 on the fake twin
+
+The previous-session blocked/PCMM scaffold was repaired (four bugs: `fullatt`,
+residual block grouping `B.K`→`B.Kh`, `TableRope.vision`, window-attention
+join) and calibrated for vision block 0:
+
+- **Configs fitted** on the 16 calibration images (`scripts/fit_vision_block0.py`):
+  RMSNorm inverse-sqrt fits (error 8.0e-6 / 7.4e-6), SiLU THOR fit (gmax 9.094,
+  max error 3.9e-7), window softmax THOR fit (clip [-17.39, 16.49], d1/d2=4/4,
+  gs 10, refine [9,9]), saved as `results/vision_block0_configs.json`.
+  PCMM band shifts were calibrated from a fake pass
+  (`results/pcmm_calib_block0.json`: emb 1.72, qkv 2.27, out 4.40, gate_up
+  5.27, down 15.92).
+- **Real weights + real patch rows**, CPU **fake twin** (no CKKS/GPU), full
+  block 0 (window attention + FFN + residual), compared to the HF-captured
+  `block_out`:
+
+| image | split | rel L2 | max abs |
+|---|---|---|---|
+| geometry_300 | test | 0.00347 | 0.061 |
+| random_rgb_301 | test | 0.00341 | 0.087 |
+| gradient_302 | test | 0.00756 | 0.084 |
+| color_blocks_303 | test | 0.00362 | 0.064 |
+| geometry_400 | holdout2 | 0.00343 | 0.068 |
+| random_rgb_401 | holdout2 | 0.00344 | 0.113 |
+| gradient_402 | holdout2 | 0.00751 | 0.081 |
+| checkerboard_403 | holdout2 | 0.00335 | 0.056 |
+
+Six of eight images are 0.33–0.36% relative L2; the two gradient images are
+0.75%.  The validation image `color_blocks_200` also matched `vision_ref` at
+0.02% (max abs 0.002).  **This is a fake-twin result: no CKKS, no GPU, no
+bootstrap was executed.**  It shows the configs/wiring for full block 0 are
+correct and gives the basis for a planned GPU run; plan compile + planned
+bootstrap remain the next step.  The 8-block structural fake capture
+(includes full-attention block 7) also succeeds with placeholder configs.
+
 ## 5 · Security parameters and boundary
 
 This work uses the upstream Perseus `n32` chain at commit
@@ -373,6 +410,13 @@ CAPTURE=... WEIGHTS=... PLAN=.../plan_block0_partial_d32.json OUT=.../qk \
   MODE=isolated PERSEUS_DIR=... \
   bash experiments/adaptive_column_fhe/run_block0_qk.sh
 
+# 8. alternate blocked/PCMM path: fit block0 configs, then fake-twin full block0
+PERSEUS_DIR=... python experiments/adaptive_column_fhe/scripts/fit_vision_block0.py \
+  --capture "$CAPTURE" --weights "$WEIGHTS" --out "$OUT/vision_block0_configs.json"
+# then (server, Perseus venv) run_vision.py --fake --layers 1 --checkpoint "$WEIGHTS" \
+#   --configs "$OUT/vision_block0_configs.json" --patch-rows ... --out ...
+# see results/alternate_blocked_path.txt and results/vision_block0_fake_results.json
+
 # 8. zero-rotation pure-column control
 OUT=.../pure PERSEUS_DIR=... bash experiments/adaptive_column_fhe/run_pure_column.sh
 ```
@@ -424,20 +468,17 @@ encrypted input (~30–58 s per image).
      bootstrap reciprocal is required.
    - AV is another ct×ct pass, then output projection + residual; there is no
      level budget for this sequence without bootstrap.
-   - The alternate blocked/PCMM scaffold now runs structural fake capture
-     (`results/alternate_blocked_path.txt`): after fixing `fullatt`, residual
-     block grouping (`B.K`→`B.Kh`), RoPE (`TableRope.vision`) and the window
-     join, `--fake --layers 1` (9.5 s) and `--layers 8` including full-attention
-     block 7 (73.9 s) complete with 512 rotation keys under placeholder configs
-     and synthetic weights (overflow warnings; structure only, no accuracy).
-     A real block-0 result on this path still needs a vision config fitter,
-     PCMM calibration, plan compile and real weights.
-   Minimal next command: add a planned/prefill bootstrap path (or wire
-   `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, now structurally
-   working in fake mode but still uncalibrated) and a row-max/exp/reciprocal
-   circuit; test softmax+AV against
-   `vision_ref._attn` before attempting `block_out`.  Do not claim full block 0
-   until `attn_proj_out` and `block_out` match the captured taps.
+   - The alternate blocked/PCMM path now has a **full block-0 fake-twin
+     result** with real weights, fitted configs and PCMM calibration
+     (`results/vision_block0_fake_results.json`): 0.33–0.76% rel L2 vs HF
+     `block_out` on 8 test/holdout images.  This is CPU fake arithmetic, not
+     CKKS/GPU; plan compile + planned bootstrap remain.  The 8-block structural
+     capture (including full-attention block 7) also succeeds.
+   Minimal next command: compile a Qwen vision plan and run the calibrated
+   blocked/PCMM block 0 on GPU (real bootstraps) — the fake twin already
+   matches HF `block_out` to 0.33–0.76%.  For the column-packed chain, add a
+   planned/bootstrap softmax+AV circuit; do not claim real-CKKS full block 0
+   until that path produces `block_out`.
 2. **32-block vision tower + merger** (`route_a/qwen25vl/vision_ref.py` is a
    verified plaintext reference; all 390 `visual.*` tensors are cached).
 3. **64-layer language prefill + LM head + all 152064 logits.**  The full

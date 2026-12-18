@@ -1,33 +1,43 @@
-Alternate blocked/PCMM vision scaffold: structural fake capture now works.
-Date: 2026-12-18.  Configs: PLACEHOLDER (cloned Llama/ViT), weights: SYNTHETIC.
-No accuracy, timing or full-model claim is made from these runs.
+Alternate blocked/PCMM vision scaffold: structural fake capture + full block0
+on the CPU fake twin (real weights + fitted configs).  No CKKS/GPU result yet.
 
-Command (server, Perseus venv, LINGSHU_CONFIG=weights/meta/config.json):
-  python -m route_a.qwen25vl.run_vision --fake --capture <run>/qwen_vis_probe \
-      --layers 1 --synthetic --placeholder-configs --structure-only
-
-Scaffold fixes needed to reach this point (all in route_a/qwen25vl/vision.py):
+Scaffold fixes (route_a/qwen25vl/vision.py):
 1. fullatt: VISION is the Perseus geometry; use load_spec().vision.fullatt.
-2. Residual block grouping: B.K is the 4 head blocks, but the residual layout
-   has B.Kh=3 channel blocks; prefill_stages and hidden must group Xs by B.Kh.
+2. Residual block grouping: B.K is the 4 head blocks, residual layout has
+   B.Kh=3 channel blocks; prefill_stages and hidden group Xs by B.Kh.
 3. 2-D RoPE: vision_table_from_plan returns a (cos,sin) tuple; prefill_attention
-   needs a Rope object, so use TableRope.vision(plan).
+   needs a Rope object; use TableRope.vision(plan).
 4. Window attention: the even/odd chunk outputs were overwritten before join;
    store c%2==0 then join on c%2==1.
-   (A temporary 2048x2048 stem experiment was reverted; stem stays 1536x1536.)
+5. run_vision._store also accepts the local BF16+manifest weights cache.
 
-Results (fake twin, CPU, placeholder configs, synthetic weights):
-- layers=1: succeeded, 512 rotation keys, 9.5 s.
-- layers=8 (includes full-attention block 7): succeeded, 512 rotation keys,
-  73.9 s.  Window blocks use the 4xT=64 fallback; block 7 uses
-  blocked.attention_blocked.
-- fakecap printed overflow/invalid warnings because the placeholder configs are
-  not calibrated for Qwen; therefore these runs prove only the op stream.
+Structural fake capture (placeholder configs/synthetic weights, no accuracy):
+- layers=1: 512 rotation keys, 9.5 s.
+- layers=8 (includes full-attention block 7): 512 rotation keys, 73.9 s.
 
-Still needed for a real block-0 attention result on this path:
-- a vision config fitter (norm/softmax/SiLU/merger Chebyshev coefficients),
-- PCMM band-shift calibration (pcmm_calib.json),
-- plan compile / planned bootstrap run,
-- real visual.* weights and a block-out comparison against the captured taps.
-None of these is implemented yet; the column-packed chain in this directory is
-the only path with real-CKKS accuracy results.
+Config calibration (scripts/fit_vision_block0.py, 16 calibration images):
+- RMSNorm fits (norm1/norm2): max error 8.0e-6 / 7.4e-6.
+- SiLU: gmax 9.0938, THOR max error 3.9e-7.
+- Window softmax: clip [-17.388, 16.494], d1/d2=4/4, gs=10, refine [9,9],
+  rows=16384, T=64, kc_max=64.
+- PCMM band shifts (results/pcmm_calib_block0.json): emb 1.72, qkv 2.27,
+  out 4.40, gate_up 5.27, down 15.92.
+- configs: results/vision_block0_configs.json.
+
+Full block 0 (window attention + FFN + residual), real weights, real patch rows,
+CPU fake twin, compared against HF-captured block_out (window order):
+- test: geometry_300 0.00347, random_rgb_301 0.00341, gradient_302 0.00756,
+  color_303 0.00362 (rel L2).
+- holdout2: geometry_400 0.00343, random_rgb_401 0.00344, gradient_402 0.00751,
+  checkerboard_403 0.00335.
+- Validation color_blocks_200 vs vision_ref: rel 0.0002 (max abs 0.00196);
+  vs HF block_out: rel 0.00352.
+- Six of eight images 0.33-0.36%; the two gradient images 0.75%.
+- ~42 s/image fake capture, 512 rotation keys.  Fake arithmetic only; no CKKS,
+  no GPU, no bootstrap executed.  Full details:
+  results/vision_block0_fake_results.json.
+
+Still needed for a real-CKKS full block0 on this path:
+- compile a Qwen vision plan (bootstrap_placements/qwen_vision) and run the
+  planned GPU run with real bootstraps; compare block_out/attn_proj_out.
+- 32-block tower, merger, decoder, LM head, full-vocab first token.
