@@ -1,17 +1,33 @@
-Alternate blocked/PCMM vision scaffold: attempted 2026-12-18, no results claimed.
+Alternate blocked/PCMM vision scaffold: structural fake capture now works.
+Date: 2026-12-18.  Configs: PLACEHOLDER (cloned Llama/ViT), weights: SYNTHETIC.
+No accuracy, timing or full-model claim is made from these runs.
 
 Command (server, Perseus venv, LINGSHU_CONFIG=weights/meta/config.json):
   python -m route_a.qwen25vl.run_vision --fake --capture <run>/qwen_vis_probe \
       --layers 1 --synthetic --placeholder-configs --structure-only
 
-Attempt 1: FileNotFoundError lingshu_meta/config.json; fixed by setting LINGSHU_CONFIG.
-Attempt 2: AttributeError 'VisionGeometry' object has no attribute 'fullatt' at
-  vision.py:333; fixed to use load_spec().vision.fullatt.
-Attempt 3: AssertionError at perseus/impl/pcmm.py:585 apply(): len(xs) == lin.n_in,
-  at vision.py:341 pcmm_run(self.rt, x, self.embed_weights()).
-Shape probe: VISION.t=64, Shape.nch=512, B.K=4, B.t=64, B.nch=512;
-  build_stem PcmmLinear has n_in=3, n_out=3 (1536x1536), while encode_blocked
-  emits 4 channel blocks for the 2048-wide hidden layout; Xg has 4 elements.
-  Fixing this needs a blocked-layout/stem redesign (input 1536 vs hidden 2048),
-  not a one-line change.  The scaffold remains unvalidated on GPU; no accuracy
-  or performance claim is made from it.
+Scaffold fixes needed to reach this point (all in route_a/qwen25vl/vision.py):
+1. fullatt: VISION is the Perseus geometry; use load_spec().vision.fullatt.
+2. Residual block grouping: B.K is the 4 head blocks, but the residual layout
+   has B.Kh=3 channel blocks; prefill_stages and hidden must group Xs by B.Kh.
+3. 2-D RoPE: vision_table_from_plan returns a (cos,sin) tuple; prefill_attention
+   needs a Rope object, so use TableRope.vision(plan).
+4. Window attention: the even/odd chunk outputs were overwritten before join;
+   store c%2==0 then join on c%2==1.
+   (A temporary 2048x2048 stem experiment was reverted; stem stays 1536x1536.)
+
+Results (fake twin, CPU, placeholder configs, synthetic weights):
+- layers=1: succeeded, 512 rotation keys, 9.5 s.
+- layers=8 (includes full-attention block 7): succeeded, 512 rotation keys,
+  73.9 s.  Window blocks use the 4xT=64 fallback; block 7 uses
+  blocked.attention_blocked.
+- fakecap printed overflow/invalid warnings because the placeholder configs are
+  not calibrated for Qwen; therefore these runs prove only the op stream.
+
+Still needed for a real block-0 attention result on this path:
+- a vision config fitter (norm/softmax/SiLU/merger Chebyshev coefficients),
+- PCMM band-shift calibration (pcmm_calib.json),
+- plan compile / planned bootstrap run,
+- real visual.* weights and a block-out comparison against the captured taps.
+None of these is implemented yet; the column-packed chain in this directory is
+the only path with real-CKKS accuracy results.

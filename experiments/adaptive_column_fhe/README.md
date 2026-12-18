@@ -424,14 +424,18 @@ encrypted input (~30–58 s per image).
      bootstrap reciprocal is required.
    - AV is another ct×ct pass, then output projection + residual; there is no
      level budget for this sequence without bootstrap.
-   - The alternate blocked/PCMM scaffold was attempted (`results/alternate_blocked_path.txt`):
-     after fixing `VISION.fullatt`, fake capture still fails at the stem PCMM
-     `len(xs)==lin.n_in` (stem expects 3 blocks of 1536, `encode_blocked` emits
-     4 blocks for hid=2048); it needs a blocked-layout/stem redesign and is not
-     an executed result.
+   - The alternate blocked/PCMM scaffold now runs structural fake capture
+     (`results/alternate_blocked_path.txt`): after fixing `fullatt`, residual
+     block grouping (`B.K`→`B.Kh`), RoPE (`TableRope.vision`) and the window
+     join, `--fake --layers 1` (9.5 s) and `--layers 8` including full-attention
+     block 7 (73.9 s) complete with 512 rotation keys under placeholder configs
+     and synthetic weights (overflow warnings; structure only, no accuracy).
+     A real block-0 result on this path still needs a vision config fitter,
+     PCMM calibration, plan compile and real weights.
    Minimal next command: add a planned/prefill bootstrap path (or wire
-   `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, which is still
-   unvalidated) and a row-max/exp/reciprocal circuit; test softmax+AV against
+   `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, now structurally
+   working in fake mode but still uncalibrated) and a row-max/exp/reciprocal
+   circuit; test softmax+AV against
    `vision_ref._attn` before attempting `block_out`.  Do not claim full block 0
    until `attn_proj_out` and `block_out` match the captured taps.
 2. **32-block vision tower + merger** (`route_a/qwen25vl/vision_ref.py` is a

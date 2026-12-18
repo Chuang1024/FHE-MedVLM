@@ -41,7 +41,7 @@ from perseus.impl.driver import ImplModel
 
 from . import mapping, positions, vision_ref
 from .mapping import VISION_BIAS_FACTORS, VISION_SCALES
-from .rope import vision_table_from_plan
+from .rope import TableRope, vision_table_from_plan
 from .spec import VISION, load_spec
 
 NCH = 512
@@ -207,7 +207,7 @@ class QwenVisionPrefill(ImplModel):
         if window_mode == "patch":
             raise NotImplementedError("window_mode='patch' needs the Chunks.window patch; use 'fallback'")
         self.plan = positions.window_plan((1, 16, 16))
-        self.rope = rope or vision_table_from_plan(self.plan)
+        self.rope = rope or TableRope.vision(self.plan)
         self.blocks_obj = blocks_obj or vision_blocks()
         self._bw, self._stem = {}, None
 
@@ -282,8 +282,9 @@ class QwenVisionPrefill(ImplModel):
             for k in range(n_hb):
                 o = prefill_attention(sub_rt(self.rt, B, k), [Qc[c][k]], [Kc[c][k]], [Vc[c][k]], sm, ch_c,
                                       rope=self.rope)
-                O[c // 2][k] = o[0] if c % 2 == 0 else None
-                if c % 2 == 1:
+                if c % 2 == 0:
+                    O[c // 2][k] = o[0]
+                else:
                     O[c // 2][k] = join(ops, O[c // 2][k], o[0])
         return O
 
@@ -334,7 +335,7 @@ class QwenVisionPrefill(ImplModel):
 
         def block_fn(b):
             def compute(Xs):
-                Xg = [Xs[g * B.K:(g + 1) * B.K] for g in range(len(Xs) // B.K)]
+                Xg = [Xs[g * B.Kh:(g + 1) * B.Kh] for g in range(len(Xs) // B.Kh)]
                 if b == 0:
                     with self.rt.step("embed"):
                         from perseus.impl.pcmm import run as pcmm_run
@@ -380,7 +381,7 @@ class QwenVisionPrefill(ImplModel):
     def hidden(self, Xs, ch):
         from perseus.impl import blocked as BL
         B = self.blocks_obj
-        return BL.decrypt_blocked(self.rt, [Xs[g * B.K:(g + 1) * B.K] for g in range(len(Xs) // B.K)], ch, B,
+        return BL.decrypt_blocked(self.rt, [Xs[g * B.Kh:(g + 1) * B.Kh] for g in range(len(Xs) // B.Kh)], ch, B,
                                   VISION.dim)
 
 

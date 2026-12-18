@@ -74,11 +74,16 @@ disk).  Old instance data was not present.
    (test) and 2.02e-5 (holdout2), native BF16 to 3.0e-3; 4 test images
    isolated, 154.6 s wall, 21.8–24.0 s/image; holdout2 158.5 s, peak GPU
    50.73 GB.  The chain now stops before **window softmax**.
-10. Attempted the alternate blocked/PCMM vision scaffold
-    (`run_vision.py --fake --layers 1 --synthetic --placeholder-configs --structure-only`):
-    fixed `VISION.fullatt` → `load_spec().vision.fullatt`, then it fails at the
-    stem PCMM `len(xs)==lin.n_in` (stem n_in=3 for 1536, `encode_blocked` emits
-    4 blocks for hid=2048).  No result claimed; needs a layout redesign.
+10. Repaired the alternate blocked/PCMM vision scaffold enough to run its
+    structural fake capture: fixed `VISION.fullatt` → `load_spec().vision.fullatt`,
+    residual block grouping `B.K` → `B.Kh` (3 residual blocks, not 4 head
+    blocks), `vision_table_from_plan` tuple → `TableRope.vision(plan)`, and the
+    window-attention even/odd join.  `--fake --layers 1 --synthetic
+    --placeholder-configs --structure-only` completes (512 rotation keys,
+    9.5 s) and `--layers 8` including full-attention block 7 completes
+    (73.9 s).  Placeholder configs overflow and there is no accuracy claim; a
+    real block-0 result on this path still needs a vision config fitter, PCMM
+    calibration, plan compile and real weights.
 
 ## 3 · Stage table (trusted state)
 
@@ -131,13 +136,15 @@ disk).  Old instance data was not present.
      shift gives D up to 4.9e7, row mean up to 1.6e5, so both are rejected;
      exact row max + exp24/inv16 still leaves 12.2% attention-output error.
      A row-max reduction plus Newton or planned-bootstrap reciprocal is needed.
-  6. The alternate blocked/PCMM scaffold was tried
-     (`results/alternate_blocked_path.txt`); after the `fullatt` fix it fails
-     at the stem `len(xs)==lin.n_in` mismatch (3 vs 4 input blocks), so it is
-     not runnable without a layout redesign.
+  6. The alternate blocked/PCMM scaffold now runs its structural fake capture
+     for 1 and 8 blocks (including full-attention block 7) after four fixes
+     (`results/alternate_blocked_path.txt`); it still uses placeholder configs
+     and synthetic weights, and a real block-0 result needs a vision config
+     fitter, PCMM calibration and plan compile.
 - **Next command (minimal):** add a planned/prefill bootstrap path (or wire
-  `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, still unvalidated)
-  plus a row-max/exp/reciprocal circuit; test softmax+AV against
+  `route_a/qwen25vl/vision.py`'s blocked/PCMM attention, now structurally
+  working in fake mode but uncalibrated) plus a row-max/exp/reciprocal circuit;
+  test softmax+AV against
   `route_a/qwen25vl/vision_ref._attn` before attempting `block_out`.  Do not
   claim full block 0 until `attn_proj_out` and `block_out` match the captured
   taps.
@@ -269,7 +276,8 @@ export CUDA_VISIBLE_DEVICES=0
    reciprocal circuit are the open problems.
 2. Full 32-block vision tower + merger (plaintext reference and all visual
    weights ready); needs block-0 attention and per-block calibration.  The
-   blocked/PCMM scaffold is not runnable yet (stem/layout mismatch above).
+   blocked/PCMM scaffold now runs fake structure capture for 1/8 blocks but
+   still needs vision configs, PCMM calibration and plan compile.
 3. Decoder prefill: 64 layers × (5120 hidden, 40Q/8KV, head 128, SwiGLU 27648),
    mRoPE [16,24,24], image-row handoff; the full 66.9 GB checkpoint does not
    fit the 50 GB data disk (needs striped/streamed weights and a new disk/stream

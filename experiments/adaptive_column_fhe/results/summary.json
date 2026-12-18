@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.public_summary.v1",
- "generated_utc": "2026-12-18T09:42:23Z",
+ "generated_utc": "2026-12-18T09:46:39Z",
  "model": "lingshu-medical-mllm/Lingshu-32B",
  "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
  "question": "Describe the visible colors briefly.",
@@ -11739,10 +11739,28 @@
   }
  },
  "alternate_blocked_path": {
-  "status": "not runnable as-is; no accuracy result claimed",
-  "attempt": "route_a.qwen25vl.run_vision --fake --layers 1 --synthetic --placeholder-configs --structure-only",
-  "fix_applied": "vision.py VISION.fullatt -> load_spec().vision.fullatt",
-  "next_failure": "perseus.impl.pcmm.PcmmLinear.apply assert len(xs)==lin.n_in: stem expects 3 input channel blocks (1536) but encode_blocked emits 4 for hid=2048 (B.K=4); requires a blocked-layout/stem redesign, not a one-line fix."
+  "status": "structural fake capture works (placeholder configs/synthetic weights); no accuracy claim",
+  "attempt": "route_a.qwen25vl.run_vision --fake --synthetic --placeholder-configs --structure-only",
+  "fixes": [
+   "VISION.fullatt -> load_spec().vision.fullatt",
+   "residual block grouping B.K -> B.Kh in prefill_stages and hidden",
+   "vision_table_from_plan tuple -> TableRope.vision(plan)",
+   "window-attention even/odd join order"
+  ],
+  "fake_runs": [
+   {
+    "layers": 1,
+    "rotation_keys": 512,
+    "seconds": 9.5
+   },
+   {
+    "layers": 8,
+    "fullatt_block": 7,
+    "rotation_keys": 512,
+    "seconds": 73.9
+   }
+  ],
+  "remaining": "vision config fitter, pcmm_calib.json, plan compile, real visual.* weights, block_out compare"
  },
  "attention_level_probe": {
   "norm1_d44_newton1": {
