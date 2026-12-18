@@ -624,3 +624,27 @@ encrypted input (~30–58 s per image).
    ~23 s/image, so the documented recovery policy is to re-enter from the
    client-encrypted input with the saved client key/bundle (or fresh keys).
    No claim of resumed ciphertext state is made.
+
+
+## Blocked after round 17
+
+The experiment is blocked before blocks 8..31 / merger / decoder / full-vocab
+first token:
+
+- **RMSNorm dynamic range (blocks 17..31)**: Perseus `blocked.norm_blocked` has
+  no per-token/per-channel range-reduction hook (only a global `epsilon`), and
+  block18's normalized range [1.9e-7, 0.153] cannot be fitted by the Chebyshev
+  + Newton chain even at degree 95 for target 1e-2.  A model-level range
+  reduction or different norm approximation is required; config tuning cannot
+  fix it.
+- **Decoder/LM weights**: the complete Lingshu-32B decoder is ~66.9 GB while the
+  data disk has ~40 GB free; LM head/152064 logits and full-vocab first token
+  were therefore never run.
+- **Column-packed chain**: still stops at encrypted QK^T; eager Perseus has no
+  bootstrap route and planned softmax/AV is not implemented.
+
+The farthest **real CKKS/GPU** chain is the 8-block vision prefix (blocks 0..7,
+including full-attention block 7): 1465 single bootstrap steps, 48.4 s, 66.4 GB,
+4 images rel L2 0.000344-0.00134 vs `vision_ref`; block 0 matches HF `block_out`
+at 0.34-0.76% on 9 images.  All code, plans, configs, tests, results, and
+reproduction notes are in this directory and `work/route_a/handoff_final_20261218/`.
