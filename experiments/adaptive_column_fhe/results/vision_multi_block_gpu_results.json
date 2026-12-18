@@ -51,7 +51,8 @@
   "compile": "all 8 blocks compile (record 34 s, compile 55 s)",
   "setup": "OOM: plan needs 118715806976 B, device has 101390548992 B free; replay.slab 71279050752 B. No 8-block GPU result; full-attention block 7 is covered only by the CPU fake 8-block forward (rel 1.72e-4).",
   "schedule_program_attempt": "VISION_SCHEDULE=program (capture order, fewer live ciphertexts than siblings) was also tried: replay.slab 68103 MB, total needed 118848 MB vs 101391 MB free; still OOM. The slab is intrinsic to the block7 full-attention program.",
-  "next_memory_options": "stage split (run blocks 0..6, hand off ciphertexts, then block7 alone), chunk heads/keys in block7, or a larger/multi-GPU device",
+  "pt_rows_stc_cache_attempt": "reusing the cached 8-block programs with --pt-rows 4 --stc-cache 2 still gives replay.slab 67977 MB and total 113212 MB (OOM); pt_store barely changes (6553 vs 6557 MB). These knobs do not reduce the block7 register slab.",
+  "next_memory_options": "stage split (run blocks 0..6, hand off ciphertexts, then block7 alone), chunk heads/keys in block7, PF_ATTN_PACK/BSGS attention packing replan, or a larger/multi-GPU device",
   "warning": "make_plan reported block7: 52 vars predicted past envelope with no placed/hinted refresh (possible bts_depth_error when memory allows)."
  },
  "limitations": [

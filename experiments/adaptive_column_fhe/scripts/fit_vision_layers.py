@@ -36,7 +36,7 @@ def main(argv=None):
                            norm_safety=2.0, norm_err=1e-5)
     # Later blocks can have a narrow RMS range where the default degree-31
     # chain misses 1e-5; relax the target stepwise and report the fitted error.
-    norm_targets = [1e-5, 2e-5, 5e-5, 1e-4, 2e-4]
+    norm_targets = [1e-5, 2e-5, 5e-5, 1e-4, 2e-4, 5e-4, 1e-3, 2e-3, 5e-3, 1e-2]
     knobs = softmax_knobs()
     knobs.range_margin = 0.3
     knobs.decode_window = None

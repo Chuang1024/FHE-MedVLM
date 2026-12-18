@@ -13,7 +13,7 @@
   "block_17": {"norm_targets": [2e-5, 5e-5], "norm_err": [1.86e-5, 4.83e-5],
                "silu_gmax": 87.0, "silu_err": 2.02e-3,
                "softmax_clip": [-32.92, 48.16], "softmax_d1_d2": [8, 8]},
-  "block_18": "fit failed: no Chebyshev norm chain up to degree 31 meets 2e-4 on normalized range [1.88e-7, 0.153]",
+  "block_18": "fit failed: no Chebyshev norm chain up to degree 31 meets 2e-4 on normalized range [1.88e-7, 0.153]; relaxing the target up to 1e-2 also fails, so this is not a target-tuning issue",
   "outliers": {
    "gate_absmax_17_top": [["gradient_202", "validation", 92.5], ["color_blocks_101", "calibration", 87.0],
                           ["checkerboard_112", "calibration", 81.5], ["color_blocks_100", "calibration", 81.5]],
