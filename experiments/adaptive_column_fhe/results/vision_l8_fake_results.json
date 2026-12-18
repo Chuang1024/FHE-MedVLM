@@ -19,11 +19,14 @@
  "pcmm_calib": "results/pcmm_calib_l8.json (emb, b0..b7 qkv/out/gate_up/down)",
  "fake_run": {
   "layers": 8,
-  "images": ["color_blocks_200"],
+  "images": ["color_blocks_200", "geometry_400", "gradient_302"],
   "rotation_keys": 512,
-  "wall_s": 386.3,
-  "hidden_vs_vision_ref": {"max_abs": 0.00708, "rel_l2": 0.000172, "ref_absmax": 41.2},
-  "note": "PCMM_CALIB pass; fake arithmetic only"
+  "per_image": [
+   {"name": "color_blocks_200", "split": "validation", "wall_s": 386.3, "max_abs": 0.00708, "rel_l2": 0.000172, "ref_absmax": 41.2},
+   {"name": "geometry_400", "split": "holdout2", "wall_s": 383.6, "max_abs": 0.00775, "rel_l2": 0.000203, "ref_absmax": 38.3},
+   {"name": "gradient_302", "split": "test", "wall_s": 380.7, "max_abs": 0.00956, "rel_l2": 0.000268, "ref_absmax": 35.7}
+  ],
+  "note": "PCMM_CALIB_IN calibrated pass; fake arithmetic only (CPU twin)"
  },
  "plan": {
   "command": "make_plan.sh qwen_vis_l8_fake qwen_vision_l8",

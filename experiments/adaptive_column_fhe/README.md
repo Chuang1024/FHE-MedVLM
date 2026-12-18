@@ -22,10 +22,10 @@ baseline was re-validated on the new machine (see [Baseline](#baseline)).
 | Encrypted image → block 0 | **partial**: official pixel_values → patch embed → server-side window permutation → norm1 → QKV → 2-D RoPE → **QKᵀ window scores**; stops before window softmax/AV/proj/residual | `block0_partial.py`, `block0_rope.py`, `block0_qk.py` |
 | Pure-column zero-rotation control | **done** with real CKKS; `[1,3,7,9]×5 + [2,4,8,10]×6 = [17,39,83,105]` | `pure_column.py` |
 | Full block 0 (attention+FFN+residual), Perseus blocked/PCMM path | **real CKKS/GPU, planned run**: real weights + fitted configs + plan; 160 executed bootstrap steps; 9 images match HF `block_out` to 0.34–0.76% rel L2 (0.023–0.166% vs `vision_ref`); single-process planned run, block 0 only | `results/vision_block0_gpu_results.json`, `vision_block0_plan.json`, `vision_block0_configs.json`, `vision_block0_fake_results.json` |
-| Vision blocks 0..6 (7 blocks), real CKKS | **done**: planned GPU, 1229 bootstrap steps; validation/test/holdout2 vs `vision_ref` rel L2 0.00025/0.00036/0.00099; 38 s run, 49.2 GB | `results/vision_multi_block_gpu_results.json` |
+| Vision blocks 0..6 (7 blocks), real CKKS | **done on 8 images**: planned GPU, 1229 bootstrap steps; val/test/holdout2 vs `vision_ref` rel L2 0.000208–0.00137; 38 s run, 49.2 GB | `results/vision_multi_block_gpu_results.json` |
 | Vision blocks 0..3 (4 blocks), real CKKS | **done**: 739 bootstraps; val rel L2 0.00025; 22 s run, 47.7 GB | same |
 | Vision blocks 0..1 (2 blocks), real CKKS | **done on 5 images**: rel L2 0.00019–0.00072; 363 bootstraps; 11 s run | same |
-| Vision blocks 0..7 (incl. full-attention block 7) | **fake twin done** (1.7e-4); 8-block plan compiles (1983 bootstraps) but session setup **OOMs** (118.7 GB needed vs 101.4 GB free; replay.slab 71.3 GB) | `vision_l8_fake_results.json`, `vision_l8_plan_notes.txt` |
+| Vision blocks 0..7 incl. full-attention block 7 | **fake twin on 3 images** (1.72e-4/2.03e-4/2.68e-4); 8-block plan compiles (1983 bootstraps) but session setup **OOMs** (118.7 GB needed vs 101.4 GB free; replay.slab 71.3 GB) | `vision_l8_fake_results.json`, `vision_l8_plan_notes.txt` |
 | All 32 vision blocks: calibration capture | **done** (24 images, 342 s; manifest `results/vision_l32_capture_manifest.json`) | per-block stats |
 | 32-block norm/SiLU/softmax config fit | **blocks 0..16 fit; block 17 degrades (SiLU gmax 87, err 2e-3); block 18 fails** (norm dynamic range [1.9e-7,0.153], deg31 cannot meet 2e-4) | `results/vision_l32_fit_probe.json` |
 | 32-block vision tower / merger / decoder / LM head / full-vocab first token | **not reached** | blockers in §7 |
@@ -381,7 +381,7 @@ Real CKKS/GPU planned results (all vs `vision_ref`, single-process plans):
 |---|---|---|---|---|---|
 | 0..1 | 5 (val + 4 test) | 0.00019–0.00072 | 363 | 11.2 s | 46.9 GB |
 | 0..3 | validation | 0.000247 | 739 | 22.3 s | 47.7 GB |
-| 0..6 | 5 images: validation / 2 test / 2 holdout2 | 0.000250 / 0.000356–0.00137 / 0.000365–0.000990 | 1229 | 38.0 s | 49.2 GB |
+| 0..6 | 8 images: validation / 4 test / 3 holdout2 | 0.000250 / 0.000356–0.00137 / 0.000208–0.000990 | 1229 | 38.0 s | 49.2 GB |
 
 8-block plan (1983 bootstraps, exits all 28/1) compiles, but **session setup
 OOMs**: plan needs 118.7 GB, device has 101.4 GB free; `replay.slab` alone is
@@ -393,6 +393,12 @@ program. Full-attention block 7 is therefore still covered only by the CPU fake
 block 7 has 52 vars predicted past the envelope. Next memory options: stage
 split (run 0..6, hand off ciphertexts, then block7 alone), chunk heads/keys in
 block7, or a larger/multi-GPU device.
+
+The 8-block fake (CPU twin, includes full-attention block 7) was extended to
+three images: validation color_blocks_200 1.72e-4, holdout2 geometry_400
+2.03e-4, test gradient_302 2.68e-4 vs `vision_ref` (each ~380–386 s, 512
+rotation keys). This validates the full-attention block 7 wiring on unseen
+images, but it is **fake arithmetic**, not CKKS.
 
 ### All-32-block capture and deep-block outlier finding (round 8)
 

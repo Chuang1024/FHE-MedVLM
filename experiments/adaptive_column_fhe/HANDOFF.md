@@ -136,6 +136,14 @@ disk).  Old instance data was not present.
     total 118.8 GB needed vs 101.4 GB free — still OOM (the block7
     full-attention program needs the slab).  Need stage split / chunked block7
     or a larger device before real-CKKS full-attention block 7.
+16. Completed 7-block (0..6) real-CKKS evaluation on all 8 test/holdout/val
+    images: validation 0.000250; test random_rgb_301 0.00132, geometry_300
+    0.000356, gradient_302 0.00137, color_blocks_303 0.000976; holdout2
+    geometry_400 0.000208, random_rgb_401 0.000990, checkerboard_403 0.000365.
+    Extended the 8-block fake (full-attention block 7) to 3 images:
+    color_blocks_200 1.72e-4, geometry_400 2.03e-4, gradient_302 2.68e-4 vs
+    vision_ref (380–386 s each).  Still fake, not CKKS; block7 real-CKKS
+    remains memory-blocked.
 
 ## 3 · Stage table (trusted state)
 

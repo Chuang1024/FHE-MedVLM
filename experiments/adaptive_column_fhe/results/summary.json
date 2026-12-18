@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.public_summary.v1",
- "generated_utc": "2026-12-18T12:04:40Z",
+ "generated_utc": "2026-12-18T12:25:24Z",
  "model": "lingshu-medical-mllm/Lingshu-32B",
  "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
  "question": "Describe the visible colors briefly.",
@@ -13723,7 +13723,7 @@
   }
  },
  "limitations": [
-  "REAL CKKS/GPU planned runs now cover blocks 0..6 (7 blocks, 1229 bootstrap steps) on 5 images: validation 0.000250; test 0.000356/0.00137; holdout2 0.000365/0.000990 (vs vision_ref rel L2); 2-block (5 images) and 4-block runs also verified. 8-block plan (incl. full-attention block 7) compiles but session setup OOMs: 118.7 GB needed vs 101.4 GB free (replay.slab 71.3 GB; program schedule 118.8 GB). No merger, decoder, LM head or full-vocab first token.",
+  "REAL CKKS/GPU planned runs now cover blocks 0..6 (7 blocks, 1229 bootstrap steps) on 8 images: validation 0.000250; test 0.000356-0.00137; holdout2 0.000208-0.000990 (vs vision_ref rel L2); 2-block (5 images) and 4-block runs also verified. 8-block fake (incl. full-attention block 7) validated on 3 images at 1.72e-4/2.03e-4/2.68e-4; 8-block plan compiles but session setup OOMs: 118.7 GB needed vs 101.4 GB free (replay.slab 71.3 GB; program schedule 118.8 GB). No merger, decoder, LM head or full-vocab first token.",
   "The column-packed chain still stops at encrypted QK^T window scores; full block 0 attention+FFN is not implemented in that layout.",
   "The alternate Perseus blocked/PCMM path now runs a REAL CKKS/GPU full block-0 (window attention+FFN+residual) planned run with real weights, fitted configs and 160 executed bootstrap steps: 9 images match HF block_out to 0.34-0.76% rel L2 (0.023-0.166% vs vision_ref). This is a single-process planned run (Perseus example style, not the two-process functional isolation), block 0 only; blocks 1..31, merger, decoder, LM head and full-vocab first token are not run.",
   "Blocks 0..7 were captured, fitted (including full-attention block 7 at T=256; CPU fake full 8-block forward matches vision_ref at 1.7e-4 rel L2) and planned (1991 bootstraps), but the 8-block planned GPU compile fails at block_1 with [plan_deg_error] v_22 expected deg 2 actual 1 because block_0 exits at deg 1 while block_1's plan assumes deg 2. No 8-block GPU result is claimed.",
