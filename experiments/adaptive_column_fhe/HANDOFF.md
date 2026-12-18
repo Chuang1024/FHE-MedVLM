@@ -152,6 +152,10 @@ disk).  Old instance data was not present.
     17/18, relaxing the norm fit target all the way to 1e-2 still fails on
     block18's [1.9e-7, 0.153] range, so outlier-aware range handling (not
     target tuning) is required.
+18. Tried packed attention (`PF_ATTN_PACK=3`) for 8-block capture: it fails at
+    block7 with `KeyError: no rotation key for 32000`; the packed path needs
+    rotation steps outside `vision_rot_steps`.  Packing therefore needs an
+    extended rotation key scope/plan; not evaluated further.
 
 ## 3 · Stage table (trusted state)
 

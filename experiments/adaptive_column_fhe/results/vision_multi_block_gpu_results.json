@@ -53,6 +53,7 @@
   "schedule_program_attempt": "VISION_SCHEDULE=program (capture order, fewer live ciphertexts than siblings) was also tried: replay.slab 68103 MB, total needed 118848 MB vs 101391 MB free; still OOM. The slab is intrinsic to the block7 full-attention program.",
   "pt_rows_stc_cache_attempt": "reusing the cached 8-block programs with --pt-rows 4 --stc-cache 2 still gives replay.slab 67977 MB and total 113212 MB (OOM); pt_store barely changes (6553 vs 6557 MB). These knobs do not reduce the block7 register slab.",
   "next_memory_options": "stage split (run blocks 0..6, hand off ciphertexts, then block7 alone), chunk heads/keys in block7, PF_ATTN_PACK/BSGS attention packing replan, or a larger/multi-GPU device",
+  "pack_attention_attempt": "PF_ATTN_PACK=3 fake capture for 8 blocks fails at block7 with KeyError: no rotation key for 32000: the packed-attention path needs rotation steps outside vision_rot_steps (base BSGS + RoPE + 26). Packing therefore needs an extended rotation scope (and corresponding plan) before it can be evaluated; not tested further.",
   "warning": "make_plan reported block7: 52 vars predicted past envelope with no placed/hinted refresh (possible bts_depth_error when memory allows)."
  },
  "limitations": [

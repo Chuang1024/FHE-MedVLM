@@ -395,6 +395,10 @@ block 7 has 52 vars predicted past the envelope. Reducing `--pt-rows 4
 those knobs do not help. Next memory options: stage split (run 0..6, hand off
 ciphertexts, then block7 alone), chunk heads/keys in block7, `PF_ATTN_PACK`/
 `PF_ATTN_BSGS` attention packing replan, or a larger/multi-GPU device.
+A direct `PF_ATTN_PACK=3` fake capture was attempted and fails at block7 with
+`KeyError: no rotation key for 32000`; packed attention needs rotation steps
+outside `vision_rot_steps` (base BSGS + RoPE + 26), so it requires an extended
+rotation scope/plan before evaluation.
 
 The 8-block fake (CPU twin, includes full-attention block 7) was extended to
 three images: validation color_blocks_200 1.72e-4, holdout2 geometry_400
