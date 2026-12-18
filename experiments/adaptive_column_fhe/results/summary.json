@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.public_summary.v1",
- "generated_utc": "2026-12-18T10:54:02Z",
+ "generated_utc": "2026-12-18T11:04:44Z",
  "model": "lingshu-medical-mllm/Lingshu-32B",
  "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
  "question": "Describe the visible colors briefly.",

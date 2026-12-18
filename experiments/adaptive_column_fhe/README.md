@@ -346,11 +346,16 @@ matched HF `block_out` to 0.33–0.76% on the CPU fake twin
   [158,194,174,190,192,160,144,230]; exits level 28, exit degrees
   [1,2,2,2,2,2,2,2].
 - **Planned 8-block GPU compile failed** at block_1:
-  `[plan_deg_error] v_22 expected deg 2 actual 1` — block_0 plan exits at
-  level 28 / deg 1 while block_1's plan assumes entry deg 2.  Also `make_plan`
-  warned that block 7 has 52 variables predicted past the envelope without a
-  placed/hinted refresh.  No 8-block GPU result is claimed; the fix is to
-  align block-plan entry degrees (planner/recipe) or re-plan.
+  `[plan_deg_error] v_22 expected deg 2 actual 1` (60 errors).  Deeper
+  diagnosis: `v_22` is the early node `mult_i(anon_20112)` in `blk1.ln_1`
+  (graph shadow deg 1); re-planning block_1 alone with
+  `FIRST_ENTRY_LEVEL=28 FIRST_ENTRY_DEG=1` still pins `v_22` at deg 2, so this
+  is a planner-vs-runtime anonymous-input degree mismatch, not just the
+  block_0 exit degree.  Removing the PCMM calib/shift or passing the full
+  capture env did not fix it; `BTS_OUT_DEG=2` breaks block_0 (29864 errors).
+  Also `make_plan` warned that block 7 has 52 variables predicted past the
+  envelope without a placed/hinted refresh.  No 8-block GPU result is claimed;
+  see `results/vision_l8_plan_notes.txt` for the diagnosis and next steps.
 
 ## 5 · Security parameters and boundary
 

@@ -45,3 +45,26 @@ Vision blocks 0..7: capture, config fit, fake validation and plan attempt
 6. Next: reconcile block plan entry degrees (block0 exit deg 1 vs block1 assumed
    deg 2), e.g. fix the planner/recipe or propagate actual exits; then run
    planned GPU 8 blocks; then blocks 8..31, merger, decoder, full-vocab first token.
+
+
+Round-7 diagnosis of the block_1 compile failure
+================================================
+- Block 0 plan exits (level 28, deg 1); block 1 plan pins `v_22` at deg 2.
+- `v_22` is not an entry input: it is the early node `mult_i(anon_20112)` in
+  `blk1.ln_1` (graph shadow level 28, deg 1).  Program.compile's pin check
+  reports 60 errors, first `[plan_deg_error] v_22 expected deg 2 actual 1`.
+- Re-planning block_1 alone with `FIRST_ENTRY_LEVEL=28 FIRST_ENTRY_DEG=1`
+  confirms the planner logs `[block_1] (entry=28/d1)`, but its output still
+  pins `v_22` deg 2 (exit 28/d2, 267 bootstraps, 194 placements).  So this is
+  not merely the previous block's exit degree; the plan's simulation of early
+  anonymous-input nodes differs from the runtime shadow by one degree.
+- Removing the PCMM calib (shift 0) or passing the full capture env did not
+  change the error; setting BTS_OUT_DEG=2 breaks block 0 massively
+  (29864 errors, first `v_10 expected deg 1 actual 2`), so it is not a fix.
+- A 2-block plan (block_0 from qwen_vision_l8 + block_1 from qwen_b1_entry1)
+  reproduces the same 60-error block_1 failure.
+- Next: compare planner vs runtime config for anonymous block inputs
+  (`entry_deg`/`seed_deg`, `FIDESLIB_BTS_REAL`, PCMM raise flags), or use the
+  shipped ViT PLAN_CMD recipe knobs (PLAN_ENVELOPE_STRICT, PLAN_STC_FIRST_*,
+  PLAN_REFRESH_ENV_CAP, ...) when planning Qwen vision blocks; inspect `v_22`
+  (mult_i of a block-1 input) under both simulations.
