@@ -23,6 +23,8 @@ baseline was re-validated on the new machine (see [Baseline](#baseline)).
 | Pure-column zero-rotation control | **done** with real CKKS; `[1,3,7,9]×5 + [2,4,8,10]×6 = [17,39,83,105]` | `pure_column.py` |
 | Full block 0 (attention+FFN+residual), Perseus blocked/PCMM path | **real CKKS/GPU, planned run**: real weights + fitted configs + plan; 160 executed bootstrap steps; 9 images match HF `block_out` to 0.34–0.76% rel L2 (0.023–0.166% vs `vision_ref`); single-process planned run, block 0 only | `results/vision_block0_gpu_results.json`, `vision_block0_plan.json`, `vision_block0_configs.json`, `vision_block0_fake_results.json` |
 | Vision blocks 0..7 (incl. full-attention block 7) | **fake twin + plan generated**: 8-layer fake forward vs `vision_ref` 1.7e-4 rel L2; 1991 bootstraps planned; planned GPU compile blocked at block_1 entry degree mismatch | `results/vision_l8_fake_results.json`, `vision_l8_configs.json`, `vision_l8_plan_notes.txt` |
+| All 32 vision blocks: calibration capture | **done** (24 images, 342 s; manifest `results/vision_l32_capture_manifest.json`) | per-block stats |
+| 32-block norm/SiLU/softmax config fit | **blocks 0..16 fit; block 17 degrades (SiLU gmax 87, err 2e-3); block 18 fails** (norm dynamic range [1.9e-7,0.153], deg31 cannot meet 2e-4) | `results/vision_l32_fit_probe.json` |
 | 32-block vision tower / merger / decoder / LM head / full-vocab first token | **not reached** | blockers in §7 |
 
 The farthest continuous ciphertext chain is: **official image preprocessing →
@@ -357,6 +359,23 @@ matched HF `block_out` to 0.33–0.76% on the CPU fake twin
   envelope without a placed/hinted refresh.  No 8-block GPU result is claimed;
   see `results/vision_l8_plan_notes.txt` for the diagnosis and next steps.
 
+### All-32-block capture and deep-block outlier finding (round 8)
+
+- Captured per-layer calibration stats for **all 32 blocks** (`capture_layers.py
+  --layers 32`, 24 images, 342 s; manifest
+  `results/vision_l32_capture_manifest.json`).
+- Fitting blocks 0..16 works with the same Chebyshev configs as block 0
+  (block 7/15 full-attention T=256; norm err 6e-6..1e-5; SiLU gmax 4.2..15.1).
+- **Block 17** needs relaxed norm targets (1.9e-5/4.8e-5) and has **SiLU
+  gmax 87.0** (fit err 2.0e-3); **block 18** fails: no degree-31 Chebyshev norm
+  chain meets 2e-4 on normalized range [1.9e-7, 0.153].
+- Cause: genuine deep-block outlier tokens/channels. `gate_absmax_17` reaches
+  92.5 (`gradient_202`), 87.0 (`color_blocks_101`); block-18 `norm1_in` mean
+  square spans 0.55..112466, absmax 11648. A single per-block range does not
+  cover this; per-token/per-channel range handling (or clipping/normalization)
+  is needed before 32-block configs/plans. No 32-layer config file was written
+  and no 32-block CKKS run exists.
+
 ## 5 · Security parameters and boundary
 
 This work uses the upstream Perseus `n32` chain at commit
@@ -520,9 +539,11 @@ encrypted input (~30–58 s per image).
    verified plaintext reference; all 390 `visual.*` tensors are cached).
    Block 0 is calibrated/planned/run in CKKS; blocks 0..7 are captured, fitted
    and fake-validated, with an 8-block plan; the 8-block planned GPU compile is
-   blocked at the block0→block1 entry-degree mismatch.  Blocks 8..31 need
-   per-layer config fits (full-attention blocks 15/23/31 T=256), plans, then
-   merger (regular + 2×2 merge) and image-row handoff.
+   blocked at the block0→block1 entry-degree mismatch.  All 32 blocks are now
+   captured; naive per-block config fitting works for 0..16 but hits deep-block
+   outliers at 17/18 (SiLU |x| ~92, RMS dynamic range ~2e5), so outlier-aware
+   range handling is needed before 32-block configs/plans; merger and
+   image-row handoff follow.
 3. **64-layer language prefill + LM head + all 152064 logits.**  The full
    checkpoint is 66.9 GB and does not fit the 50 GB data disk; a complete run
    would also need PCMM/streaming weights, 64 decoder layers and a full-vocab

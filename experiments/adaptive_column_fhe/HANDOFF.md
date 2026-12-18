@@ -109,6 +109,13 @@ disk).  Old instance data was not present.
     not just the block0 exit.  Removing PCMM calib/shift0 or passing full
     capture env did not help; BTS_OUT_DEG=2 breaks block0.  Block7 also had
     52 vars predicted past the envelope.  No 8-block GPU result.
+13. Captured calibration stats for **all 32 vision blocks** (342 s) and probed
+    config fitting.  Blocks 0..16 fit as before; block 17 needs relaxed norm
+    targets (1.9e-5/4.8e-5) and has SiLU gmax 87.0 (fit err 2e-3); block 18
+    fails (norm dynamic range [1.9e-7,0.153], deg31 cannot meet 2e-4).
+    Deep-block outliers are real (gate_absmax_17 92.5; block18 norm1 ms
+    0.55..112466, absmax 11648).  No 32-layer config file; no 32-block CKKS
+    run.  See `results/vision_l32_fit_probe.json`.
 
 ## 3 · Stage table (trusted state)
 
@@ -144,6 +151,10 @@ disk).  Old instance data was not present.
   bootstrap steps), matching HF `block_out` to 0.34–0.76% rel L2 on 9 images
   (single-process planned run; block 0 only).  The CPU fake twin gave the same
   accuracy range before planning.
+- **32-block blocker:** deep-block outliers (block 17 SiLU gmax 87–92; block 18
+  RMS range ~2e5) exceed the single per-block Chebyshev range; need
+  per-token/per-channel scaling or clipping/split range.  Also the 8-block
+  planner/runtime `v_22` degree mismatch above.
 - **Column-packed chain blocker:** window softmax (64-token windows), then AV,
   output projection and first residual; window permutation, 2-D RoPE and QKᵀ
   are done.  For the **same block 0**, the alternate blocked/PCMM path now has
@@ -330,14 +341,15 @@ export CUDA_VISIBLE_DEVICES=0
 
 ## 8 · Unfinished / next steps in priority order
 
-1. Fix the 8-block plan entry consistency: block0 plan exits at deg 1 while
-   block1's plan assumes deg 2 (`plan_deg_error v_22`); align entries in the
-   planner/recipe (or re-plan), then run planned GPU 8 blocks.  Then extend to
-   blocks 8..31 (blocks 15/23/31 full attention T=256), merger + image-row
-   handoff, decoder and LM head.  Real-CKKS block 0 already matches HF block_out
-   at 0.34–0.76% with 160 bootstraps.  Independently, the column-packed chain
-   still needs planned/bootstrap softmax+AV; the level/bootstrap and
-   row-max/reciprocal circuit are open.
+1. Fix the 8-block plan entry consistency: block1's plan pins early node
+   `v_22` at deg 2 while the runtime shadow gives deg 1; re-planning with
+   FIRST_ENTRY_DEG=1, PCMM shift 0, full capture env, BTS_OUT_DEG=2 and a
+   sequential `prepare` did not fix it (see `vision_l8_plan_notes.txt`).  In
+   parallel, make deep-block config fitting outlier-aware (blocks 17..31) and
+   then plan; merger + image-row handoff, decoder and LM head follow.  Real-CKKS
+   block 0 already matches HF block_out at 0.34–0.76% with 160 bootstraps.
+   Independently, the column-packed chain still needs planned/bootstrap
+   softmax+AV; the level/bootstrap and row-max/reciprocal circuit are open.
 2. Full 32-block vision tower + merger (plaintext reference and all visual
    weights ready); needs block-0 attention and per-block calibration.  The
    blocked/PCMM scaffold now runs fake structure capture for 1/8 blocks but
