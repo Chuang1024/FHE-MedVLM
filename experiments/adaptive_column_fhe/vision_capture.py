@@ -176,7 +176,9 @@ def load_vision_tower(weights_dir: Path, layers: int):
     if layers == 1:
         vision.blocks = torch.nn.ModuleList([vision.blocks[0]])
     elif layers != 32:
-        raise ValueError("layers must be 1 or 32")
+        if not (1 < layers < 32):
+            raise ValueError("layers must be in 1..32")
+        vision.blocks = torch.nn.ModuleList(list(vision.blocks[:layers]))
     vision = vision.to(device="cuda", dtype=torch.bfloat16).eval()
     return vision, cfg, list(names)
 

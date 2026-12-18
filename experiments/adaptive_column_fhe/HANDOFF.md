@@ -94,6 +94,17 @@ disk).  Old instance data was not present.
     Compile ~11 s, session ~18 s (keygen ~12), planned run 5.4–5.5 s/image;
     153 rotation keys, total memory 46.13 GB.  Caveats: single-process planned
     run, block 0 only.
+12. Extended to **blocks 0..7**: captured per-layer calibration stats
+    (`capture_layers.py`, 24 images, 83.7 s), fitted norm/SiLU/softmax configs
+    per block (`fit_vision_layers.py`; block 7 full attention T=256),
+    fake-validated 8 blocks with real weights (386.3 s; hidden vs `vision_ref`
+    rel 1.72e-4, max abs 0.00708) and recorded PCMM calib
+    (`results/pcmm_calib_l8.json`).  `make_plan.sh` produced an 8-block plan
+    (1991 bootstraps; placements [158,194,174,190,192,160,144,230]; exits
+    level 28, degrees [1,2,2,2,2,2,2,2]).  **Planned 8-block GPU compile
+    failed at block_1**: `[plan_deg_error] v_22 expected deg 2 actual 1`
+    (block0 exit deg 1 vs block1 assumed deg 2); block7 also had 52 vars
+    predicted past the envelope.  No 8-block GPU result.
 
 ## 3 · Stage table (trusted state)
 
@@ -109,6 +120,7 @@ disk).  Old instance data was not present.
 | Image → … → RoPE → QKᵀ window scores | **verified** real CKKS on validation/test; full 64×64 per-window scores, 16 head packs at level 42; stops before softmax | `block0_qk.py`; `results/summary.json` `block0_qk`; `softmax_probe.txt` | `bash experiments/adaptive_column_fhe/run_block0_qk.sh` |
 | Pure-column zero-rotation | **verified** real CKKS | `pure_column.py`; `pure_column.json` | `bash experiments/adaptive_column_fhe/run_pure_column.sh` |
 | Full block 0 (attention+FFN+residual), blocked/PCMM path | **real CKKS/GPU planned run verified**: 9 images 0.34–0.76% vs HF block_out; 160 bootstraps; single-process, block0 only | `vision_block0_gpu_results.json`, `vision_block0_plan.json`, `vision_block0_configs.json` | extend to blocks 1..31 / merger / decoder |
+| Vision blocks 0..7 | **fake twin 1.72e-4 vs vision_ref; plan generated (1991 bootstraps); planned GPU compile blocked at block_1 entry deg** | `vision_l8_fake_results.json`, `vision_l8_plan_notes.txt` | fix entry-degree propagation, re-plan/run |
 | Column-packed full block 0 in real CKKS | **not implemented** (column chain stops at QKᵀ scores) | `HANDOFF` §4 | planned/bootstrap softmax+AV |
 | 32-block vision tower / merger | not reached (plaintext reference exists) | `route_a/qwen25vl/vision_ref.py`; all `visual.*` cached | see §4 |
 | Decoder prefill / LM head / full-vocab first token | **not reached** | — | see §4 |
@@ -223,6 +235,12 @@ disk).  Old instance data was not present.
   agrees (scores vs exact 1.161e-5, vs native 2.585e-3; wall 82.6 s).
   Holdout2: scores vs exact 2.02e-5 (max abs 1.60e-3), vs native 2.998e-3;
   158.5 s wall, 22.0–23.5 s/image.
+- Blocks 0..7 (`results/vision_l8_fake_results.json`): per-layer config fit
+  (norm max err 6–9e-6; SiLU gmax 4.19–9.13; softmax T=64 except block7 T=256),
+  fake 8-block forward with real weights 386.3 s, hidden vs vision_ref
+  max_abs 0.00708 / rel 1.72e-4; plan 1991 bootstraps, exits level 28 deg
+  [1,2,2,2,2,2,2,2]; planned GPU compile fails at block_1
+  `plan_deg_error v_22 expected deg 2 actual 1`.
 - Blocked/PCMM **real CKKS/GPU full block 0** (`results/vision_block0_gpu_results.json`,
   plan `results/vision_block0_plan.json`): 9 images, rel L2 vs HF block_out:
   color_blocks_200 0.00357; test geometry_300 0.00344, random_rgb_301 0.00341,
@@ -308,12 +326,14 @@ export CUDA_VISIBLE_DEVICES=0
 
 ## 8 · Unfinished / next steps in priority order
 
-1. Extend the calibrated blocked/PCMM path from block 0 to blocks 1..31
-   (per-layer config fits; full-attention blocks 7/15/23/31 need T=256 softmax;
-   plan per block), then merger + image-row handoff, then decoder.  Real-CKKS
-   block 0 already matches HF block_out at 0.34–0.76% with 160 bootstraps.
-   Independently, the column-packed chain still needs planned/bootstrap
-   softmax+AV; the level/bootstrap and row-max/reciprocal circuit are open.
+1. Fix the 8-block plan entry consistency: block0 plan exits at deg 1 while
+   block1's plan assumes deg 2 (`plan_deg_error v_22`); align entries in the
+   planner/recipe (or re-plan), then run planned GPU 8 blocks.  Then extend to
+   blocks 8..31 (blocks 15/23/31 full attention T=256), merger + image-row
+   handoff, decoder and LM head.  Real-CKKS block 0 already matches HF block_out
+   at 0.34–0.76% with 160 bootstraps.  Independently, the column-packed chain
+   still needs planned/bootstrap softmax+AV; the level/bootstrap and
+   row-max/reciprocal circuit are open.
 2. Full 32-block vision tower + merger (plaintext reference and all visual
    weights ready); needs block-0 attention and per-block calibration.  The
    blocked/PCMM scaffold now runs fake structure capture for 1/8 blocks but

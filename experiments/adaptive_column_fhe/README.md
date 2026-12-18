@@ -22,6 +22,7 @@ baseline was re-validated on the new machine (see [Baseline](#baseline)).
 | Encrypted image → block 0 | **partial**: official pixel_values → patch embed → server-side window permutation → norm1 → QKV → 2-D RoPE → **QKᵀ window scores**; stops before window softmax/AV/proj/residual | `block0_partial.py`, `block0_rope.py`, `block0_qk.py` |
 | Pure-column zero-rotation control | **done** with real CKKS; `[1,3,7,9]×5 + [2,4,8,10]×6 = [17,39,83,105]` | `pure_column.py` |
 | Full block 0 (attention+FFN+residual), Perseus blocked/PCMM path | **real CKKS/GPU, planned run**: real weights + fitted configs + plan; 160 executed bootstrap steps; 9 images match HF `block_out` to 0.34–0.76% rel L2 (0.023–0.166% vs `vision_ref`); single-process planned run, block 0 only | `results/vision_block0_gpu_results.json`, `vision_block0_plan.json`, `vision_block0_configs.json`, `vision_block0_fake_results.json` |
+| Vision blocks 0..7 (incl. full-attention block 7) | **fake twin + plan generated**: 8-layer fake forward vs `vision_ref` 1.7e-4 rel L2; 1991 bootstraps planned; planned GPU compile blocked at block_1 entry degree mismatch | `results/vision_l8_fake_results.json`, `vision_l8_configs.json`, `vision_l8_plan_notes.txt` |
 | 32-block vision tower / merger / decoder / LM head / full-vocab first token | **not reached** | blockers in §7 |
 
 The farthest continuous ciphertext chain is: **official image preprocessing →
@@ -331,6 +332,26 @@ covers **block 0 only**.  Before this planned run, the same configs/weights
 matched HF `block_out` to 0.33–0.76% on the CPU fake twin
 (`results/vision_block0_fake_results.json`).
 
+### Blocks 0..7 extension (round 6)
+
+- Captured per-layer calibration stats for blocks 0..7 (`capture_layers.py`, 24
+  images, 83.7 s) and fitted norm/SiLU/softmax configs per block
+  (`fit_vision_layers.py`): window blocks T=64, full-attention block 7 T=256
+  (clip [-34.36, 43.80]); `results/vision_l8_configs.json`.
+- Real weights + fitted configs, CPU fake twin, 8 blocks (including full-attn
+  block 7): 386.3 s, 512 rotation keys;
+  hidden vs `vision_ref` **max abs 0.00708, rel L2 1.72e-4** (|ref|max 41.2).
+  PCMM calib for all 8 blocks in `results/pcmm_calib_l8.json`.
+- `make_plan.sh` produced 8 block plans: 1991 bootstraps total; placements
+  [158,194,174,190,192,160,144,230]; exits level 28, exit degrees
+  [1,2,2,2,2,2,2,2].
+- **Planned 8-block GPU compile failed** at block_1:
+  `[plan_deg_error] v_22 expected deg 2 actual 1` — block_0 plan exits at
+  level 28 / deg 1 while block_1's plan assumes entry deg 2.  Also `make_plan`
+  warned that block 7 has 52 variables predicted past the envelope without a
+  placed/hinted refresh.  No 8-block GPU result is claimed; the fix is to
+  align block-plan entry degrees (planner/recipe) or re-plan.
+
 ## 5 · Security parameters and boundary
 
 This work uses the upstream Perseus `n32` chain at commit
@@ -482,17 +503,21 @@ encrypted input (~30–58 s per image).
      `block_out` on 8 test/holdout images.  This is CPU fake arithmetic, not
      CKKS/GPU; plan compile + planned bootstrap remain.  The 8-block structural
      capture (including full-attention block 7) also succeeds.
-   Real-CKKS full block 0 on the blocked/PCMM path is now done (planned GPU
-   run, 160 bootstraps, 0.34–0.76% vs HF).  Next: extend the config fitter and
-   plan to blocks 1..31 (full-attention blocks 7/15/23/31 need T=256 softmax
-   fits), add the merger and image-row handoff, then the decoder.  For the
+   Real-CKKS full block 0 on the blocked/PCMM path is done (planned GPU run,
+   160 bootstraps, 0.34–0.76% vs HF).  Blocks 0..7 are captured/fitted and
+   fake-validated, and an 8-block plan exists (1991 bootstraps), but planned
+   GPU compile currently fails at block_1's entry-degree assumption (block0
+   exit deg 1 vs block1 assumed deg 2).  Fix that entry-degree propagation,
+   then blocks 8..31, merger/image-row handoff and decoder.  For the
    column-packed chain, add a planned/bootstrap softmax+AV circuit if that
    research comparison is still needed.
 2. **32-block vision tower + merger** (`route_a/qwen25vl/vision_ref.py` is a
    verified plaintext reference; all 390 `visual.*` tensors are cached).
-   Block 0 is calibrated/planned/run in CKKS; blocks 1..31 need per-layer
-   config fits (full-attention blocks use T=256), plans and then the merger
-   (regular + 2×2 merge) and image-row handoff.
+   Block 0 is calibrated/planned/run in CKKS; blocks 0..7 are captured, fitted
+   and fake-validated, with an 8-block plan; the 8-block planned GPU compile is
+   blocked at the block0→block1 entry-degree mismatch.  Blocks 8..31 need
+   per-layer config fits (full-attention blocks 15/23/31 T=256), plans, then
+   merger (regular + 2×2 merge) and image-row handoff.
 3. **64-layer language prefill + LM head + all 152064 logits.**  The full
    checkpoint is 66.9 GB and does not fit the 50 GB data disk; a complete run
    would also need PCMM/streaming weights, 64 decoder layers and a full-vocab

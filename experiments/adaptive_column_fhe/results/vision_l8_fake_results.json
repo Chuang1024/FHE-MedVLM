@@ -1,0 +1,39 @@
+{
+ "schema": "adaptive_column_fhe.vision_l8_fake.v1",
+ "path": "QwenVisionPrefill (Perseus blocked/PCMM), CPU fake twin, 8 blocks (0..7, includes full-attention block 7)",
+ "status": "REAL WEIGHTS + per-layer fitted configs; FAKE TWIN arithmetic; no CKKS/GPU 8-block result yet",
+ "capture": {
+  "source": "runs/capture_layers_v1 (24 images, calibration 16/validation 4/test 4; per-layer norm inputs, gate max, sampled score rows)",
+  "layers": 8,
+  "rows_per_image": 1024,
+  "manifest": "results/vision_l8_capture_manifest.json"
+ },
+ "configs": {
+  "file": "results/vision_l8_configs.json",
+  "norm_err_block0_7": [[8.04e-6, 7.43e-6], [7.28e-6, 5.47e-6], [8.02e-6, 6.48e-6], [6.18e-6, 5.75e-6],
+                        [9.02e-6, 7.75e-6], [7.02e-6, 7.61e-6], [8.74e-6, 9.37e-6], [6.77e-6, 8.89e-6]],
+  "silu_gmax_block0_7": [9.125, 7.375, 6.188, 4.500, 6.875, 4.188, 5.469, 5.156],
+  "softmax_T": [64, 64, 64, 64, 64, 64, 64, 256],
+  "softmax_clip_block7": [-34.36, 43.80]
+ },
+ "pcmm_calib": "results/pcmm_calib_l8.json (emb, b0..b7 qkv/out/gate_up/down)",
+ "fake_run": {
+  "layers": 8,
+  "images": ["color_blocks_200"],
+  "rotation_keys": 512,
+  "wall_s": 386.3,
+  "hidden_vs_vision_ref": {"max_abs": 0.00708, "rel_l2": 0.000172, "ref_absmax": 41.2},
+  "note": "PCMM_CALIB pass; fake arithmetic only"
+ },
+ "plan": {
+  "command": "make_plan.sh qwen_vis_l8_fake qwen_vision_l8",
+  "blocks": 8,
+  "bootstraps": 1991,
+  "placements": [158, 194, 174, 190, 192, 160, 144, 230],
+  "exit_levels": [28, 28, 28, 28, 28, 28, 28, 28],
+  "exit_degs": [1, 2, 2, 2, 2, 2, 2, 2],
+  "planned_gpu_compile": "FAILED at block_1: [plan_deg_error] v_22 expected deg 2 actual 1 (block_0 exit is level 28 / deg 1; block_1 plan assumes entry deg 2). No 8-block GPU result.",
+  "plan_dir_on_server": "perseus/bootstrap_placements/qwen_vision_l8"
+ },
+ "next": "fix block-plan entry-degree consistency (block0 exit deg1 vs block1 assumed deg2) or re-plan with a recipe that aligns entries; then planned GPU 8 blocks, then blocks 8..31 + merger + decoder + full-vocab first token"
+}

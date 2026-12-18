@@ -1,6 +1,6 @@
 {
  "schema": "adaptive_column_fhe.public_summary.v1",
- "generated_utc": "2026-12-18T10:17:04Z",
+ "generated_utc": "2026-12-18T10:54:02Z",
  "model": "lingshu-medical-mllm/Lingshu-32B",
  "revision": "36b98277cacb60db86f34b75ce0540b1ea35183c",
  "question": "Describe the visible colors briefly.",
@@ -12044,6 +12044,131 @@
    "No claim of full vision tower or end-to-end first token."
   ]
  },
+ "vision_l8_fake": {
+  "schema": "adaptive_column_fhe.vision_l8_fake.v1",
+  "path": "QwenVisionPrefill (Perseus blocked/PCMM), CPU fake twin, 8 blocks (0..7, includes full-attention block 7)",
+  "status": "REAL WEIGHTS + per-layer fitted configs; FAKE TWIN arithmetic; no CKKS/GPU 8-block result yet",
+  "capture": {
+   "source": "runs/capture_layers_v1 (24 images, calibration 16/validation 4/test 4; per-layer norm inputs, gate max, sampled score rows)",
+   "layers": 8,
+   "rows_per_image": 1024,
+   "manifest": "results/vision_l8_capture_manifest.json"
+  },
+  "configs": {
+   "file": "results/vision_l8_configs.json",
+   "norm_err_block0_7": [
+    [
+     8.04e-06,
+     7.43e-06
+    ],
+    [
+     7.28e-06,
+     5.47e-06
+    ],
+    [
+     8.02e-06,
+     6.48e-06
+    ],
+    [
+     6.18e-06,
+     5.75e-06
+    ],
+    [
+     9.02e-06,
+     7.75e-06
+    ],
+    [
+     7.02e-06,
+     7.61e-06
+    ],
+    [
+     8.74e-06,
+     9.37e-06
+    ],
+    [
+     6.77e-06,
+     8.89e-06
+    ]
+   ],
+   "silu_gmax_block0_7": [
+    9.125,
+    7.375,
+    6.188,
+    4.5,
+    6.875,
+    4.188,
+    5.469,
+    5.156
+   ],
+   "softmax_T": [
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    64,
+    256
+   ],
+   "softmax_clip_block7": [
+    -34.36,
+    43.8
+   ]
+  },
+  "pcmm_calib": "results/pcmm_calib_l8.json (emb, b0..b7 qkv/out/gate_up/down)",
+  "fake_run": {
+   "layers": 8,
+   "images": [
+    "color_blocks_200"
+   ],
+   "rotation_keys": 512,
+   "wall_s": 386.3,
+   "hidden_vs_vision_ref": {
+    "max_abs": 0.00708,
+    "rel_l2": 0.000172,
+    "ref_absmax": 41.2
+   },
+   "note": "PCMM_CALIB pass; fake arithmetic only"
+  },
+  "plan": {
+   "command": "make_plan.sh qwen_vis_l8_fake qwen_vision_l8",
+   "blocks": 8,
+   "bootstraps": 1991,
+   "placements": [
+    158,
+    194,
+    174,
+    190,
+    192,
+    160,
+    144,
+    230
+   ],
+   "exit_levels": [
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28,
+    28
+   ],
+   "exit_degs": [
+    1,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "planned_gpu_compile": "FAILED at block_1: [plan_deg_error] v_22 expected deg 2 actual 1 (block_0 exit is level 28 / deg 1; block_1 plan assumes entry deg 2). No 8-block GPU result.",
+   "plan_dir_on_server": "perseus/bootstrap_placements/qwen_vision_l8"
+  },
+  "next": "fix block-plan entry-degree consistency (block0 exit deg1 vs block1 assumed deg2) or re-plan with a recipe that aligns entries; then planned GPU 8 blocks, then blocks 8..31 + merger + decoder + full-vocab first token"
+ },
  "attention_level_probe": {
   "norm1_d44_newton1": {
    "levels": {
@@ -13359,6 +13484,7 @@
  "limitations": [
   "The column-packed chain still stops at encrypted QK^T window scores; full block 0 attention+FFN is not implemented in that layout.",
   "The alternate Perseus blocked/PCMM path now runs a REAL CKKS/GPU full block-0 (window attention+FFN+residual) planned run with real weights, fitted configs and 160 executed bootstrap steps: 9 images match HF block_out to 0.34-0.76% rel L2 (0.023-0.166% vs vision_ref). This is a single-process planned run (Perseus example style, not the two-process functional isolation), block 0 only; blocks 1..31, merger, decoder, LM head and full-vocab first token are not run.",
+  "Blocks 0..7 were captured, fitted (including full-attention block 7 at T=256; CPU fake full 8-block forward matches vision_ref at 1.7e-4 rel L2) and planned (1991 bootstraps), but the 8-block planned GPU compile fails at block_1 with [plan_deg_error] v_22 expected deg 2 actual 1 because block_0 exits at deg 1 while block_1's plan assumes deg 2. No 8-block GPU result is claimed.",
   "The 32-block vision tower, merger, 64-layer language prefill, LM head and full-vocabulary first token are not reached.",
   "QK^T is complete in ciphertext using 148 rotation keys and the d32 norm1 plan: score packs leave at level 42 (norm1 32, QKV 36, Q/K/V 38, QK 40, mask/accumulate 42), leaving only 2 levels before level_limit=44. The eager Perseus session has no bootstrap routes (reactive refresh raises; debug_refresh is prohibited plaintext refresh), so softmax cannot be appended in this harness.",
   "Shallower norm1 plans were probed: degree 32/28/24 + one Newton all end at norm1 level 32, QKV 36, Q/K/V out level 38 (saving only 2 levels vs degree 44); Q/K/V vs exact rises to 6e-6/3e-5/1.4e-4 respectively, still far below the BF16 floor.",

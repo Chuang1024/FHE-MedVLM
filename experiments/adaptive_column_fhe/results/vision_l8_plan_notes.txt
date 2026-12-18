@@ -1,0 +1,47 @@
+Vision blocks 0..7: capture, config fit, fake validation and plan attempt
+======================================================================
+
+1. Per-layer calibration capture (ref venv):
+   python -m experiments.adaptive_column_fhe.capture_layers \
+     --weights weights --out runs/capture_layers_v1 --layers 8
+   -> 24 images (16 calibration / 4 validation / 4 test), 8 blocks; per-layer
+      norm inputs, gate max, 1024 sampled score rows/image/window or fullatt.
+      83.7 s; 272 MB npz; manifest in results/vision_l8_capture_manifest.json.
+
+2. Fit configs for blocks 0..7 (Perseus venv, calibration only):
+   python experiments/adaptive_column_fhe/scripts/fit_vision_layers.py \
+     --capture runs/capture_layers_v1 --out plans/vision_l8_configs.json --layers 8
+   -> block 0..6 window softmax T=64; block 7 full-attention T=256 (clip
+      [-34.36, 43.80], d1/d2=4/8).  Configs in results/vision_l8_configs.json.
+
+3. Fake capture (real weights + fitted configs + PCMM calib recording):
+   PF_PCMM_CALIB=plans/pcmm_calib_l8.json \
+   python -m route_a.qwen25vl.run_vision --fake --capture runs/qwen_vis_l8_fake \
+     --layers 8 --checkpoint weights --configs plans/vision_l8_configs.json \
+     --patch-rows runs/patch_rows_color_blocks_200.npy --check
+   -> 8 blocks, 386.3 s, 512 rotation keys;
+      hidden vs vision_ref: max_abs 0.00708, rel_l2 0.000172 (|ref|max 41.2);
+      PCMM calib recorded: results/pcmm_calib_l8.json.
+
+4. Plan:
+   CUDA_VISIBLE_DEVICES="" bash python/perseus/examples/gpt2/make_plan.sh \
+     /abs/path/runs/qwen_vis_l8_fake qwen_vision_l8
+   -> 8 blocks, 1991 bootstraps total; placements [158,194,174,190,192,160,144,230];
+      exits level 28 for all; exit degrees [1,2,2,2,2,2,2,2].
+   Copy plans/pcmm_calib_l8.json -> bootstrap_placements/qwen_vision_l8/pcmm_calib.json.
+
+5. Planned GPU compile attempt (8 blocks):
+   python -m route_a.qwen25vl.run_vision --plan bootstrap_placements/qwen_vision_l8 \
+     --layers 8 --checkpoint weights --configs plans/vision_l8_configs.json \
+     --patch-rows ... --work-dir ...
+   -> FAILED at block_1:
+      RuntimeError: compile ... block_1: [plan_deg_error] v_22 expected deg 2 actual 1
+   (block_0 plan exits at (level 28, deg 1); block_1 plan assumes entry deg 2.)
+   Also note: make_plan printed for block_7: 52 vars predicted past envelope with
+   no placed/hinted refresh (possible bts_depth_error at run time); consider
+   lowering --max-level or using the ViT PLAN_CMD recipe knobs.
+   No 8-block GPU result is claimed.
+
+6. Next: reconcile block plan entry degrees (block0 exit deg 1 vs block1 assumed
+   deg 2), e.g. fix the planner/recipe or propagate actual exits; then run
+   planned GPU 8 blocks; then blocks 8..31, merger, decoder, full-vocab first token.
