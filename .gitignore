@@ -12,3 +12,9 @@ __pycache__/
 *.npy
 route_a/.cache/
 ISBI2016_ISIC_*.zip
+
+# MedVeil-I2T private outputs
+experiments/perseus_vit_gpt2/private/
+experiments/perseus_vit_gpt2/runs/
+experiments/perseus_vit_gpt2/results/private/
+

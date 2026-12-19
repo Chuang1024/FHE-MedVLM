@@ -1,0 +1,93 @@
+{
+ "schema": "medveil-vitgpt2-checkpoint/v1",
+ "repo": "nlpconnect/vit-gpt2-image-captioning",
+ "revision": "dc68f91c06a1ba6f15268e5b9c13ae7a7c514084",
+ "model_dir": "weights/hf_vit_gpt2_dc68f91",
+ "torch": "2.16.0+cpu",
+ "pytorch_model_bin": {
+  "file": "pytorch_model.bin",
+  "bytes": 982141993,
+  "sha256": "2605a69b760d0b218c3b5d2069ba070d28f279a16ce4bc87bf019b75a91553e6",
+  "expected_sha256": "2605a69b760d0b218c3b5d2069ba070d28f279a16ce4bc87bf019b75a91553e6",
+  "sha256_verified": true,
+  "bytes_verified": true
+ },
+ "model_safetensors": {
+  "file": "model.safetensors",
+  "bytes": 1136397016,
+  "sha256": "def53b3ba4e57333463ef83e581fbf94aadcec818bec4373b9db39d5babd6ea8",
+  "expected_sha256_from_weights_meta": "def53b3ba4e57333463ef83e581fbf94aadcec818bec4373b9db39d5babd6ea8",
+  "sha256_verified": true,
+  "converted_here": false,
+  "weights_meta": {
+   "repo": "nlpconnect/vit-gpt2-image-captioning",
+   "revision": "dc68f91c06a1ba6f15268e5b9c13ae7a7c514084",
+   "source": "pytorch_model.bin",
+   "bin_sha256": "2605a69b760d0b218c3b5d2069ba070d28f279a16ce4bc87bf019b75a91553e6",
+   "bin_bytes": 982141993,
+   "tied_lm_head": true,
+   "n_tensors": 493,
+   "safetensors_bytes": 1136397016,
+   "safetensors_sha256": "def53b3ba4e57333463ef83e581fbf94aadcec818bec4373b9db39d5babd6ea8"
+  }
+ },
+ "lm_head_tie": {
+  "lm_head_key": "decoder.lm_head.weight",
+  "wte_key": "decoder.transformer.wte.weight",
+  "lm_head_shape": [
+   50257,
+   768
+  ],
+  "wte_shape": [
+   50257,
+   768
+  ],
+  "bitwise_equal": true,
+  "max_abs": 0.0,
+  "note": "GPT-2 ties lm_head.weight to wte.weight; the safetensors copy stores lm_head as a clone because safetensors refuses shared-storage aliases",
+  "bin_bitwise_equal": true,
+  "bin_shared_storage": true
+ },
+ "n_tensors": 493,
+ "total_params": 302959128,
+ "selected_shapes": {
+  "decoder.lm_head.weight": [
+   50257,
+   768
+  ],
+  "decoder.transformer.wpe.weight": [
+   1024,
+   768
+  ],
+  "decoder.transformer.wte.weight": [
+   50257,
+   768
+  ],
+  "encoder.embeddings.patch_embeddings.projection.weight": [
+   768,
+   3,
+   16,
+   16
+  ],
+  "encoder.embeddings.position_embeddings": [
+   1,
+   197,
+   768
+  ]
+ },
+ "top_level_prefixes": [
+  "decoder",
+  "encoder"
+ ],
+ "dtypes": [
+  "F32",
+  "U8"
+ ],
+ "bin_vs_safetensors": {
+  "keys_missing_either_side": [],
+  "tensors_not_bitwise_equal": [],
+  "bitwise_equal": true,
+  "seconds": 0.31
+ },
+ "verified": true
+}

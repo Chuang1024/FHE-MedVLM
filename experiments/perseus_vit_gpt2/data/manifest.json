@@ -1,0 +1,2033 @@
+{
+ "schema": "medveil-vitgpt2-images/v1",
+ "frozen_at": "2026-12-19",
+ "description": "Frozen 32 calibration / 8 validation / 8 test natural images for MedVeil-I2T reference and calibration.",
+ "selection": {
+  "method": "per-pool sorted candidates shuffled with random.Random(SEED_PREFIX + pool); slots assigned in frozen order",
+  "seed_prefix": "medveil-vitgpt2-images/v1/",
+  "clean_coco_rule": "target COCO category present, no other target category present, target boxes cover >= 4% of the image",
+  "visual_review_rejects": {
+   "coco-val2017-mini500:images/val2017/000000016228.jpg": "horse carriage scene, train not recognisable",
+   "coco-val2017-mini500:images/val2017/000000014831.jpg": "extreme close-up of fur, cat not recognisable",
+   "coco-val2017-mini500:images/val2017/000000014007.jpg": "cat barely visible on top of a refrigerator",
+   "coco-val2017-mini500:images/val2017/000000050679.jpg": "orange in foreground dominates, cars tiny",
+   "coco-val2017-mini500:images/val2017/000000033854.jpg": "street scene with rickshaw and bus, car not clear",
+   "coco-val2017-mini500:images/val2017/000000054593.jpg": "baseball game, cars only in background",
+   "coco-val2017-mini500:images/val2017/000000017207.jpg": "rear of a bus, car not clear",
+   "coco-val2017-mini500:images/val2017/000000040083.jpg": "street vendor cart, car not clear",
+   "coco-val2017-mini500:images/val2017/000000026926.jpg": "fire hydrant dominates, car in background",
+   "coco-val2017-mini500:images/val2017/000000034417.jpg": "bakery display case, donut not identifiable",
+   "coco-val2017-mini500:images/val2017/000000024567.jpg": "person holding a tray, hot dogs not prominent",
+   "coco-val2017-mini500:images/val2017/000000020992.jpg": "person eating, hot dog partly hidden",
+   "coco-val2017-mini500:images/val2017/000000019402.jpg": "person in a hood eating, pizza not prominent",
+   "places365-val:images/mountain/Places365_val_00026812.jpg": "golf course, mountain not visible",
+   "places365-val:images/mountain/Places365_val_00030604.jpg": "forest stream, mountain not visible",
+   "places365-val:images/beach/Places365_val_00030712.jpg": "harbour with lighthouse, no beach",
+   "places365-val:images/beach/Places365_val_00027201.jpg": "sunset sky over sea, beach not visible",
+   "places365-val:images/beach/Places365_val_00000331.jpg": "rocky shore, beach not visible",
+   "places365-val:images/restaurant/Places365_val_00007535.jpg": "night market crowd, no restaurant interior"
+  },
+  "visual_review_note": "candidate pools were reviewed as contact sheets; weak/misleading images were rejected before the seeded shuffle (rejections and reasons recorded above)"
+ },
+ "counts": {
+  "calibration": 32,
+  "validation": 8,
+  "test": 8
+ },
+ "content_tags": {
+  "dog": 6,
+  "cat": 6,
+  "car": 5,
+  "airplane": 4,
+  "train": 4,
+  "food": 6,
+  "building": 5,
+  "mountain": 4,
+  "beach": 4,
+  "indoor": 4
+ },
+ "splits": {
+  "calibration": [
+   "coco_dog_000000022192",
+   "coco_dog_000000030494",
+   "coco_dog_000000049269",
+   "coco_dog_000000029393",
+   "coco_cat_000000001675",
+   "coco_cat_000000025560",
+   "coco_cat_000000049810",
+   "coco_cat_000000047121",
+   "coco_car_000000017627",
+   "coco_car_000000054967",
+   "coco_car_000000001532",
+   "coco_car_000000055150",
+   "coco_airplane_000000013348",
+   "coco_airplane_000000022396",
+   "coco_airplane_000000005477",
+   "coco_train_000000042178",
+   "coco_train_000000050165",
+   "coco_train_000000049060",
+   "coco_food_000000047112",
+   "coco_food_000000018575",
+   "coco_food_000000054605",
+   "coco_food_000000002587",
+   "places_building_house_Places365_val_00032725",
+   "places_building_apartment_building-outdoor_Places365_val_00006871",
+   "places_building_office_building_Places365_val_00021172",
+   "places_mountain_mountain_Places365_val_00021426",
+   "places_mountain_mountain_Places365_val_00009166",
+   "places_mountain_mountain_Places365_val_00024688",
+   "places_beach_beach_Places365_val_00035416",
+   "places_beach_beach_Places365_val_00027464",
+   "places_indoor_living_room_Places365_val_00023558",
+   "places_indoor_kitchen_Places365_val_00011151"
+  ],
+  "validation": [
+   "coco_dog_000000053529",
+   "coco_cat_000000039769",
+   "coco_airplane_000000052017",
+   "coco_food_000000029675",
+   "places_building_apartment_building-outdoor_Places365_val_00015477",
+   "places_mountain_mountain_Places365_val_00019131",
+   "places_beach_beach_Places365_val_00014416",
+   "places_indoor_restaurant_Places365_val_00009792"
+  ],
+  "test": [
+   "coco_dog_000000052891",
+   "coco_cat_000000051008",
+   "coco_car_000000009891",
+   "coco_train_000000039670",
+   "coco_food_000000027696",
+   "places_building_house_Places365_val_00013291",
+   "places_beach_beach_Places365_val_00030715",
+   "places_indoor_bedroom_Places365_val_00020849"
+  ]
+ },
+ "sources": {
+  "coco-val2017-mini500": {
+   "repo": "LibreYOLO/coco-val2017-mini500",
+   "revision": "6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88",
+   "hf_url": "https://huggingface.co/datasets/LibreYOLO/coco-val2017-mini500",
+   "mirror_url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500",
+   "declared_license": "cc-by-4.0",
+   "origin": "COCO val2017 (Lin et al., ECCV 2014); annotations CC BY 4.0, each image keeps its Flickr license (recorded per image)",
+   "image_root": "images/val2017",
+   "annotations_file": "annotations/instances_val2017_mini500.json",
+   "annotations_sha256": "31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56",
+   "manifest_sha256": "74bea76eee276928bb1fb2f3b30e6a6e2760124a1de4931727b50080ccf81951"
+  },
+  "places365-val": {
+   "repo": "rumenguin/places365-val",
+   "revision": "9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7",
+   "hf_url": "https://huggingface.co/datasets/rumenguin/places365-val",
+   "mirror_url": "https://hf-mirror.com/datasets/rumenguin/places365-val",
+   "declared_license": "mit (HF dataset card); upstream Places365 terms: non-commercial research/educational use",
+   "origin": "Places365 validation set (Zhou et al., TPAMI 2017), 256x256 JPEG, 100 images per class; re-hosted on the HF Hub",
+   "image_root": "images",
+   "listing_sha256": "ca95dc3f44b2f6155a0c155793d83f8d7b3018bd11f55fbe872f39d04e1a5b2d",
+   "class_dirs": [
+    "house",
+    "apartment_building-outdoor",
+    "office_building",
+    "mountain",
+    "beach",
+    "living_room",
+    "kitchen",
+    "restaurant",
+    "bedroom"
+   ]
+  }
+ },
+ "images": [
+  {
+   "id": "coco_dog_000000022192",
+   "split": "calibration",
+   "content_tag": "dog",
+   "content_subtag": "dog",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000022192.jpg",
+   "path": "calibration/coco_dog_000000022192.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000022192.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000022192.jpg",
+   "flickr_url": "http://farm1.staticflickr.com/164/439871525_8e3758952b_z.jpg",
+   "width": 640,
+   "height": 426,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "bed",
+     "dog",
+     "handbag"
+    ],
+    "target_category": "dog",
+    "target_bboxes_xywh": [
+     [
+      71.57,
+      120.67,
+      144.02,
+      255.26
+     ]
+    ],
+    "target_area_frac": 0.1348
+   },
+   "bytes": 85774,
+   "sha256": "3e9ffc06c76b3b856c1f6911aaeefac685ebe80a3bbd72d4d3c6254825ab159b"
+  },
+  {
+   "id": "coco_dog_000000030494",
+   "split": "calibration",
+   "content_tag": "dog",
+   "content_subtag": "dog",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000030494.jpg",
+   "path": "calibration/coco_dog_000000030494.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000030494.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000030494.jpg",
+   "flickr_url": "http://farm4.staticflickr.com/3447/3263301518_8a9fb1c293_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "dog",
+     "frisbee"
+    ],
+    "target_category": "dog",
+    "target_bboxes_xywh": [
+     [
+      106.67,
+      29.09,
+      179.39,
+      192.97
+     ]
+    ],
+    "target_area_frac": 0.1127
+   },
+   "bytes": 210843,
+   "sha256": "eabc12936cefe60de3cc9cf4bdb49fbb0f9435f188ec54dfb067f597b51c0c3f"
+  },
+  {
+   "id": "coco_dog_000000049269",
+   "split": "calibration",
+   "content_tag": "dog",
+   "content_subtag": "dog",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000049269.jpg",
+   "path": "calibration/coco_dog_000000049269.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000049269.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000049269.jpg",
+   "flickr_url": "http://farm4.staticflickr.com/3221/2452733878_1dc9c4ee0b_z.jpg",
+   "width": 431,
+   "height": 640,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "dog",
+     "horse"
+    ],
+    "target_category": "dog",
+    "target_bboxes_xywh": [
+     [
+      6.48,
+      315.47,
+      269.47,
+      317.4
+     ]
+    ],
+    "target_area_frac": 0.3101
+   },
+   "bytes": 117651,
+   "sha256": "2fb0ce55959869151baba2d1197fb786615539d9184ea880983f7f6c4908e822"
+  },
+  {
+   "id": "coco_dog_000000029393",
+   "split": "calibration",
+   "content_tag": "dog",
+   "content_subtag": "dog",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000029393.jpg",
+   "path": "calibration/coco_dog_000000029393.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000029393.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000029393.jpg",
+   "flickr_url": "http://farm3.staticflickr.com/2556/4228514131_81f3416db3_z.jpg",
+   "width": 500,
+   "height": 375,
+   "license": {
+    "id": 4,
+    "name": "Attribution License",
+    "url": "http://creativecommons.org/licenses/by/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "dog",
+     "orange"
+    ],
+    "target_category": "dog",
+    "target_bboxes_xywh": [
+     [
+      170.04,
+      157.52,
+      195.09,
+      183.7
+     ]
+    ],
+    "target_area_frac": 0.1911
+   },
+   "bytes": 167853,
+   "sha256": "378763dec71a25c7cb44ff9e345c84ca0fe2d8bf993b88775c360549edf3b733"
+  },
+  {
+   "id": "coco_cat_000000001675",
+   "split": "calibration",
+   "content_tag": "cat",
+   "content_subtag": "cat",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000001675.jpg",
+   "path": "calibration/coco_cat_000000001675.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000001675.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000001675.jpg",
+   "flickr_url": "http://farm1.staticflickr.com/104/301990977_42713fd7f4_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "cat",
+     "keyboard"
+    ],
+    "target_category": "cat",
+    "target_bboxes_xywh": [
+     [
+      0.0,
+      14.01,
+      640.0,
+      293.56
+     ]
+    ],
+    "target_area_frac": 0.6116
+   },
+   "bytes": 97643,
+   "sha256": "6ba641627c08ef424b7dc3e6cee069aa0dd49615a31c54ae0de1ecd1fabd9dea"
+  },
+  {
+   "id": "coco_cat_000000025560",
+   "split": "calibration",
+   "content_tag": "cat",
+   "content_subtag": "cat",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000025560.jpg",
+   "path": "calibration/coco_cat_000000025560.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000025560.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000025560.jpg",
+   "flickr_url": "http://farm1.staticflickr.com/198/488201322_ef2ebfeccb_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "cat",
+     "cup",
+     "person",
+     "tv"
+    ],
+    "target_category": "cat",
+    "target_bboxes_xywh": [
+     [
+      133.45,
+      185.1,
+      376.55,
+      159.31
+     ]
+    ],
+    "target_area_frac": 0.1953
+   },
+   "bytes": 86329,
+   "sha256": "14ce4ee59869b1461f30c64c09e1240edec49c820933c90830b6090d4219c416"
+  },
+  {
+   "id": "coco_cat_000000049810",
+   "split": "calibration",
+   "content_tag": "cat",
+   "content_subtag": "cat",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000049810.jpg",
+   "path": "calibration/coco_cat_000000049810.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000049810.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000049810.jpg",
+   "flickr_url": "http://farm9.staticflickr.com/8110/8524218186_581f97d852_z.jpg",
+   "width": 640,
+   "height": 424,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "bench",
+     "cat"
+    ],
+    "target_category": "cat",
+    "target_bboxes_xywh": [
+     [
+      113.98,
+      141.33,
+      525.21,
+      282.67
+     ],
+     [
+      0.95,
+      181.03,
+      172.46,
+      238.21
+     ]
+    ],
+    "target_area_frac": 0.6985
+   },
+   "bytes": 187706,
+   "sha256": "d8fd48490a34f0f1e206a6206653881036e889e79c022f1ef97fb05dafdccf9a"
+  },
+  {
+   "id": "coco_cat_000000047121",
+   "split": "calibration",
+   "content_tag": "cat",
+   "content_subtag": "cat",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000047121.jpg",
+   "path": "calibration/coco_cat_000000047121.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000047121.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000047121.jpg",
+   "flickr_url": "http://farm2.staticflickr.com/1432/1439410299_012ca34a4e_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 2,
+    "name": "Attribution-NonCommercial License",
+    "url": "http://creativecommons.org/licenses/by-nc/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "bottle",
+     "bowl",
+     "cat",
+     "sink"
+    ],
+    "target_category": "cat",
+    "target_bboxes_xywh": [
+     [
+      325.16,
+      71.23,
+      314.84,
+      322.06
+     ]
+    ],
+    "target_area_frac": 0.3301
+   },
+   "bytes": 73872,
+   "sha256": "ff6c860fbb42455a29074dece1073bf8edb5f5e7fa862784e00129822a8ad89c"
+  },
+  {
+   "id": "coco_car_000000017627",
+   "split": "calibration",
+   "content_tag": "car",
+   "content_subtag": "car",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000017627.jpg",
+   "path": "calibration/coco_car_000000017627.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000017627.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000017627.jpg",
+   "flickr_url": "http://farm5.staticflickr.com/4145/4977243989_c2efb1b911_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "bus",
+     "car",
+     "person"
+    ],
+    "target_category": "car",
+    "target_bboxes_xywh": [
+     [
+      264.65,
+      235.3,
+      110.57,
+      67.29
+     ],
+     [
+      30.14,
+      233.37,
+      117.33,
+      94.28
+     ],
+     [
+      27.3,
+      214.68,
+      77.94,
+      51.73
+     ],
+     [
+      168.49,
+      237.08,
+      101.88,
+      60.81
+     ],
+     [
+      412.11,
+      234.99,
+      71.72,
+      50.55
+     ],
+     [
+      479.23,
+      234.76,
+      90.21,
+      50.47
+     ],
+     [
+      344.39,
+      227.64,
+      28.81,
+      26.56
+     ],
+     [
+      100.09,
+      241.54,
+      29.45,
+      35.17
+     ],
+     [
+      598.47,
+      242.61,
+      41.53,
+      33.69
+     ],
+     [
+      551.98,
+      241.96,
+      35.01,
+      36.59
+     ],
+     [
+      460.41,
+      231.36,
+      68.29,
+      24.45
+     ]
+    ],
+    "target_area_frac": 0.1402
+   },
+   "bytes": 186973,
+   "sha256": "bad16bff668a52e7df757c6382244c86b416315b86a52749dd7bc6ec68e7092f"
+  },
+  {
+   "id": "coco_car_000000054967",
+   "split": "calibration",
+   "content_tag": "car",
+   "content_subtag": "car",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000054967.jpg",
+   "path": "calibration/coco_car_000000054967.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000054967.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000054967.jpg",
+   "flickr_url": "http://farm4.staticflickr.com/3321/3503949430_833382b3e5_z.jpg",
+   "width": 424,
+   "height": 640,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "car",
+     "person",
+     "traffic light"
+    ],
+    "target_category": "car",
+    "target_bboxes_xywh": [
+     [
+      108.18,
+      425.19,
+      45.64,
+      37.36
+     ],
+     [
+      108.66,
+      428.31,
+      46.4,
+      37.59
+     ],
+     [
+      182.42,
+      419.2,
+      16.12,
+      16.34
+     ],
+     [
+      243.35,
+      431.16,
+      38.2,
+      35.18
+     ],
+     [
+      194.85,
+      419.32,
+      16.97,
+      11.45
+     ],
+     [
+      229.66,
+      414.84,
+      11.34,
+      10.63
+     ],
+     [
+      150.58,
+      419.01,
+      23.72,
+      20.43
+     ],
+     [
+      212.23,
+      433.53,
+      54.78,
+      42.23
+     ],
+     [
+      3.05,
+      433.16,
+      52.73,
+      36.7
+     ],
+     [
+      210.88,
+      417.6,
+      14.11,
+      11.48
+     ],
+     [
+      201.27,
+      417.83,
+      13.77,
+      11.97
+     ],
+     [
+      52.93,
+      424.42,
+      42.75,
+      37.14
+     ],
+     [
+      0.0,
+      421.0,
+      192.0,
+      52.0
+     ]
+    ],
+    "target_area_frac": 0.0811
+   },
+   "bytes": 114373,
+   "sha256": "d40210c4e2241a0ac4de79f4cdc7a6c859dafb1b2b18469146f992c714fe9b2d"
+  },
+  {
+   "id": "coco_car_000000001532",
+   "split": "calibration",
+   "content_tag": "car",
+   "content_subtag": "car",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000001532.jpg",
+   "path": "calibration/coco_car_000000001532.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000001532.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000001532.jpg",
+   "flickr_url": "http://farm7.staticflickr.com/6074/6024384901_2932d35bce_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "car",
+     "truck"
+    ],
+    "target_category": "car",
+    "target_bboxes_xywh": [
+     [
+      1.08,
+      369.65,
+      118.65,
+      102.47
+     ],
+     [
+      501.5,
+      397.49,
+      49.84,
+      45.51
+     ],
+     [
+      200.58,
+      401.5,
+      32.65,
+      26.22
+     ],
+     [
+      106.19,
+      375.71,
+      79.09,
+      59.59
+     ],
+     [
+      426.34,
+      399.69,
+      64.27,
+      54.84
+     ],
+     [
+      405.73,
+      402.0,
+      25.46,
+      27.82
+     ],
+     [
+      225.05,
+      361.7,
+      195.39,
+      118.3
+     ]
+    ],
+    "target_area_frac": 0.1541
+   },
+   "bytes": 174022,
+   "sha256": "974f2af6d81f65627a680ea9f42bdee1067a0ddcdb9f8e7a945bacd21d4dc2ce"
+  },
+  {
+   "id": "coco_car_000000055150",
+   "split": "calibration",
+   "content_tag": "car",
+   "content_subtag": "car",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000055150.jpg",
+   "path": "calibration/coco_car_000000055150.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000055150.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000055150.jpg",
+   "flickr_url": "http://farm8.staticflickr.com/7163/6638148073_a91ffcb62e_z.jpg",
+   "width": 640,
+   "height": 426,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "backpack",
+     "book",
+     "car",
+     "person",
+     "suitcase"
+    ],
+    "target_category": "car",
+    "target_bboxes_xywh": [
+     [
+      89.67,
+      131.98,
+      126.7,
+      108.67
+     ],
+     [
+      271.87,
+      113.92,
+      200.08,
+      136.89
+     ],
+     [
+      435.57,
+      0.8,
+      204.43,
+      392.49
+     ],
+     [
+      206.02,
+      138.75,
+      40.03,
+      69.61
+     ],
+     [
+      0.0,
+      36.31,
+      191.34,
+      389.69
+     ],
+     [
+      257.41,
+      99.77,
+      131.93,
+      134.83
+     ],
+     [
+      242.83,
+      149.49,
+      15.09,
+      36.41
+     ],
+     [
+      254.89,
+      160.87,
+      12.0,
+      41.99
+     ]
+    ],
+    "target_area_frac": 0.7981
+   },
+   "bytes": 182222,
+   "sha256": "a3cc1286a509c3778a503994298b6cb5f7a9cd18133b531cf66564eb24604d8e"
+  },
+  {
+   "id": "coco_airplane_000000013348",
+   "split": "calibration",
+   "content_tag": "airplane",
+   "content_subtag": "airplane",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000013348.jpg",
+   "path": "calibration/coco_airplane_000000013348.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000013348.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000013348.jpg",
+   "flickr_url": "http://farm9.staticflickr.com/8286/7733450942_0da3e941b4_z.jpg",
+   "width": 640,
+   "height": 427,
+   "license": {
+    "id": 4,
+    "name": "Attribution License",
+    "url": "http://creativecommons.org/licenses/by/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "airplane",
+     "person",
+     "truck"
+    ],
+    "target_category": "airplane",
+    "target_bboxes_xywh": [
+     [
+      0.0,
+      142.01,
+      566.13,
+      143.94
+     ],
+     [
+      0.0,
+      228.61,
+      54.69,
+      18.23
+     ]
+    ],
+    "target_area_frac": 0.3018
+   },
+   "bytes": 164490,
+   "sha256": "8371f759628048bd294db70d9fbacb6d4f2558a12c25337fa04fea6418c9922a"
+  },
+  {
+   "id": "coco_airplane_000000022396",
+   "split": "calibration",
+   "content_tag": "airplane",
+   "content_subtag": "airplane",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000022396.jpg",
+   "path": "calibration/coco_airplane_000000022396.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000022396.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000022396.jpg",
+   "flickr_url": "http://farm6.staticflickr.com/5536/9325354500_0e1582be82_z.jpg",
+   "width": 640,
+   "height": 495,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "airplane"
+    ],
+    "target_category": "airplane",
+    "target_bboxes_xywh": [
+     [
+      326.63,
+      46.52,
+      277.12,
+      112.56
+     ]
+    ],
+    "target_area_frac": 0.0985
+   },
+   "bytes": 126139,
+   "sha256": "7f40854ecf8edcf2638d2cc5aa8c422d07875478c65514506c81d0200985f6be"
+  },
+  {
+   "id": "coco_airplane_000000005477",
+   "split": "calibration",
+   "content_tag": "airplane",
+   "content_subtag": "airplane",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000005477.jpg",
+   "path": "calibration/coco_airplane_000000005477.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000005477.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000005477.jpg",
+   "flickr_url": "http://farm3.staticflickr.com/2100/5804511453_4473d4ce98_z.jpg",
+   "width": 640,
+   "height": 349,
+   "license": {
+    "id": 2,
+    "name": "Attribution-NonCommercial License",
+    "url": "http://creativecommons.org/licenses/by-nc/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "airplane"
+    ],
+    "target_category": "airplane",
+    "target_bboxes_xywh": [
+     [
+      9.43,
+      105.72,
+      621.76,
+      183.15
+     ],
+     [
+      51.4,
+      249.06,
+      250.44,
+      28.09
+     ]
+    ],
+    "target_area_frac": 0.5413
+   },
+   "bytes": 154975,
+   "sha256": "3b3ed6a27e07126c2175d168405a9bffe60b0f03555d0ac4b33ec0788bd745f2"
+  },
+  {
+   "id": "coco_train_000000042178",
+   "split": "calibration",
+   "content_tag": "train",
+   "content_subtag": "train",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000042178.jpg",
+   "path": "calibration/coco_train_000000042178.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000042178.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000042178.jpg",
+   "flickr_url": "http://farm4.staticflickr.com/3753/9912134186_857c6e5690_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "train"
+    ],
+    "target_category": "train",
+    "target_bboxes_xywh": [
+     [
+      163.96,
+      228.67,
+      312.8,
+      240.54
+     ],
+     [
+      17.26,
+      229.75,
+      267.5,
+      128.36
+     ],
+     [
+      122.0,
+      287.07,
+      192.0,
+      149.61
+     ]
+    ],
+    "target_area_frac": 0.4502
+   },
+   "bytes": 268445,
+   "sha256": "a93b3e69c542397170396ea0a1805ff740924aedee8deb336b82fa9277b82b48"
+  },
+  {
+   "id": "coco_train_000000050165",
+   "split": "calibration",
+   "content_tag": "train",
+   "content_subtag": "train",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000050165.jpg",
+   "path": "calibration/coco_train_000000050165.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000050165.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000050165.jpg",
+   "flickr_url": "http://farm5.staticflickr.com/4087/5088356571_542e2c9d9a_z.jpg",
+   "width": 640,
+   "height": 431,
+   "license": {
+    "id": 4,
+    "name": "Attribution License",
+    "url": "http://creativecommons.org/licenses/by/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "train"
+    ],
+    "target_category": "train",
+    "target_bboxes_xywh": [
+     [
+      116.22,
+      246.98,
+      337.06,
+      81.35
+     ]
+    ],
+    "target_area_frac": 0.0994
+   },
+   "bytes": 195729,
+   "sha256": "05045394108b6625e1032f812213ed369f187755fab7112a183fb21fcdfd05c4"
+  },
+  {
+   "id": "coco_train_000000049060",
+   "split": "calibration",
+   "content_tag": "train",
+   "content_subtag": "train",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000049060.jpg",
+   "path": "calibration/coco_train_000000049060.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000049060.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000049060.jpg",
+   "flickr_url": "http://farm9.staticflickr.com/8097/8565470942_6f3d51196f_z.jpg",
+   "width": 640,
+   "height": 411,
+   "license": {
+    "id": 2,
+    "name": "Attribution-NonCommercial License",
+    "url": "http://creativecommons.org/licenses/by-nc/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "person",
+     "train"
+    ],
+    "target_category": "train",
+    "target_bboxes_xywh": [
+     [
+      11.08,
+      89.59,
+      628.92,
+      316.79
+     ]
+    ],
+    "target_area_frac": 0.7574
+   },
+   "bytes": 164499,
+   "sha256": "24fdb66de0ab05eab30ceeceba3b4725084e075b8e40d91bb9d28201cd70b484"
+  },
+  {
+   "id": "coco_food_000000047112",
+   "split": "calibration",
+   "content_tag": "food",
+   "content_subtag": "pizza",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000047112.jpg",
+   "path": "calibration/coco_food_000000047112.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000047112.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000047112.jpg",
+   "flickr_url": "http://farm9.staticflickr.com/8089/8463760032_37d63a2803_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 6,
+    "name": "Attribution-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "bottle",
+     "bowl",
+     "chair",
+     "dining table",
+     "knife",
+     "person",
+     "pizza",
+     "wine glass"
+    ],
+    "target_category": "pizza",
+    "target_bboxes_xywh": [
+     [
+      114.34,
+      199.55,
+      525.66,
+      280.45
+     ]
+    ],
+    "target_area_frac": 0.4799
+   },
+   "bytes": 188896,
+   "sha256": "33e728e922af408a6d088927b3d85720208274feef41c1efdc2a4a6ec4e10cbb"
+  },
+  {
+   "id": "coco_food_000000018575",
+   "split": "calibration",
+   "content_tag": "food",
+   "content_subtag": "sandwich",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000018575.jpg",
+   "path": "calibration/coco_food_000000018575.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000018575.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000018575.jpg",
+   "flickr_url": "http://farm4.staticflickr.com/3252/2464830020_ecf3bcf1c3_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "bottle",
+     "bowl",
+     "dining table",
+     "knife",
+     "sandwich",
+     "wine glass"
+    ],
+    "target_category": "sandwich",
+    "target_bboxes_xywh": [
+     [
+      1.97,
+      191.67,
+      266.51,
+      234.07
+     ]
+    ],
+    "target_area_frac": 0.2031
+   },
+   "bytes": 151689,
+   "sha256": "fe6cdcb9053cb1621bda79d13e20cad49b898678fb2279f772964d65698c3c6a"
+  },
+  {
+   "id": "coco_food_000000054605",
+   "split": "calibration",
+   "content_tag": "food",
+   "content_subtag": "cake",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000054605.jpg",
+   "path": "calibration/coco_food_000000054605.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000054605.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000054605.jpg",
+   "flickr_url": "http://farm9.staticflickr.com/8396/8645114496_3c5bd1615f_z.jpg",
+   "width": 612,
+   "height": 612,
+   "license": {
+    "id": 4,
+    "name": "Attribution License",
+    "url": "http://creativecommons.org/licenses/by/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "cake",
+     "chair",
+     "cup",
+     "dining table",
+     "fork",
+     "person"
+    ],
+    "target_category": "cake",
+    "target_bboxes_xywh": [
+     [
+      261.3,
+      350.7,
+      257.18,
+      250.3
+     ]
+    ],
+    "target_area_frac": 0.1719
+   },
+   "bytes": 153288,
+   "sha256": "7faf996ad9ff347643c1e94acadf2ff62c16d042344ef04567cdd3382bcccc75"
+  },
+  {
+   "id": "coco_food_000000002587",
+   "split": "calibration",
+   "content_tag": "food",
+   "content_subtag": "donut",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000002587.jpg",
+   "path": "calibration/coco_food_000000002587.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000002587.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000002587.jpg",
+   "flickr_url": "http://farm3.staticflickr.com/2035/2108767724_3060d97f2a_z.jpg",
+   "width": 500,
+   "height": 375,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "banana",
+     "donut"
+    ],
+    "target_category": "donut",
+    "target_bboxes_xywh": [
+     [
+      172.3,
+      10.98,
+      244.93,
+      255.07
+     ]
+    ],
+    "target_area_frac": 0.3332
+   },
+   "bytes": 113812,
+   "sha256": "bc37072a4f32bc99d6b02a684dd9bc69bd63567382315e5f497c9bb4a44c7208"
+  },
+  {
+   "id": "places_building_house_Places365_val_00032725",
+   "split": "calibration",
+   "content_tag": "building",
+   "content_subtag": "house",
+   "source": "places365-val",
+   "source_path": "images/house/Places365_val_00032725.jpg",
+   "path": "calibration/places_building_house_Places365_val_00032725.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/house/Places365_val_00032725.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "house",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 19823,
+   "sha256": "6f1047ab7e4fbf54be8f8a99d797abf6196b12b03ab446323c0db8bbd05b09d9"
+  },
+  {
+   "id": "places_building_apartment_building-outdoor_Places365_val_00006871",
+   "split": "calibration",
+   "content_tag": "building",
+   "content_subtag": "apartment_building-outdoor",
+   "source": "places365-val",
+   "source_path": "images/apartment_building-outdoor/Places365_val_00006871.jpg",
+   "path": "calibration/places_building_apartment_building-outdoor_Places365_val_00006871.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/apartment_building-outdoor/Places365_val_00006871.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "apartment_building-outdoor",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 14907,
+   "sha256": "ddb497126d35d1967123194a4dd139da4a52dec18a8b236f5efe9bd6d5801d97"
+  },
+  {
+   "id": "places_building_office_building_Places365_val_00021172",
+   "split": "calibration",
+   "content_tag": "building",
+   "content_subtag": "office_building",
+   "source": "places365-val",
+   "source_path": "images/office_building/Places365_val_00021172.jpg",
+   "path": "calibration/places_building_office_building_Places365_val_00021172.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/office_building/Places365_val_00021172.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "office_building",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 13513,
+   "sha256": "9743f25225945424a3309b08bb6b339fdb1599390676830a46876fe7d445f350"
+  },
+  {
+   "id": "places_mountain_mountain_Places365_val_00021426",
+   "split": "calibration",
+   "content_tag": "mountain",
+   "content_subtag": "mountain",
+   "source": "places365-val",
+   "source_path": "images/mountain/Places365_val_00021426.jpg",
+   "path": "calibration/places_mountain_mountain_Places365_val_00021426.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/mountain/Places365_val_00021426.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "mountain",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 10719,
+   "sha256": "a26a93e12a06d74193e3736b8757ee2008bb3553e6b8faeffa9ca3a844e319e3"
+  },
+  {
+   "id": "places_mountain_mountain_Places365_val_00009166",
+   "split": "calibration",
+   "content_tag": "mountain",
+   "content_subtag": "mountain",
+   "source": "places365-val",
+   "source_path": "images/mountain/Places365_val_00009166.jpg",
+   "path": "calibration/places_mountain_mountain_Places365_val_00009166.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/mountain/Places365_val_00009166.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "mountain",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 13515,
+   "sha256": "4353e413025bd95b90ca6f86be814d06ef9c1630236f571efaa450b3f5f69a48"
+  },
+  {
+   "id": "places_mountain_mountain_Places365_val_00024688",
+   "split": "calibration",
+   "content_tag": "mountain",
+   "content_subtag": "mountain",
+   "source": "places365-val",
+   "source_path": "images/mountain/Places365_val_00024688.jpg",
+   "path": "calibration/places_mountain_mountain_Places365_val_00024688.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/mountain/Places365_val_00024688.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "mountain",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 12534,
+   "sha256": "1a44f753bd5a732fc2e20bef5dd128d318f21430a8d0270562e1f3bd5a78e6be"
+  },
+  {
+   "id": "places_beach_beach_Places365_val_00035416",
+   "split": "calibration",
+   "content_tag": "beach",
+   "content_subtag": "beach",
+   "source": "places365-val",
+   "source_path": "images/beach/Places365_val_00035416.jpg",
+   "path": "calibration/places_beach_beach_Places365_val_00035416.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/beach/Places365_val_00035416.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "beach",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 8959,
+   "sha256": "6c6211548d8dc3fa72fd5c3bde11ac6104b2ff2174bfda9162a534d731a3ec29"
+  },
+  {
+   "id": "places_beach_beach_Places365_val_00027464",
+   "split": "calibration",
+   "content_tag": "beach",
+   "content_subtag": "beach",
+   "source": "places365-val",
+   "source_path": "images/beach/Places365_val_00027464.jpg",
+   "path": "calibration/places_beach_beach_Places365_val_00027464.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/beach/Places365_val_00027464.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "beach",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 10331,
+   "sha256": "10e7aaaa95062617df0e883c3cf2b775b3cd8e6361c92282cb5201dc3d975446"
+  },
+  {
+   "id": "places_indoor_living_room_Places365_val_00023558",
+   "split": "calibration",
+   "content_tag": "indoor",
+   "content_subtag": "living_room",
+   "source": "places365-val",
+   "source_path": "images/living_room/Places365_val_00023558.jpg",
+   "path": "calibration/places_indoor_living_room_Places365_val_00023558.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/living_room/Places365_val_00023558.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "living_room",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 9895,
+   "sha256": "0d43f0706b42485f58ad131ceebfdd0eb6dc65aa6208f3dafa3e4962e0ccb830"
+  },
+  {
+   "id": "places_indoor_kitchen_Places365_val_00011151",
+   "split": "calibration",
+   "content_tag": "indoor",
+   "content_subtag": "kitchen",
+   "source": "places365-val",
+   "source_path": "images/kitchen/Places365_val_00011151.jpg",
+   "path": "calibration/places_indoor_kitchen_Places365_val_00011151.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/kitchen/Places365_val_00011151.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "kitchen",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 13489,
+   "sha256": "f5fc7c5d96a2de1da04acc5f7582e112b5c08475d51ac4110a511c65c492a32f"
+  },
+  {
+   "id": "coco_dog_000000053529",
+   "split": "validation",
+   "content_tag": "dog",
+   "content_subtag": "dog",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000053529.jpg",
+   "path": "validation/coco_dog_000000053529.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000053529.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000053529.jpg",
+   "flickr_url": "http://farm4.staticflickr.com/3632/3377046177_475642c05f_z.jpg",
+   "width": 500,
+   "height": 333,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "dog",
+     "person",
+     "truck"
+    ],
+    "target_category": "dog",
+    "target_bboxes_xywh": [
+     [
+      140.32,
+      197.11,
+      107.42,
+      73.86
+     ]
+    ],
+    "target_area_frac": 0.0477
+   },
+   "bytes": 107753,
+   "sha256": "560b4e0fc5844448f15891aa241443abc17b670698b3c56c4ae17db37a8cfdbc"
+  },
+  {
+   "id": "coco_cat_000000039769",
+   "split": "validation",
+   "content_tag": "cat",
+   "content_subtag": "cat",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000039769.jpg",
+   "path": "validation/coco_cat_000000039769.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000039769.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000039769.jpg",
+   "flickr_url": "http://farm1.staticflickr.com/60/210383891_f91a89fd5e_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 5,
+    "name": "Attribution-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "bed",
+     "cat",
+     "couch",
+     "remote"
+    ],
+    "target_category": "cat",
+    "target_bboxes_xywh": [
+     [
+      17.5,
+      54.38,
+      301.25,
+      415.0
+     ],
+     [
+      347.5,
+      25.63,
+      292.5,
+      343.75
+     ]
+    ],
+    "target_area_frac": 0.7343
+   },
+   "bytes": 173131,
+   "sha256": "dea9e7ef97386345f7cff32f9055da4982da5471c48d575146c796ab4563b04e"
+  },
+  {
+   "id": "coco_airplane_000000052017",
+   "split": "validation",
+   "content_tag": "airplane",
+   "content_subtag": "airplane",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000052017.jpg",
+   "path": "validation/coco_airplane_000000052017.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000052017.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000052017.jpg",
+   "flickr_url": "http://farm6.staticflickr.com/5496/9175796805_28f5e32042_z.jpg",
+   "width": 640,
+   "height": 425,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "airplane",
+     "person"
+    ],
+    "target_category": "airplane",
+    "target_bboxes_xywh": [
+     [
+      52.41,
+      84.81,
+      429.76,
+      202.02
+     ]
+    ],
+    "target_area_frac": 0.3192
+   },
+   "bytes": 89092,
+   "sha256": "7190d285796bad80a5949d171b6c05b8ad354c1b418981c55ed85376c624d48b"
+  },
+  {
+   "id": "coco_food_000000029675",
+   "split": "validation",
+   "content_tag": "food",
+   "content_subtag": "hot dog",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000029675.jpg",
+   "path": "validation/coco_food_000000029675.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000029675.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000029675.jpg",
+   "flickr_url": "http://farm7.staticflickr.com/6051/6227326507_4d284ce16f_z.jpg",
+   "width": 478,
+   "height": 640,
+   "license": {
+    "id": 2,
+    "name": "Attribution-NonCommercial License",
+    "url": "http://creativecommons.org/licenses/by-nc/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "dining table",
+     "hot dog"
+    ],
+    "target_category": "hot dog",
+    "target_bboxes_xywh": [
+     [
+      29.85,
+      157.15,
+      306.27,
+      194.51
+     ],
+     [
+      79.81,
+      225.63,
+      314.73,
+      248.47
+     ],
+     [
+      148.17,
+      343.23,
+      329.83,
+      296.77
+     ]
+    ],
+    "target_area_frac": 0.7703
+   },
+   "bytes": 198588,
+   "sha256": "59647741cd07304fd4ef6309bf4707c6abf96bc8e654ce632be41f590e5cf65d"
+  },
+  {
+   "id": "places_building_apartment_building-outdoor_Places365_val_00015477",
+   "split": "validation",
+   "content_tag": "building",
+   "content_subtag": "apartment_building-outdoor",
+   "source": "places365-val",
+   "source_path": "images/apartment_building-outdoor/Places365_val_00015477.jpg",
+   "path": "validation/places_building_apartment_building-outdoor_Places365_val_00015477.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/apartment_building-outdoor/Places365_val_00015477.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "apartment_building-outdoor",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 9963,
+   "sha256": "86c0045207ca024a66c1d2ac9c48caa9cefb20e0fbc7ec018adf828eefde76a1"
+  },
+  {
+   "id": "places_mountain_mountain_Places365_val_00019131",
+   "split": "validation",
+   "content_tag": "mountain",
+   "content_subtag": "mountain",
+   "source": "places365-val",
+   "source_path": "images/mountain/Places365_val_00019131.jpg",
+   "path": "validation/places_mountain_mountain_Places365_val_00019131.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/mountain/Places365_val_00019131.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "mountain",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 7713,
+   "sha256": "ed08b41d459d522891f3d172bb0fd87dbee052036d98e1b0fcd354f2df249b5e"
+  },
+  {
+   "id": "places_beach_beach_Places365_val_00014416",
+   "split": "validation",
+   "content_tag": "beach",
+   "content_subtag": "beach",
+   "source": "places365-val",
+   "source_path": "images/beach/Places365_val_00014416.jpg",
+   "path": "validation/places_beach_beach_Places365_val_00014416.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/beach/Places365_val_00014416.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "beach",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 9531,
+   "sha256": "221062f314b5c7f2ead3346fd873ff5434d3e1d2e08b3c5f4f1a6610db587e60"
+  },
+  {
+   "id": "places_indoor_restaurant_Places365_val_00009792",
+   "split": "validation",
+   "content_tag": "indoor",
+   "content_subtag": "restaurant",
+   "source": "places365-val",
+   "source_path": "images/restaurant/Places365_val_00009792.jpg",
+   "path": "validation/places_indoor_restaurant_Places365_val_00009792.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/restaurant/Places365_val_00009792.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "restaurant",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 13219,
+   "sha256": "223364eeba6dc97778f4d5d6b7f33cb4ffe0dfcb6a9022c7bb8f341cc2fa1d56"
+  },
+  {
+   "id": "coco_dog_000000052891",
+   "split": "test",
+   "content_tag": "dog",
+   "content_subtag": "dog",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000052891.jpg",
+   "path": "test/coco_dog_000000052891.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000052891.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000052891.jpg",
+   "flickr_url": "http://farm6.staticflickr.com/5144/5615897624_7d79b89801_z.jpg",
+   "width": 640,
+   "height": 427,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "dog",
+     "frisbee",
+     "person"
+    ],
+    "target_category": "dog",
+    "target_bboxes_xywh": [
+     [
+      146.08,
+      125.33,
+      372.54,
+      301.67
+     ]
+    ],
+    "target_area_frac": 0.4112
+   },
+   "bytes": 153377,
+   "sha256": "e55b86a1cda874117ba1bd855e38dbc9b5427b840c362d72330019676ec47a44"
+  },
+  {
+   "id": "coco_cat_000000051008",
+   "split": "test",
+   "content_tag": "cat",
+   "content_subtag": "cat",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000051008.jpg",
+   "path": "test/coco_cat_000000051008.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000051008.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000051008.jpg",
+   "flickr_url": "http://farm4.staticflickr.com/3553/3457510870_8791f8bf2b_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 3,
+    "name": "Attribution-NonCommercial-NoDerivs License",
+    "url": "http://creativecommons.org/licenses/by-nc-nd/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "cat",
+     "laptop"
+    ],
+    "target_category": "cat",
+    "target_bboxes_xywh": [
+     [
+      0.0,
+      129.67,
+      402.78,
+      350.33
+     ]
+    ],
+    "target_area_frac": 0.4593
+   },
+   "bytes": 123130,
+   "sha256": "cd615d2609c7ea6fa5c9c132fa8efd924477a05f0333470cf496117b7513fc3e"
+  },
+  {
+   "id": "coco_car_000000009891",
+   "split": "test",
+   "content_tag": "car",
+   "content_subtag": "car",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000009891.jpg",
+   "path": "test/coco_car_000000009891.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000009891.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000009891.jpg",
+   "flickr_url": "http://farm4.staticflickr.com/3270/3057687916_b9f0810501_z.jpg",
+   "width": 640,
+   "height": 480,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "backpack",
+     "car",
+     "person",
+     "suitcase",
+     "tie"
+    ],
+    "target_category": "car",
+    "target_bboxes_xywh": [
+     [
+      284.76,
+      79.89,
+      355.24,
+      220.05
+     ],
+     [
+      198.58,
+      129.69,
+      40.83,
+      59.19
+     ],
+     [
+      158.79,
+      134.21,
+      50.2,
+      35.24
+     ],
+     [
+      230.9,
+      152.26,
+      12.92,
+      46.67
+     ]
+    ],
+    "target_area_frac": 0.27
+   },
+   "bytes": 131797,
+   "sha256": "dc8292c102663e64a5fcf7477e8ab5f5289660099817e7d52f40e3918784dc0e"
+  },
+  {
+   "id": "coco_train_000000039670",
+   "split": "test",
+   "content_tag": "train",
+   "content_subtag": "train",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000039670.jpg",
+   "path": "test/coco_train_000000039670.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000039670.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000039670.jpg",
+   "flickr_url": "http://farm6.staticflickr.com/5126/5356882985_a7f77c2a0d_z.jpg",
+   "width": 640,
+   "height": 640,
+   "license": {
+    "id": 2,
+    "name": "Attribution-NonCommercial License",
+    "url": "http://creativecommons.org/licenses/by-nc/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "train"
+    ],
+    "target_category": "train",
+    "target_bboxes_xywh": [
+     [
+      48.79,
+      101.31,
+      523.77,
+      351.57
+     ]
+    ],
+    "target_area_frac": 0.4496
+   },
+   "bytes": 423483,
+   "sha256": "78fb0e5a938f9deb4a359dda8e0e90f8634edfdf703a93131423348331ed347b"
+  },
+  {
+   "id": "coco_food_000000027696",
+   "split": "test",
+   "content_tag": "food",
+   "content_subtag": "pizza",
+   "source": "coco-val2017-mini500",
+   "source_path": "images/val2017/000000027696.jpg",
+   "path": "test/coco_food_000000027696.jpg",
+   "url": "https://hf-mirror.com/datasets/LibreYOLO/coco-val2017-mini500/resolve/6c5d8d10dab92cf6f2cd476e1d5509ab5786cb88/images/val2017/000000027696.jpg",
+   "original_url": "http://images.cocodataset.org/val2017/000000027696.jpg",
+   "flickr_url": "http://farm8.staticflickr.com/7426/9091716303_9e93a6f0ae_z.jpg",
+   "width": 640,
+   "height": 410,
+   "license": {
+    "id": 1,
+    "name": "Attribution-NonCommercial-ShareAlike License",
+    "url": "http://creativecommons.org/licenses/by-nc-sa/2.0/"
+   },
+   "evidence": {
+    "source_annotation": "COCO val2017 annotations/instances_val2017_mini500.json (sha256 31c8e48b3e0bc957da945ad43697f8d519d7aaeb5971cef19e4cfaa4a8423a56)",
+    "coco_categories": [
+     "fork",
+     "knife",
+     "person",
+     "pizza"
+    ],
+    "target_category": "pizza",
+    "target_bboxes_xywh": [
+     [
+      22.24,
+      45.93,
+      571.49,
+      332.64
+     ]
+    ],
+    "target_area_frac": 0.7245
+   },
+   "bytes": 173399,
+   "sha256": "9f24277c956430eb4502f44345bcfca81c43cfcca7184a75820e2ea1dde8cc64"
+  },
+  {
+   "id": "places_building_house_Places365_val_00013291",
+   "split": "test",
+   "content_tag": "building",
+   "content_subtag": "house",
+   "source": "places365-val",
+   "source_path": "images/house/Places365_val_00013291.jpg",
+   "path": "test/places_building_house_Places365_val_00013291.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/house/Places365_val_00013291.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "house",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 16754,
+   "sha256": "ac4167a499647c1a036e7ed0d46335a4655137fbe913dd9ab0cf2153657cbfe0"
+  },
+  {
+   "id": "places_beach_beach_Places365_val_00030715",
+   "split": "test",
+   "content_tag": "beach",
+   "content_subtag": "beach",
+   "source": "places365-val",
+   "source_path": "images/beach/Places365_val_00030715.jpg",
+   "path": "test/places_beach_beach_Places365_val_00030715.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/beach/Places365_val_00030715.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "beach",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 5072,
+   "sha256": "2515ab2cddb9034bce9082a63b936dc8da9f4480d2702dde1324bc91d6239526"
+  },
+  {
+   "id": "places_indoor_bedroom_Places365_val_00020849",
+   "split": "test",
+   "content_tag": "indoor",
+   "content_subtag": "bedroom",
+   "source": "places365-val",
+   "source_path": "images/bedroom/Places365_val_00020849.jpg",
+   "path": "test/places_indoor_bedroom_Places365_val_00020849.jpg",
+   "url": "https://hf-mirror.com/datasets/rumenguin/places365-val/resolve/9cbdeadc785f7fe6ef39ba79e40d71a05d3a0db7/images/bedroom/Places365_val_00020849.jpg",
+   "original_url": null,
+   "width": 256,
+   "height": 256,
+   "license": {
+    "name": "HF dataset card: mit; upstream Places365: non-commercial research and educational use",
+    "url": "https://huggingface.co/datasets/rumenguin/places365-val"
+   },
+   "evidence": {
+    "source_annotation": "Places365 validation class directory",
+    "places_class": "bedroom",
+    "note": "Upstream Places365 (Zhou et al., 2017) val image; original Flickr photographer retains rights."
+   },
+   "bytes": 8804,
+   "sha256": "42667f54bf93dd2075e9f61ea01e6b042ae9ecc1a12887d5ed1bf8ac7e59c063"
+  }
+ ]
+}
