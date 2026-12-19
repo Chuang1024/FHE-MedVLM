@@ -256,6 +256,8 @@ def capture_decoder(model, rows, capture_dir, capture_pos=0, structure_only=Fals
     from perseus.impl.magtape import save_rot_steps
     if capture_pos >= len(rows):
         raise ValueError(f"position {capture_pos}: the rows hold {len(rows)} positions")
+    probe = model.encode_input(rows[0])
+    b0_meta = (int(probe.level), int(probe.noise_deg))
     os.makedirs(capture_dir, exist_ok=True)
     old_dir, old_tok = os.environ.get("FHE_GRAPH_DIR"), os.environ.get("FHE_GRAPH_CAPTURE_TOKEN")
     os.environ["FHE_GRAPH_DIR"] = str(capture_dir)
@@ -280,16 +282,36 @@ def capture_decoder(model, rows, capture_dir, capture_pos=0, structure_only=Fals
     if logits_out:
         arrays = {f"lg_{r['pos']}": np.asarray(r["logits"], dtype=np.float64) for r in results}
         if argmax:
-            arrays.update({f"z_{r['pos']}": np.asarray([r["cutmax"], r["z_mass"], r["fhe_argmax"]],
-                                                        dtype=np.float64) for r in results})
+            arrays.update({f"z_{r['pos']}": np.asarray([r["cutmax"], r.get("z_mass", np.nan),
+                                                        r["top1"]], dtype=np.float64) for r in results})
         _save_npz(logits_out, arrays, log)
-    if extra:
+    # confirm block 0's input metadata from the captured graph (the first external ciphertext read is the
+    # token row; the cross caches are the fixed anon inputs that follow) against the twin's entry metadata
+    b0_graph = os.path.join(str(capture_dir), "block_0", "graph.json")
+    ext = []
+    if os.path.exists(b0_graph):
+        with open(b0_graph) as f:
+            nodes = json.load(f)["nodes"]
+        produced = {n["output"] for n in nodes}
+        for n in nodes:
+            for x, lv in zip(n["inputs"], n.get("input_levels", [])):
+                if (x not in produced and x not in ext and not x.startswith("pt_")
+                        and not x.startswith(("const(", "rot(", "hint_lev(", "lvl_cap("))):
+                    ext.append((x, int(lv)))
+    if extra is not None:
+        extra["block0_input_meta"] = list(b0_meta)
+        extra["block0_external_inputs"] = len(ext)
+        extra["block0_first_external"] = list(ext[0]) if ext else None
+        if ext and ext[0][1] != b0_meta[0]:
+            raise RuntimeError(f"capture: block 0's first external input is at level {ext[0][1]}, but the twin's "
+                               f"entry metadata is {b0_meta}")
         with open(os.path.join(str(capture_dir), "capture_manifest.json"), "w") as f:
             json.dump(extra, f, indent=1, default=float)
     last = model.n_layers + 1 if argmax else model.n_layers
     log(f"[gen] captured position {capture_pos} into {capture_dir} in {time.time() - t0:.0f}s "
         f"(blocks 0..{model.n_layers - 1}, tail {model.n_layers}"
-        + (f", CutMax {model.n_layers + 1}" if argmax else ", no CutMax") + f"; structure_only={structure_only})")
+        + (f", CutMax {model.n_layers + 1}" if argmax else ", no CutMax") + f"; structure_only={structure_only}; "
+        f"block0 input meta {b0_meta}, {len(ext)} external inputs, first {ext[0] if ext else None})")
     return results
 
 
@@ -502,8 +524,9 @@ def run_planned(model, plan, rows, work, *, enc_plan=None, limbs=None, image=Non
             run.give_kv(b, import_cts(run, model, b, part))
         else:
             run.give_kv(b, cross_cts(run, model, b))
-    log(f"[gen] cross caches: {'imported limbs from the encrypted encoder' if handed is not None else 'plaintext, '
-        f'encrypted in the decoder session'} ({n_fixed} fixed states); free "
+    transport = ("imported limbs from the encrypted encoder" if handed is not None
+                 else "plaintext, encrypted in the decoder session")
+    log(f"[gen] cross caches: {transport} ({n_fixed} fixed states); free "
         f"{run.fhe.mem_info()[0] / 2 ** 30:.1f} GB")
     return {"run": run, "dmodel": dmodel, "handed": handed, "compiled_only": False}
 

@@ -500,7 +500,6 @@ def run_capture_mags(a):
     import json
     from perseus.impl import config, fake, magtape
     from perseus.impl.layout import Dims
-    from .encoder import VitGpt2Encoder
     from . import weights as W
 
     graph = os.path.abspath(a.capture_mags)
@@ -513,6 +512,10 @@ def run_capture_mags(a):
     a.fake = True
     apply_env(a)
     os.environ["CUDA_VISIBLE_DEVICES"] = ""
+    # AFTER apply_env: the model modules (impl.prefill, examples.gpt2.prefill) read PF_ATTN_PACK / PF_ATTN_BSGS /
+    # PF_ATTN_WROT / PF_GELU_JOINT / ... at import time; importing them before the runtime env is exported gives a
+    # different op stream from the capture's (the tape would not match the graph's steps / op types).
+    from .encoder import VitGpt2Encoder
     cfgs = a.configs
     d0 = Dims.gpt2()
     rot = magtape.load_rot_steps(graph, d0.N)

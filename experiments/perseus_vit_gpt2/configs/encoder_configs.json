@@ -8185,14 +8185,41 @@
   },
   "tool": "experiments.perseus_vit_gpt2.scripts.calibrate",
   "tool_version": "medveil-vitgpt2-calibration/v1",
-  "created": "2026-12-19T04:35:44Z",
+  "created": "2026-12-19T04:39:14Z",
   "sections_fit": [
    "norm",
    "softmax",
    "softgelu"
   ],
   "sections_inherited": [],
-  "holdout": {},
+  "holdout": {
+   "norm": {
+    "sites": 25,
+    "max_rel_err": 2.4048556341860206e-06,
+    "p99_rel_err": 2.2060006331370285e-06,
+    "oob_total": 0,
+    "n_total": 39400,
+    "oob_ratio": 0.0
+   },
+   "softmax": {
+    "sites": 12,
+    "max_abs_prob_err_inband": 6.5692435449182796e-06,
+    "max_abs_prob_err": 6.5692435449182796e-06,
+    "max_kl": 9.605791311570293e-11,
+    "oob_scores": 0,
+    "oob_ratio": 0.0
+   },
+   "gelu": {
+    "sites": 12,
+    "range_split_sites": 0,
+    "max_domain_err": 0.0009020775870934811,
+    "max_err_up_to_val_max": 0.0009020775870934811,
+    "max_err_on_val_sample": 0.0009020775060477441,
+    "oob_total": 0,
+    "n_total": 58097664,
+    "oob_ratio": 0.0
+   }
+  },
   "runtime": {
    "LN_CHEB": 1,
    "SM_CHEB_GS": 1,
@@ -8358,6 +8385,6 @@
    "softgelu": 12
   },
   "gelu_degree_cap": 191,
-  "holdout_status": "skipped (draft)"
+  "holdout_status": "validated"
  }
 }

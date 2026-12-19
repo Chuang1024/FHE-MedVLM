@@ -26,6 +26,7 @@ ENC_PLAN=${ENC_PLAN:-$WORK/plans/vitgpt2_encoder}
 DEC_PLAN=${DEC_PLAN:-$WORK/plans/vitgpt2_decoder}
 ENC_CONFIGS=${ENC_CONFIGS:-$REPO/experiments/perseus_vit_gpt2/configs/encoder_configs.json}
 DEC_CONFIGS=${DEC_CONFIGS:-$REPO/experiments/perseus_vit_gpt2/configs/decoder_configs.json}
+DEC_ENTRY=${DEC_ENTRY:-}
 
 export LD_LIBRARY_PATH=/usr/local/cuda-13.2/lib64:${LD_LIBRARY_PATH:-}
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
@@ -75,6 +76,13 @@ MISMATCH_FLAG=""
 [ "${ALLOW_MISMATCH:-0}" = "1" ] && MISMATCH_FLAG="--allow-mismatch"
 REF_FLAG=""
 [ "${REF:-1}" = "0" ] && REF_FLAG="--no-ref"
+DEC_ENTRY_FLAG=""
+[ -n "${DEC_ENTRY}" ] && DEC_ENTRY_FLAG="--dec-entry $DEC_ENTRY"
+CLIENT_WORK_FLAG=""
+if [ -n "${CLIENT_WORK_DIR:-}" ]; then
+  mkdir -p "$CLIENT_WORK_DIR"; chmod 700 "$CLIENT_WORK_DIR"
+  CLIENT_WORK_FLAG="--work-dir $CLIENT_WORK_DIR"
+fi
 
 echo "[run_e2e] image=$IMAGE tokens=$TOKENS"
 echo "[run_e2e] run dir=$RUN_DIR"
@@ -87,7 +95,7 @@ echo "[run_e2e] configs: $ENC_CONFIGS ; $DEC_CONFIGS"
   --enc-configs "$ENC_CONFIGS" --dec-configs "$DEC_CONFIGS" \
   --addr-enc "$ENC_ADDR" --addr-dec "$DEC_ADDR" \
   --enc-stc-cache 16 --dec-stc-cache 8 \
-  $ENC_GRAPHS_FLAG $FORCE_FLAG \
+  $ENC_GRAPHS_FLAG $FORCE_FLAG $DEC_ENTRY_FLAG \
   > "$RUN_DIR/logs/evaluator.log" 2>&1 &
 EVAL_PID=$!
 
@@ -98,21 +106,29 @@ EVAL_PID=$!
   --enc-plan "$ENC_PLAN" --dec-plan "$DEC_PLAN" \
   --enc-configs "$ENC_CONFIGS" --dec-configs "$DEC_CONFIGS" \
   --threads "$THREADS" --connect-timeout "$CONNECT_TIMEOUT" \
-  --secret-file "$SECRET_FILE" --out "$RUN_DIR/client_result.json" \
+  --secret-file "$SECRET_FILE" --out "$RUN_DIR/client_result.json" $CLIENT_WORK_FLAG \
   $ENC_GRAPHS_FLAG $MISMATCH_FLAG $REF_FLAG \
   > "$RUN_DIR/logs/client.log" 2>&1 &
 CLIENT_PID=$!
 
-# wait for either process; if the evaluator dies first, stop the waiting client
+# wait for either process; if the evaluator dies first stop the waiting client; if the client dies first give
+# the evaluator a grace period to notice the closed connection and finish, then stop it
 while kill -0 "$EVAL_PID" 2>/dev/null && kill -0 "$CLIENT_PID" 2>/dev/null; do sleep 2; done
 if kill -0 "$CLIENT_PID" 2>/dev/null; then
-  echo "[run_e2e] evaluator exited while the client was waiting; stopping the client" >&2
+  echo "[run_e2e] evaluator exited while the client was still running; stopping the client" >&2
   kill "$CLIENT_PID" 2>/dev/null || true
+  sleep 2; kill -9 "$CLIENT_PID" 2>/dev/null || true
   wait "$CLIENT_PID" 2>/dev/null; CLIENT_RC=124
   wait "$EVAL_PID"; EVAL_RC=$?
 else
   wait "$CLIENT_PID"; CLIENT_RC=$?
-  wait "$EVAL_PID"; EVAL_RC=$?
+  for _ in $(seq 1 120); do kill -0 "$EVAL_PID" 2>/dev/null || break; sleep 1; done
+  if kill -0 "$EVAL_PID" 2>/dev/null; then
+    echo "[run_e2e] evaluator still running after the client exit; stopping it" >&2
+    kill "$EVAL_PID" 2>/dev/null || true
+    sleep 2; kill -9 "$EVAL_PID" 2>/dev/null || true
+  fi
+  wait "$EVAL_PID" 2>/dev/null; EVAL_RC=$?
 fi
 
 echo "[run_e2e] evaluator rc=$EVAL_RC  client rc=$CLIENT_RC"

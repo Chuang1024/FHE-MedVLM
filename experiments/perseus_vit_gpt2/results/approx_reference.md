@@ -1,88 +1,66 @@
-# Polynomial / fake-approximation reference — smoke run
+# Polynomial-approximation reference on the holdout sets (fitted configs)
 
-Status: **API ready, fitted ViT-GPT2 configs pending**.  `reference.approx_reference` and
-`reference.approx_report` consume Perseus-format configs (`norm` / `softmax` / `softgelu` /
-`cutmax`, parsed by `perseus.impl.config.load_configs`) and run the float64 graph with Perseus'
-plaintext polynomial mirror (`perseus.examples.gpt2.ref` + `perseus.impl.poly`).  A missing site
-entry or an excluded site runs the exact float64 function.
+Configs: encoder sha256 `dab0fb8615722dc83e97a465e0d8c26bb91ab6320bd6ed2e461311e04e73b0a1`, decoder sha256 `9d0df77125ba67484ded42eb95b4fa53c975bdfc84df4f7c7e267c93d70f4978` (Perseus-format; `perseus.impl.config.load_configs`).  Mirror env: {'SM_CHEB_GS': '1', 'LN_CHEB': '1', 'SM_GS_FIRST': '1', 'OMP_NUM_THREADS': '4'}; kc1_exact=False.
+Model `nlpconnect/vit-gpt2-image-captioning` @ `dc68f91c06a1ba6f15268e5b9c13ae7a7c514084`; reference = exact FP64 (`weights.py`), candidate = approximate float64 graph (`reference.approx_report`); images = 16 ({'validation': 8, 'test': 8}); run 2026-12-19T12:47:38+08:00 → 2026-12-19T12:51:54+08:00 (256 s).
 
-The run below is a **plumbing smoke test with Perseus' shipped configs**, which were fitted on
-different activations; it is not a statement about the approximation error of the calibrated
-ViT-GPT2 configs.  `results/approx_reference_smoke.json` holds the full report; rerun
-`approx_report` with `configs/encoder_configs.json` and `configs/decoder_configs.json` once
-calib-dev's fits exist.
-
-## Smoke configuration
-
-* image: `coco_airplane_000000005477` (calibration, airplane), frozen rows from
-  `weights.image_rows`; exact tokens (HF = FP64):
-  `[64, 1588, 12644, 24683, 5586, 319, 1353, 286, 281, 9003, 256, 32813, 220, 50256, 64, 1588]`.
-* encoder config: Perseus `vit_base` for blocks 0..4 only; blocks 5..11 exact.  (Shipped
-  `vit_base` cannot be used for blocks ≥5: this model's exact encoder block outputs reach
-  ±1300 by block 11, far outside the shipped norm bands, and the Remez/Newton inverse-sqrt
-  overflows to NaN — see the block-range audit below.)
-* decoder config: Perseus `gpt2_base` (all 12 blocks: norm/softmax/softgelu; cross-attention
-  `ln_x`/`xattn` sites fall back to exact because `gpt2_base` has no cross entries; `cutmax`
-  present).
-* `max_new=16`, fixed greedy (no EOS stop), `use_cutmax=False` for the comparison; the CutMax
-  path was exercised separately for 2 steps.
-
-## Results (approx vs exact FP64, identical prefixes)
+## Aggregate
 
 | quantity | value |
 |---|---|
-| approx greedy tokens vs exact | **identical** 16/16, first divergence none, top-1 agreement 1.0, mean top-5 overlap 1.0 |
-| per-step logit rel_l2 (16 steps) | mean 3.8e-4, max 1.1e-3 (step 8); per-step range 5.5e-5 … 1.1e-3 |
-| logit max abs (per step) | mean 0.020, max 0.033 |
-| encoder final LN rel_l2 | 2.7e-3 (approx blocks 0..4, exact 5..11) |
-| encoder block rel_l2 | b0 1.4e-3, b1 2.4e-3, b2 3.1e-3, b3 3.2e-3, b4 3.3e-3; b5..11 1.2e-3..2.0e-3 (propagated) |
-| cross K/V (from approx encoder LN) vs exact | worst 3.0e-3 |
-| sites applied | enc: norm 10, softmax 5, gelu 5; dec: norm 400, softmax 192, gelu 192 (16 greedy steps × 25/12/12) |
-| CutMax smoke (2 steps, `gpt2_base.cutmax`) | runs, 2 calls, tokens `[64, 1588]`, logits finite |
-| wall clock (CPU, shared server) | 20.7 s for `approx_report` (exact encoder + 16-step approx greedy + 16-step approx teacher-forced pass + exact logits) |
+| greedy tokens identical (16/16) | 16/16 |
+| first divergence | none on 16/16 |
+| per-step top-1 agreement (mean / min) | 1.0000 / 1.0000 |
+| mean top-5 overlap | 0.9984 |
+| encoder final LN rel_l2 (mean / max) | 9.018e-04 / 1.644e-03 |
+| encoder worst block rel_l2 (mean / max) | 9.758e-04 / 2.790e-03 |
+| cross K/V worst rel_l2 (mean / max) | 1.055e-03 / 3.081e-03 |
+| logits rel_l2 per step (mean / max) | 0.0023 / 0.0060 |
+| worst single-step logits rel_l2 | 0.0526 |
+| logits max_abs (mean of per-image means / worst) | 0.102 / 0.997 |
+| logits rel_l2 over all image-steps (mean / max) | 0.0023 / 0.0526 |
+| per-step top-1 agreement minimum | 1.0000 |
+| CutMax argmax hit rate (rows) | 1.0000 (256/256); misses 0 |
+| CutMax band max ratio / max frac over | 0.903 / 0.000 |
+| CutMax argmax tokens == exact | 16/16 |
+| OOB encoder | 0/205690064 |
+| OOB decoder (greedy pass) | 0/143905408 |
+| OOB decoder (teacher-forced pass) | 0/17022208 |
+| wall time per image (mean encoder / greedy / tf / total) | 7.4 / 6.7 / 0.6 / 15.9 s |
 
-The exact-fallback path (`enc_configs=None, dec_configs=None`) is separately tested to
-reproduce `weights.py` logits to 1.9e-13 and the exact tokens.
+## Per image
 
-## Encoder activation-range audit (why per-site calibration is needed)
+| id | split | tag | token eq | mean logits rel_l2 | max step rel_l2 | top1 | enc LN rel_l2 | worst block | KV worst | CutMax hit/band | OOB (enc/dec) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| coco_dog_000000053529 | validation | dog | yes | 0.0060 | 0.0526 | 1.000 | 1.23e-03 | 1.01e-03 | 1.18e-03 | 1.00/0.81 | 0/0 |
+| coco_cat_000000039769 | validation | cat | yes | 0.0012 | 0.0055 | 1.000 | 8.12e-04 | 5.89e-04 | 8.27e-04 | 1.00/0.80 | 0/0 |
+| coco_airplane_000000052017 | validation | airplane | yes | 0.0016 | 0.0071 | 1.000 | 7.54e-04 | 9.21e-04 | 7.63e-04 | 1.00/0.80 | 0/0 |
+| coco_food_000000029675 | validation | food | yes | 0.0013 | 0.0062 | 1.000 | 6.46e-04 | 4.44e-04 | 6.38e-04 | 1.00/0.80 | 0/0 |
+| places_building_apartment_building-outdoor_Places365_val_00015477 | validation | building | yes | 0.0029 | 0.0191 | 1.000 | 7.70e-04 | 1.15e-03 | 7.66e-04 | 1.00/0.80 | 0/0 |
+| places_mountain_mountain_Places365_val_00019131 | validation | mountain | yes | 0.0040 | 0.0452 | 1.000 | 6.28e-04 | 5.14e-04 | 6.32e-04 | 1.00/0.80 | 0/0 |
+| places_beach_beach_Places365_val_00014416 | validation | beach | yes | 0.0017 | 0.0066 | 1.000 | 1.06e-03 | 8.50e-04 | 1.05e-03 | 1.00/0.80 | 0/0 |
+| places_indoor_restaurant_Places365_val_00009792 | validation | indoor | yes | 0.0019 | 0.0145 | 1.000 | 1.64e-03 | 1.62e-03 | 3.08e-03 | 1.00/0.83 | 0/0 |
+| coco_dog_000000052891 | test | dog | yes | 0.0011 | 0.0055 | 1.000 | 9.21e-04 | 7.62e-04 | 1.60e-03 | 1.00/0.82 | 0/0 |
+| coco_cat_000000051008 | test | cat | yes | 0.0020 | 0.0078 | 1.000 | 7.69e-04 | 6.04e-04 | 7.56e-04 | 1.00/0.80 | 0/0 |
+| coco_car_000000009891 | test | car | yes | 0.0020 | 0.0140 | 1.000 | 1.27e-03 | 2.79e-03 | 1.66e-03 | 1.00/0.85 | 0/0 |
+| coco_train_000000039670 | test | train | yes | 0.0013 | 0.0052 | 1.000 | 8.79e-04 | 6.60e-04 | 8.80e-04 | 1.00/0.80 | 0/0 |
+| coco_food_000000027696 | test | food | yes | 0.0015 | 0.0086 | 1.000 | 6.67e-04 | 4.68e-04 | 6.58e-04 | 1.00/0.90 | 0/0 |
+| places_building_house_Places365_val_00013291 | test | building | yes | 0.0025 | 0.0164 | 1.000 | 8.11e-04 | 5.81e-04 | 8.04e-04 | 1.00/0.80 | 0/0 |
+| places_beach_beach_Places365_val_00030715 | test | beach | yes | 0.0039 | 0.0363 | 1.000 | 7.41e-04 | 2.06e-03 | 7.55e-04 | 1.00/0.80 | 0/0 |
+| places_indoor_bedroom_Places365_val_00020849 | test | indoor | yes | 0.0019 | 0.0065 | 1.000 | 8.27e-04 | 6.02e-04 | 8.18e-04 | 1.00/0.82 | 0/0 |
 
-Exact HF/FP64 encoder block-output ranges on `coco_airplane_000000005477`:
+## Out-of-band ratios per site (aggregated over all holdout images)
 
-| block | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| min | -7.4 | -7.7 | -11.7 | -21.5 | -164 | -495 | -800 | -845 | -874 | -900 | -888 | -825 |
-| max | 21.1 | 22.4 | 21.5 | 35.1 | 186 | 721 | 1180 | 1224 | 1250 | 1311 | 1305 | 1347 |
+### encoder: OOB 0/205690064 (ratio 0.00e+00)
 
-The residual stream is not renormalised until the final encoder LayerNorm, so the input
-variances of `ln_1`/`ln_2` for blocks ≥4 (and of `transformer.ln_f`) are large; a fit whose
-`z_max` only covers ~12 (as shipped `vit_base` does) overflows.  Calibration must be per block
-on these activations.  The decoder (GPT-2) activations are well-behaved with the shipped
-`gpt2_base` bands (roughly 1e-4–1e-3 relative error).
+No out-of-band values at any site.
 
-## How to run with fitted configs
+### decoder (greedy pass): OOB 0/143905408 (ratio 0.00e+00)
 
-```python
-import reference as R
-from transformers import AutoTokenizer
+No out-of-band values at any site.
 
-tok = AutoTokenizer.from_pretrained("<model_dir>", local_files_only=True)
-img = "<data_root>/validation/<id>.jpg"
-rep = R.approx_report(
-    img,
-    enc_configs="experiments/perseus_vit_gpt2/configs/encoder_configs.json",
-    dec_configs="experiments/perseus_vit_gpt2/configs/decoder_configs.json",
-    max_new=16, use_cutmax=True, exact_tokens=None, tokenizer=tok)
-# rep["tokens_approx_vs_exact"], rep["logits_approx_vs_exact_on_exact_prefix"],
-# rep["encoder_approx_vs_exact"], rep["cross_kv_approx_vs_exact"], rep["sites"]
-```
+### decoder (teacher-forced pass): OOB 0/17022208 (ratio 0.00e+00)
 
-`exact_tokens` may be passed (e.g. the leader's fixed-16 sequence) to skip the ~10 s exact
-greedy loop; `approx_reference(..., prefix_tokens=<16 ids>)` teacher-forces given prefixes
-without greedy decoding.
+No out-of-band values at any site.
 
-Site keys read (Perseus naming, same as `weights.py`):
-`transformer.h.{b}.ln_1`, `.ln_2`, `.attn`, `.mlp.act` for both halves, plus `.ln_x`, `.xattn`
-for decoder cross-attention, `transformer.ln_f`, and `cutmax`.  `center_scale_sq` is applied per
-token position via `c_eff_sq(pos)`; `lnf_fold` and folded `ln_1`/`ln_2` are algebraically
-identical to the unfolded graph in the plaintext mirror (they only save ciphertext products), so
-the standard affine LayerNorm is used.
+Per-site details for every site are in `results/approx_reference.json` → `aggregates.oob_per_site`.
+

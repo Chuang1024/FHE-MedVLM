@@ -237,6 +237,14 @@ def main(argv=None):
         dec["calibration_images"] = {"n": len(calib), "ids": [i for i, _, _ in calib]}
         dec["holdout"] = dec_stats
         dec["holdout_summary"] = dec_summary
+        dec["hf_vs_fp64"] = {
+            "val": {"n": len(val_dec["hf_vs_fp64"]),
+                    "max_abs": float(max(d["max_abs"] for d in val_dec["hf_vs_fp64"])),
+                    "rel_l2": float(max(d["rel_l2"] for d in val_dec["hf_vs_fp64"]))},
+            "calib_note": "HF float64 decoder vs weights.decoder_ref: 4.8e-13 max_abs on 2 calibration images "
+                          "(scripts.calibrate run); the validator logits above are the HF forward on the FP64 "
+                          "encoder output (the teacher-forced prefixes are the FP64 greedy tokens)",
+        }
         dec.setdefault("fit", {})
         dec["fit"]["softmax"] = {**self_stats, **xattn_stats}
         dec["fit"]["softmax_refit"] = meta["softmax_refit"]

@@ -1075,11 +1075,15 @@ def _gelu_erf(x):
 
 
 class _ApproxState:
-    def __init__(self, enc_cfg, dec_cfg, sites, use_cutmax):
+    def __init__(self, enc_cfg, dec_cfg, sites, use_cutmax, kc1_exact=False):
         self.enc_cfg = enc_cfg
         self.dec_cfg = dec_cfg
         self.sites = set(sites)
         self.use_cutmax = bool(use_cutmax)
+        # diagnostic only: the BOS step (kc=1) has a trivially exact softmax of 1.0; the faithful
+        # mirror runs the configured THOR/reciprocal there too.  kc1_exact=True replaces just
+        # that row with the exact value so the remaining approximation error can be separated.
+        self.kc1_exact = bool(kc1_exact)
         self.ops, self.P, self.REF = _perseus_mirror()
         self.counts = {"enc": {"norm": 0, "softmax": 0, "gelu": 0},
                        "dec": {"norm": 0, "softmax": 0, "gelu": 0},
@@ -1268,7 +1272,8 @@ def _self_attn_causal(st: _ApproxState, q, k, v, scfg, where: str, site: str | N
     H, dh = W.HEADS, W.HEAD_DIM
     T = q.shape[0]
     out = np.zeros_like(q)
-    approx = scfg is not None and "softmax" in st.sites
+    approx = (scfg is not None and "softmax" in st.sites
+              and not (st.kc1_exact and T == 1))
     if approx:
         st.counts[where]["softmax"] += 1
     for h in range(H):
@@ -1452,7 +1457,7 @@ def _cutmax_stats(rows, cutmax_cfg, st: _ApproxState) -> dict:
 def approx_reference(source, *, enc_configs=None, dec_configs=None, max_new: int = W.MAX_NEW,
                      stop_at_eos: bool = False, use_cutmax: bool = True,
                      sites=("norm", "softmax", "gelu"), prefix_tokens=None,
-                     tokenizer=None) -> dict:
+                     tokenizer=None, kc1_exact: bool = False) -> dict:
     """Polynomial / fake-approximation reference on the float64 graph.
 
     ``source``: image path, (197,768) rows or (3,224,224) pixels.  ``enc_configs`` /
@@ -1468,7 +1473,7 @@ def approx_reference(source, *, enc_configs=None, dec_configs=None, max_new: int
     rows = _as_rows(source)
     enc_store, dec_store = weight_stores()
     st = _ApproxState(_approx_load_configs(enc_configs), _approx_load_configs(dec_configs),
-                      sites, use_cutmax)
+                      sites, use_cutmax, kc1_exact=kc1_exact)
     t1 = time.perf_counter()
     enc_ln, enc_blocks = _approx_encoder(st, enc_store, rows)
     t_enc = time.perf_counter() - t1
@@ -1524,7 +1529,7 @@ def approx_reference(source, *, enc_configs=None, dec_configs=None, max_new: int
 
 def approx_report(source, *, enc_configs=None, dec_configs=None, max_new: int = W.MAX_NEW,
                   use_cutmax: bool = True, exact_tokens=None, tokenizer=None,
-                  sites=("norm", "softmax", "gelu")) -> dict:
+                  sites=("norm", "softmax", "gelu"), kc1_exact: bool = False) -> dict:
     """Approximation error of the approximate graph against the exact FP64 reference.
 
     One approximate encoder pass feeds both the greedy decode (CutMax argmax when available and
@@ -1550,7 +1555,7 @@ def approx_report(source, *, enc_configs=None, dec_configs=None, max_new: int = 
 
     # one approximate encoder pass; env switches implied by the configs are set in _ApproxState
     st = _ApproxState(_approx_load_configs(enc_configs), _approx_load_configs(dec_configs),
-                      sites, use_cutmax)
+                      sites, use_cutmax, kc1_exact=kc1_exact)
     t1 = time.perf_counter()
     ap_ln, ap_blocks = _approx_encoder(st, enc_store, rows)
     enc_oob = st.take_oob("enc")
@@ -1614,7 +1619,7 @@ def approx_report(source, *, enc_configs=None, dec_configs=None, max_new: int = 
         "source": {"rows_shape": list(rows.shape)},
         "configs": {"enc": str(enc_configs), "dec": str(dec_configs)},
         "settings": {"max_new": max_new, "use_cutmax": bool(use_cutmax), "sites": list(sites),
-                     "mirror_env": st.mirror_env},
+                     "mirror_env": st.mirror_env, "kc1_exact": bool(kc1_exact)},
         "sites": st.site_counts(),
         "exact": {"tokens": ex_tokens, "eos_step": ex_eos,
                   "caption": _text_of(tokenizer, ex_tokens[:ex_eos] if ex_eos is not None else ex_tokens),

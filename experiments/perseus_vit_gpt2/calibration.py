@@ -779,12 +779,14 @@ def fit_norm_configs(collected, knob_dict, flat=False, bounds_override=None, onl
         d = collected[name]
         pos = None if flat else d.pos
         max_vs, min_vs = _site_var_bounds(name, knobs)
-        mode = "absolute"
+        if not math.isfinite(max_vs):
+            # the calibration's non-absolute branch: fit band from the observed z range (ln_f; optional floor)
+            mode = "data-driven (floor)" if min_vs > 0.0 else "data-driven"
+        else:
+            mode = "absolute"
         if bounds_override and name in bounds_override:
             max_vs, min_vs = bounds_override[name]
             mode = "data-driven (override)"
-        elif max_vs == float("inf") and min_vs == 0.0:
-            mode = "data-driven"
         cfg = fit_norm(d.var, d.kind, d.eps, d.cx, pos, knobs, max_vs, min_vs)
         if flat:
             cfg.pop("center_scale_sq", None)

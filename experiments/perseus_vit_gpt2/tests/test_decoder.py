@@ -530,6 +530,7 @@ class TestFakeDecoder(unittest.TestCase):
 
     def _fill(self):
         self.model.cross_metas = None
+        self.model.start()                              # reset the self-attention caches (shared model across tests)
         self.model.fill_plain(self.enc_out)
 
     def test_full_vocab_lm_head_and_feedback_tiles(self):

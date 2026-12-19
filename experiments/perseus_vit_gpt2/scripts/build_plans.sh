@@ -62,7 +62,7 @@ build_decoder() {
   cd "$REPO"
   PYTHONPATH="$REPO:$P/python" "$PY" -m experiments.perseus_vit_gpt2.decoder_runner planned \
       --plan "$W/plans/$DEC_PLAN" --enc-plan "$W/plans/$ENC_PLAN" --image "$CAL_IMG" \
-      --configs "$DEC_CFG" --tokens 16 --compile-only
+      --configs "$DEC_CFG" --tokens 16 --entry "$DEC_ENTRY" --compile-only
   "$PY" -c "import numpy as np, sys; sys.path.insert(0,'$REPO'); from experiments.perseus_vit_gpt2 import weights as W; s=W.VitGpt2Store('encoder'); _,e=W.encoder_ref(s, W.image_rows('$CAL_IMG')); np.save('$W/plans/$DEC_PLAN/capture_enc_out.npy', e); print('saved capture_enc_out', e.shape)"
 }
 
