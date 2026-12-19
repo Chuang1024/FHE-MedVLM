@@ -1,0 +1,15 @@
+{
+  "run_id": "20261219-vitgpt2-perseus",
+  "git_branch": "experiment/perseus-vit-gpt2",
+  "git_commit": "",
+  "perseus_commit": "fdf599841c78d27ac921aef655f67bef02f6ff79",
+  "model_revision": "dc68f91c06a1ba6f15268e5b9c13ae7a7c514084",
+  "last_verified_stage": "workspace+model download verified",
+  "current_stage": "environment build; reference/encoder/decoder implementation",
+  "last_successful_command": "",
+  "last_failed_command": "",
+  "first_failed_operator": "",
+  "next_command": "",
+  "next_action": "finish Perseus build and native reference",
+  "checkpoint_valid": false
+}
