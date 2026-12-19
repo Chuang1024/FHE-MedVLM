@@ -2,7 +2,8 @@
 
 Status: **frozen 2026-12-19** (calibration split 32 images, validation split 8 images, test split 8 images;
 manifest `data/manifest.json`, schema `medveil-vitgpt2-images/v1`, file sha256
-`94ef20f3babdae839bf49893016e8f4b79f45f053ce4dbad9161a10333525ffd`).
+`94ef20f3babdae839bf49893016e8f4b79f45f053ce4dbad9161a10333525ffd`). Final 16-holdout approx-graph check
+(8 validation + 8 test): 16/16 exact token sequences, 0/366.6M out-of-band, CutMax 256/256 — §5.1.
 
 | deliverable | path | size | sha256 |
 |---|---|---|---|
@@ -299,6 +300,41 @@ Cross-checks with the other agents: native-ref's `reference.approx_reference` ru
 `perseus.impl.config.load_configs`; decoder-dev's 16-step fake passed 16/16 tokens with the earlier (12:36)
 decoder config, whose norm/gelu/cutmax sections are identical to the final one (only softmax changed).
 
+### 5.1 Final 16-holdout approx-graph verification (native-ref)
+
+`scripts/run_approx_holdout.py` (native-ref's plaintext approximate graph vs the exact FP64 reference, greedy
+CutMax argmax + teacher-forced per-step logits, mirror env `SM_CHEB_GS=1` / `LN_CHEB=1` / `SM_GS_FIRST=1`,
+`OMP_NUM_THREADS=4`) on the frozen pair (encoder `dab0fb86…`, decoder `98aafbce…`) over **all 8 validation +
+8 test images**; config hashes snapshotted before loading and re-checked after → unchanged. 252 s.
+Sanitized outputs: `results/approx_reference.json` (sha256 `365c0d99…f505`), `results/approx_reference.md`
+(`93b993ef…0410`), `results/approx_reference_attribution.json` (`7fa50582…0cbe`); raw per-image reports are
+server-only under `$WORK/runs/approx/`.
+
+* **Tokens**: 16/16 images have identical 16-token greedy sequences (CutMax argmax); first divergence none;
+  per-step top-1 agreement 1.0000 (256/256 steps); mean top-5 overlap 1.0000; exact == approx text everywhere.
+* **Logits** (teacher-forced on the exact prefixes): rel_l2 per step mean **0.0182 %** (1.82e-4), worst
+  image-mean **0.030 %** (3.01e-4), worst single step **0.315 %** (3.15e-3); max_abs mean 0.0091, worst 0.094.
+* **CutMax**: **256/256 argmax hits**; per-image band max ratio 0.798–0.902 (worst on test
+  `places_building_house_Places365_val_00013291`), per-iteration max 0.902, final-sum max 0.800, max frac over
+  0.000 at every iteration and for the sum; argmax token lists == exact 16/16.
+* **Out of band**: **0 / 366,617,680** (encoder 205,690,064; decoder greedy pass 143,905,408; decoder
+  teacher-forced 17,022,208). Tightest margins: encoder norm h.0.ln_2 0.583; encoder GELU h.11 0.833
+  (27.0/32.42); decoder GELU h.4 0.912 (7.79/8.54), h.10 0.899, h.3 0.884; decoder norm h.9.ln_x 0.570;
+  encoder softmax tightest h.3.attn obs [-9.23, 11.05] vs clip [-12.36, 13.52]; decoder softmax tightest
+  h.0.xattn obs [-3.53, 4.32] vs clip [-4.25, 5.46]; 0 scores outside the clip across all 36 softmax sites.
+* **Encoder**: final-LN rel_l2 mean 9.0e-4 / max 1.64e-3 (validation restaurant); worst-block 9.8e-4 /
+  2.79e-3; cross-KV worst 1.05e-3 / 3.08e-3. Ablation on the validation dog: encoder-only → logits 0.019 %
+  mean / 0.14 % max; encoder norm/softmax alone ~2e-6. So the h.6/h.10 best-effort encoder GELUs stay harmless.
+* **Attribution** (validation dog, teacher-forced on exact prefixes): decoder softmax 0.039 % mean / 0.47 % max
+  (h.11 0.018 %/0.25 %, h.3 0.0085 %, h.2 0.0066 %); decoder GELU 0.031 % / 0.30 % (h.3 0.024 %/0.29 %,
+  h.2 0.010 %/0.08 % after the degree-255 fix, h.11 0.003 %); decoder norm 3e-6; encoder GELU 0.019 %/0.14 %;
+  combined 0.030 %/0.16 %. Largest remaining single sites are decoder h.3 GELU (0.024 %/0.29 %) and h.11
+  cross-attention softmax (0.018 %/0.25 %) — both an order of magnitude below the token-flip margin
+  (top-1 1.0, 16/16 tokens), so no further config change was made.
+* **History for the record**: pre-`9d0df771` had the h.1 kc=1 BOS overshoot (logits mean 2.3 % / max 12.3 %,
+  tokens still 16/16) → fixed by the robust self-attention band; `9d0df771` had the h.2 degree-191 GELU (mean
+  0.23 % / max 5.26 %, tokens 16/16, CutMax 256/256, OOB 0) → superseded by `98aafbce` (final numbers above).
+
 ## 6. Runtime notes (`meta.runtime`)
 
 * Encoder: `LN_CHEB=1`, `SM_CHEB_GS=1`, `SM_GS_FIRST=1`, `GELU_FOLD=1`, `zladder=1` (all norm sites),
@@ -360,9 +396,11 @@ write the config first and the stats second, atomically, and never touch the enc
   16/16 tokens. All other decoder GELU sites are ≤ 191 and ≤ 9.3e-5. The decode path has no range split.
 * **Encoder GELU h.6/h.10** are the only encoder sites above 1e-4 (9.0e-4 / 4.1e-4); encoder LN rel_l2 stays
   ≤ 9.2e-4 in the approx check and all encoder OOB counts are 0.
-* **Encoder/decoder clip margins** are 15 % of the observed 32-image range. Validation produced no
-  out-of-clip score and no out-of-domain GELU input; a test-split outlier beyond the clip would extrapolate the
-  exp series (xattn and encoder) — check `approx_report` on the test split if it shows up.
+* **Encoder/decoder clip margins** are 15 % of the observed 32-image range. The final 16-holdout approx run has
+  **0/366,617,680 out-of-band values** (no out-of-clip score, no out-of-domain GELU/norm input); the tightest
+  usages are encoder GELU h.11 0.833, decoder GELU h.4 0.912 and decoder h.10 0.899 (~9–17 % headroom), and
+  all 36 softmax clips are ≤ ~0.9 used. A future out-of-distribution image beyond a clip would extrapolate the
+  exp series / GELU polynomial — the `approx_report` OOB counters are the check to run on any new data.
 * **Decoder self-attention** round-0 seed is guaranteed for any in-clip row (robust design). Cross-attention's
   seed band remains data-calibrated (one validation row outside, benign); the refine rounds keep its error
   ≤ 4.7e-4.

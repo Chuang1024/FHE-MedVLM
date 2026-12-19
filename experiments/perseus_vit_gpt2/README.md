@@ -17,11 +17,31 @@ client: RGB image -> public deterministic ViTImageProcessor preprocessing -> enc
 
 Branch: `experiment/perseus-vit-gpt2` (based on `route-a/pro6000`, not `main`).
 
-## Status
+## Status — complete and verified
 
-This directory is under active construction. See `HANDOFF.md` for the machine-readable state
-and `RESULTS.md` for only verified measurements. Nothing in this README is a claim of a
-finished encrypted end-to-end run until `RESULTS.md` records one.
+The real-CKKS end-to-end pipeline ran successfully in the isolated two-process setting on the
+official weights: 12-layer ViT → 197 encrypted visual tokens → 12 cross-attention caches →
+12-layer GPT-2 (self + cross + MLP) → final LN → all 50257 logits → encrypted CutMax + encrypted
+embedding feedback → 16 fixed autoregressive steps, with the evaluator holding no secret and no
+image and no mid-run decryption.
+
+Headline results (details, commands, per-step numbers and limitations in `REPORT.md` and
+`RESULTS.md`):
+
+| real CKKS run | result |
+|---|---|
+| test dog 52891, 16 tokens | tokens == FP64 **16/16**, text “a dog is playing with a frisbee on the beach ”; EOS pos 13 retained, steps 14–15 continue; wall 449 s |
+| test cat 51008, 16 tokens | tokens == FP64 **16/16**, text “a cat is sitting on a laptop computer ”; EOS pos 9 retained; wall 439 s |
+| calibration airplane 5477, 1 token | token 64 == FP64, text “a”; wall 395 s |
+| test dog zero-vision, 16 tokens | tokens == zero-rows FP64 **16/16**, “a small white bird is flying through the air ”; wall 440 s |
+| test dog repeated encryption | identical 16-token sequence/text across independent encryptions; 2×16-step + 2×1-token runs all consistent |
+| full E2E 16 tokens | server decode **44.39 s** after import (fwd median 2.33 s/token); full wall 449 s incl. keygen/compile/setup; peak GPU **79.4 GB** |
+
+Reference/approximation paths: HF vs FP64 48/48; fitted polynomial approximation 16/16 holdout
+token sequences identical, 0/366.6M out-of-band, CutMax 256/256.
+
+The top-level entry point was verified end-to-end on the GPU (1-token dog run
+`runs/serving/20261219_064853_t1`, all client/evaluator checks pass).
 
 ## Layout
 
@@ -52,13 +72,33 @@ finished encrypted end-to-end run until `RESULTS.md` records one.
   block's trained cross-attention K/V projection from the 197 x 768 final encoder states.
 - No suppression, language tokens, timestamp tokens, or candidate-vocabulary restrictions.
 
-## Reproduce (target interface)
+## Reproduce (verified)
+
+On the server environment (Perseus venv + compiled `_pc`, plans in `$WORK/plans`, frozen images,
+`$WORK` = private work root):
 
 ```bash
+cd $WORK/FHE-MedVLM
+
+# 16 encrypted tokens, test dog (the exact command reported in REPORT.md)
+RUN_DIR=$WORK/runs/serving/repro_16tok TOKENS=16 \
+  IMAGE=$WORK/datasets/vitgpt2/test/coco_dog_000000052891.jpg THREADS=32 \
+  CLIENT_WORK_DIR=/dev/shm/vitgpt2_client_repro_16tok \
+  bash experiments/perseus_vit_gpt2/scripts/run_e2e.sh
+
+# same through the top-level entry point (encrypted path verified with 1 token)
 bash experiments/perseus_vit_gpt2/run.sh \
-    --image /path/to/image.jpg --max-new-tokens 16 --backend perseus --encrypted
+    --image $WORK/datasets/vitgpt2/test/coco_dog_000000052891.jpg \
+    --max-new-tokens 16 --backend perseus --encrypted
+
+# plaintext reference paths
+bash experiments/perseus_vit_gpt2/run.sh --image IMG --max-new-tokens 16 --backend fp64
+bash experiments/perseus_vit_gpt2/run.sh --image IMG --max-new-tokens 16 --backend approx
+bash experiments/perseus_vit_gpt2/run.sh --image IMG --max-new-tokens 16 --backend native
 ```
 
-The exact passing commands and environment are recorded in `RESULTS.md` / `HANDOFF.md` when
-verified. The evaluator never receives the CKKS secret key; `client.py` and `evaluator.py`
-are separate processes.
+The exact passing commands, logs and environment are recorded in `RESULTS.md`, `HANDOFF.md`
+and `docs/ENVIRONMENT.md`; the raw private run directories stay under `$WORK/runs/serving/`
+(not committed). The evaluator never receives the CKKS secret key or the image; `client.py`
+and `evaluator.py` are separate processes. Isolation is functional (same host/user), not a
+production sandbox.

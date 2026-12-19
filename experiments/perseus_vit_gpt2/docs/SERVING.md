@@ -298,7 +298,9 @@ IMAGE=/path/to.jpg RUN_DIR=$WORK/runs/serving/dog_t16 THREADS=64 TOKENS=16 \
 
 The script launches the evaluator and the client as separate processes and prints the result
 summary; logs are in `$RUN_DIR/logs/{evaluator,client}.log`, the sanitized summaries in
-`$RUN_DIR/{evaluator,client}_result.json`. `run_e2e.sh` sets `LD_LIBRARY_PATH=/usr/local/cuda-13.2/lib64`,
+`$RUN_DIR/{evaluator,client}_result.json`, and a compact sanitized `$RUN_DIR/summary.json`
+(tokens/text/EOS, FP64 comparison, per-step metrics, timings, bytes, checks; no absolute paths,
+secrets or pixels). `run_e2e.sh` sets `LD_LIBRARY_PATH=/usr/local/cuda-13.2/lib64`,
 `CUDA_VISIBLE_DEVICES`, `PYTHONPATH` (repo + Perseus `python/`) and `VITGPT2_MODEL_DIR`. Expect the
 evaluator to compile the encoder (minutes) before the encoder socket appears and to compile the
 decoder (minutes) between the phases; the client waits up to `CONNECT_TIMEOUT` (default 7200 s) for
@@ -308,7 +310,23 @@ Environment variables: `WORK`, `REPO`, `PY`, `IMAGE`, `TOKENS`, `RUN_DIR`, `THRE
 `ENC_GRAPHS`, `ALLOW_MISMATCH`, `REF`, `CONNECT_TIMEOUT`, `ENC_PLAN`, `DEC_PLAN`, `ENC_CONFIGS`,
 `DEC_CONFIGS`, `DEC_ENTRY`, `SECRET_FILE`, `CLIENT_WORK_DIR` (key-bundle staging; set it to another
 filesystem, e.g. `/root/serving_client`, if a plan's bundle is large enough that the bundle file plus
-the server's received copy would not fit twice under `$WORK/runs`).
+the server's received copy would not fit twice under `$WORK/runs`), `ZERO_VISION=1` (ablation, below).
+
+### Zero-vision ablation
+
+`--zero-vision` (client) / `ZERO_VISION=1` (`run_e2e.sh`) replaces the image rows with zeros **after**
+the public preprocessing and **before** both the encrypted input packing and the local FP64 reference.
+The client therefore encrypts an all-zero 197x768 image and compares the decrypted caption with the
+FP64 greedy caption of the same zero rows; the encryption/decryption/key-isolation path is unchanged.
+The evaluator is unchanged (it still uses the public calibration image for its twin placeholder rows
+and `capture_enc_out.npy`, which only fix the op stream/plaintexts). A different caption from the real
+image is the point of the ablation; `zero_vision: true` and `reference_input: "zeros"` are recorded in
+the result JSON.
+
+```bash
+ZERO_VISION=1 TOKENS=16 IMAGE=.../test/coco_dog_000000052891.jpg RUN_DIR=... \
+  bash experiments/perseus_vit_gpt2/scripts/run_e2e.sh
+```
 
 ## Tests
 
@@ -332,6 +350,93 @@ isolation contract; the 0600/0700 secret cache; config/contract/chain agreement 
 evaluator (and Perseus' `plan_config`); and a fast no-model two-process probe that exercises keygen,
 bundle upload, `from_bundle`, `complete_setup`, the no-secret decrypt refusal and echoed frames
 using the same helper code as the real path.
+
+## Measured runs (2026-12-19, RTX PRO 6000 Blackwell 96 GB)
+
+Six real two-process CKKS runs (one client, one secret-free evaluator, one cached client secret) all
+passed: client `pass=True` (11 checks) and evaluator `pass=True` (8 checks) in every run. Compact
+sanitized results, per-step metrics, A/B comparisons and timings/bytes are in
+[`results/serving_e2e.json`](../results/serving_e2e.json) and
+[`results/serving_e2e.md`](../results/serving_e2e.md); full logs/JSONs are in the server run dirs.
+
+| run | image | steps | EOS / text (first-EOS truncation) | vs FP64 | run dir under `$WORK/runs/serving/` |
+|---|---|---|---|---|---|
+| 1-token airplane | `calibration/coco_airplane_000000005477.jpg` | 1 | none / `a` | 1/1 | `e2e_1tok_055848` |
+| 16-token dog | `test/coco_dog_000000052891.jpg` | 16 | 13 / `a dog is playing with a frisbee on the beach ` | 16/16 | `e2e_16tok_060711` |
+| 16-token cat | `test/coco_cat_000000051008.jpg` | 16 | 9 / `a cat is sitting on a laptop computer ` | 16/16 | `e2e_16tok_cat_061636` |
+| zero-vision dog | `test/coco_dog_000000052891.jpg` (zeros encrypted) | 16 | 10 / `a small white bird is flying through the air ` | 16/16 (zero-rows FP64) | `e2e_16tok_zerovision_062509` |
+| dog repeat | `test/coco_dog_000000052891.jpg` | 16 | 13 / same dog caption | 16/16 | `e2e_16tok_dog_repeat_063253` |
+| dog 1-token | `test/coco_dog_000000052891.jpg` | 1 | none / `a` | 1/1 | `e2e_1tok_dog_064138` |
+
+Encrypted tokens: dog `[64, 3290, 318, 2712, 351, 257, 1216, 271, 20963, 319, 262, 10481, 220,
+50256, 64, 3290]` (repeat identical; steps 14-16 continue after EOS); cat `[64, 3797, 318, 5586, 319,
+257, 13224, 3644, 220, 50256, 64, 3797, 318, 5586, 319, 257]` (steps 10-15 continue); zero-vision
+`[64, 1402, 2330, 6512, 318, 7348, 832, 262, 1633, 220, 50256, 64, 1402, 2330, 19401, 318]` (steps
+11-15 continue); 1-token runs `[64]`.
+
+| run | keygen enc / dec (s, GiB) | enc run / export (s) | dec import (s) | dec round-trip (s) | fwd / argmax median (s) | downlink (MiB) | enc total / client wall (s) |
+|---|---|---|---|---|---|---|---|
+| 1-token airplane | 18.4/8.03 / 19.1/8.39 | 28.5 / 12.3 | 13.7 | 6.2 | 5.95 / 0.19 | 3.50 | 389 / 395 |
+| 16-token dog | 18.7/8.03 / 19.2/8.39 | 28.6 / 13.0 | 13.5 | 44.5 | 2.33 / 0.14 | 56.01 | 437 / 449 |
+| 16-token cat | 18.1/8.03 / 19.1/8.39 | 28.5 / 13.1 | 13.6 | 43.7 | 2.33 / 0.14 | 56.01 | 428 / 439 |
+| zero-vision dog | 18.6/8.03 / 18.9/8.39 | 28.4 / 12.3 | 14.6 | 44.3 | 2.34 / 0.14 | 56.01 | 426 / 440 |
+| dog repeat | 18.6/8.03 / 19.1/8.39 | 28.4 / 12.3 | 14.5 | 44.1 | 2.33 / 0.14 | 56.01 | 424 / 438 |
+| dog 1-token | 18.5/8.03 / 18.8/8.39 | 28.4 / 12.1 | 15.2 | 6.2 | 5.96 / 0.18 | 3.50 | 389 / 395 |
+
+Common per-run constants: encoder compile 65-66 s, encoder session setup/load 78-79 s, decoder compile
+16.5 s, decoder session load 33.6 s, feedback 0.04 s/step; encoder GPU session 60.9 GB, decoder session
+78.8 GB (peak ~79.4 GB; free after decoder 17.46 GB); host xkv limbs 4.85 GiB (432 states, uint32,
+level 28: K deg 1, V deg 2); image frames 4 seeded at `(26, 1)` = 25.00 MiB, BOS row at `(26, 2)` =
+6.25 MiB; 194 encoder keys (170 rot, 18 sparse_rot, 2 relin_level, relin, conj, dense<->sparse) and 200
+decoder keys (incl. SPRU); bundle 8.03 GiB / 8.39 GiB; ciphertext pool 16/432; keygen measured
+18.1-19.2 s per phase with 32 threads. Host peak RSS ~27 GB, cgroup memory well under 120 GiB.
+
+### Repeatability (independent encryptions, same image)
+
+`sixteen_tokens_dog_repeat` vs `sixteen_tokens_dog`: tokens, text and FP64 refs identical; the
+per-step logits profiles differ only by encryption freshness/noise (A/B table in `serving_e2e.md`):
+max KL 0.0385 vs 0.0370, max rel_l2 0.125 vs 0.123 (both at pos 3; top-1 correct); e.g. pos 0 KL
+1.78e-5 vs 1.76e-5, pos 10 rel_l2 0.0725 vs 0.086, pos 13 KL 1.94e-10 vs 1.57e-10. `dog 1-token`
+(third independent encryption of the dog image) gives token 64 (`a`), 1/1 vs FP64.
+
+### Zero-vision ablation
+
+`zero_vision_dog` encrypts zero rows and compares against the zero-rows FP64 greedy reference:
+16/16 identical, EOS at 10, text `a small white bird is flying through the air ` — completely
+different from the real dog caption above. The encryption/key-isolation path is unchanged (evaluator
+checks all true), so the changed caption comes from the vision path, not a protocol mismatch.
+`one_token_airplane` and `one_token_dog` both emit `a` as their first token (1/1 vs their own FP64).
+
+`z_mass` is ~1.0010 at most steps (CutMax approximation); lower-mass steps (e.g. dog pos 2 0.506,
+pos 9 0.942; cat pos 13 0.771) still had the correct CutMax argmax. The worst logits step across the
+dog runs was pos 3 (KL 0.037-0.0385, rel_l2 0.123-0.125, top-1 correct); the cat run's worst
+rel_l2 was 0.41 at pos 15 (top-1 correct); every step in every run had all 50257 logits and the
+CutMax token equal to the logits argmax.
+
+Reproduce:
+
+```bash
+# 1 token (airplane)
+RUN_DIR=$W/runs/serving/e2e_1tok_$(date -u +%H%M%S) TOKENS=1 \
+  IMAGE=$W/datasets/vitgpt2/calibration/coco_airplane_000000005477.jpg \
+  CLIENT_WORK_DIR=/dev/shm/vitgpt2_client_1tok_$$ THREADS=32 \
+  bash experiments/perseus_vit_gpt2/scripts/run_e2e.sh
+# 16 tokens (dog)
+RUN_DIR=$W/runs/serving/e2e_16tok_dog_$(date -u +%H%M%S) TOKENS=16 \
+  IMAGE=$W/datasets/vitgpt2/test/coco_dog_000000052891.jpg \
+  CLIENT_WORK_DIR=/dev/shm/vitgpt2_client_16tok_$$ THREADS=32 \
+  bash experiments/perseus_vit_gpt2/scripts/run_e2e.sh
+# 16 tokens (cat)
+RUN_DIR=$W/runs/serving/e2e_16tok_cat_$(date -u +%H%M%S) TOKENS=16 \
+  IMAGE=$W/datasets/vitgpt2/test/coco_cat_000000051008.jpg \
+  CLIENT_WORK_DIR=/dev/shm/vitgpt2_client_cat_$$ THREADS=32 \
+  bash experiments/perseus_vit_gpt2/scripts/run_e2e.sh
+# zero-vision ablation (16 tokens, dog image path read for shape only; zeros encrypted and referenced)
+RUN_DIR=$W/runs/serving/e2e_16tok_zerovision_$(date -u +%H%M%S) TOKENS=16 ZERO_VISION=1 \
+  IMAGE=$W/datasets/vitgpt2/test/coco_dog_000000052891.jpg \
+  CLIENT_WORK_DIR=/dev/shm/vitgpt2_client_zv_$$ THREADS=32 \
+  bash experiments/perseus_vit_gpt2/scripts/run_e2e.sh
+```
 
 ## Failure modes to check first
 

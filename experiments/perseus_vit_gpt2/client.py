@@ -201,6 +201,7 @@ def load_or_create_secret(path: str, chain: str, log=print):
     private_dir(str(path.parent))
     if path.exists():
         raw = path.read_bytes()
+        os.chmod(path, 0o600)                    # the cached secret is private even if the file predates us
         sec = ClientSecret.from_bytes(raw)
         log(f"[client] cached client secret {path} ({len(raw)} bytes, mode 0600)")
         return sec, False
@@ -352,8 +353,11 @@ def fp64_reference(rows, n: int, enc_store=None, dec_store=None, log=print):
 
 # ── per-step analysis ──────────────────────────────────────────────────────────────────────────────────────────────
 
-def step_record(j: int, lg: np.ndarray, z: np.ndarray, decrypt_s: float, ref_logits=None, ref_toks=None):
-    """One step: CutMax token, logits top1, z statistics, and FP64 logits metrics when available."""
+def step_record(j: int, lg: np.ndarray, z: np.ndarray, decrypt_s: float, ref_lg=None, ref_toks=None):
+    """One step: CutMax token, logits top1, z statistics, and FP64 logits metrics when available.
+
+    ``ref_lg`` is the reference logits **array for this step** (``ref_logits[j]``); ``ref_toks`` is the full
+    reference token list (indexed by ``j``)."""
     cm = int(np.argmax(z))
     am = int(np.argmax(lg))
     order = np.argsort(z)[::-1]
@@ -361,6 +365,7 @@ def step_record(j: int, lg: np.ndarray, z: np.ndarray, decrypt_s: float, ref_log
     off = np.delete(z, cm)
     r = {"pos": j, "token": cm, "fhe_argmax": am,
          "all_logits_50257": bool(lg.size == W.VOCAB and z.size == W.VOCAB),
+         "logits_nonfinite": int((~np.isfinite(lg)).sum()), "z_nonfinite": int((~np.isfinite(z)).sum()),
          "cutmax_is_argmax": bool(cm == am),
          "fhe_argmax_is_top1": bool(am == int(np.argmax(lg))),
          "z_mass": z_mass, "z_off_sum": float(np.sum(off)),
@@ -371,10 +376,16 @@ def step_record(j: int, lg: np.ndarray, z: np.ndarray, decrypt_s: float, ref_log
     if ref_toks is not None and j < len(ref_toks):
         r["ref"] = int(ref_toks[j])
         r["hit"] = bool(cm == int(ref_toks[j]))
-    if ref_logits is not None and j < len(ref_logits):
-        m = generation.logits_metrics(lg, ref_logits[j])
+    if ref_lg is not None:
+        m = generation.logits_metrics(lg, ref_lg)
         r["logits"] = m
-        r["hit_logits_argmax"] = bool(int(m["top1"]) == int(m["ref"]))
+        r["logits_metrics_ok"] = "top1" in m
+        if r["logits_metrics_ok"]:
+            r["hit_logits_argmax"] = bool(int(m["top1"]) == int(m["ref"]))
+        else:                                   # record the mismatch (the result JSON is still written)
+            print(f"[client] WARNING: step {j}: logits shape {np.shape(lg)} != FP64 reference "
+                  f"{np.shape(ref_lg)}: {m}", flush=True)
+            r["hit_logits_argmax"] = False
     return r
 
 
@@ -411,6 +422,12 @@ def run_client(a, log=print) -> int:
     rows = W.image_rows(a.image)
     if rows.shape != (W.T_VISUAL, W.DIM):
         raise SystemExit(f"image rows {rows.shape}, expected ({W.T_VISUAL}, {W.DIM})")
+    if getattr(a, "zero_vision", False):
+        # zero-vision ablation: the encrypted input and the FP64 reference both see the zero rows, so any difference
+        # from the real image's caption is the model's vision path, not a pipeline mismatch.
+        rows = np.zeros_like(rows)
+        log("[client] ZERO-VISION ablation: image rows replaced by zeros before encryption and before the FP64 "
+            "reference (the image is read for shape/preprocess only)")
     vecs, padded = blocked_image_slots(rows)
     n_inputs = len(vecs)
     log(f"[client] image rows {rows.shape}; padded {padded.shape}; {n_inputs} blocked encoder input vectors of "
@@ -529,7 +546,10 @@ def run_client(a, log=print) -> int:
                 f"decrypt {s['decrypt_s']:.2f}s")
         if "logits" in s:
             m = s["logits"]
-            line += f" KL={m['kl']:.4g} rel_l2={m['rel_l2']:.3g} {'OK' if m['hit'] else 'MISS'}"
+            if "kl" in m:
+                line += f" KL={m['kl']:.4g} rel_l2={m['rel_l2']:.3g} {'OK' if m['hit'] else 'MISS'}"
+            else:
+                line += f" logits metrics unavailable: {m}"
         log(line)
 
     # contract / sanity checks
@@ -539,6 +559,8 @@ def run_client(a, log=print) -> int:
         "xkv_states_432": bool(h1.get("n_states") == 432),
         "frame_count": bool(len(frames2) == 2 * n),
         "all_logits_50257": bool(all(s["all_logits_50257"] for s in steps)),
+        "finite_logits_z": bool(all(s["logits_nonfinite"] == 0 and s["z_nonfinite"] == 0 for s in steps)),
+        "logits_metrics_ok": bool(all(s.get("logits_metrics_ok", True) for s in steps)),
         "cutmax_is_argmax": bool(all(s["cutmax_is_argmax"] for s in steps)),
         "cutmax_eq_logits_argmax": bool(tokens == fhe_argmax),
     }
@@ -556,6 +578,8 @@ def run_client(a, log=print) -> int:
     summary = {
         "mode": "e2e-two-process",
         "image_id": a.image_id or os.path.basename(str(a.image)),
+        "zero_vision": bool(getattr(a, "zero_vision", False)),
+        "reference_input": "zeros" if getattr(a, "zero_vision", False) else "image",
         "tokens_requested": n,
         "n_tokens": len(tokens),
         "tokens": tokens,
@@ -603,7 +627,7 @@ def run_client(a, log=print) -> int:
         "plans": {"encoder": enc_plan, "decoder": dec_plan},
         "configs": {"encoder": enc_configs, "decoder": dec_configs},
         "chain": {"preset": chain, "params_hash": cl.params_hash},
-        "secret": {"cached": not generated, "mode_0600": True},      # never the path or bytes in public output
+        "secret": {"cached": not generated, "mode": oct(os.stat(secret_path).st_mode & 0o777)},  # no path/bytes
     }
     log(f"[client] SUMMARY tokens={len(tokens)} text={text!r} pass={ok} "
         f"checks={ {k: v for k, v in checks.items() if k != 'pass'} }")
@@ -639,6 +663,9 @@ def build_parser():
     ap.add_argument("--allow-mismatch", action="store_true",
                     help="report token/logit mismatches without failing the contract checks")
     ap.add_argument("--enc-graphs", action="store_true", help="encode with CUDA-graph replay (must match the evaluator)")
+    ap.add_argument("--zero-vision", action="store_true",
+                    help="ablation: replace the image rows with zeros before encryption and before the FP64 reference "
+                         "(the image is still read for shape/preprocess only)")
     ap.add_argument("--connect-timeout", type=float, default=7200.0,
                     help="seconds to wait for an evaluator socket (it compiles before listening)")
     return ap
@@ -662,8 +689,9 @@ def finish_args(ap, a):
 def main(argv=None):
     ap = build_parser()
     a = finish_args(ap, ap.parse_args(argv))
+    log = lambda *x: print(*x, flush=True)      # unbuffered progress in the client log
     try:
-        return run_client(a)
+        return run_client(a, log=log)
     except Exception as e:
         print(f"[client] ERROR: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
         raise

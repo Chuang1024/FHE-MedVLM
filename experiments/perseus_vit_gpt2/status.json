@@ -4,12 +4,12 @@
   "git_commit": "",
   "perseus_commit": "fdf599841c78d27ac921aef655f67bef02f6ff79",
   "model_revision": "dc68f91c06a1ba6f15268e5b9c13ae7a7c514084",
-  "last_verified_stage": "workspace+model download verified",
-  "current_stage": "environment build; reference/encoder/decoder implementation",
-  "last_successful_command": "",
-  "last_failed_command": "",
+  "last_verified_stage": "P9: separate client/evaluator real-CKKS 16-step generation PASS (dog/cat 16/16, airplane 1/1, zero-vision 16/16, repeats)",
+  "current_stage": "complete; report/delivery committed",
+  "last_successful_command": "RUN_DIR=$WORK/runs/serving/e2e_16tok_060711 TOKENS=16 IMAGE=$WORK/datasets/vitgpt2/test/coco_dog_000000052891.jpg THREADS=32 CLIENT_WORK_DIR=/dev/shm/vitgpt2_client_16tok_060711 bash experiments/perseus_vit_gpt2/scripts/run_e2e.sh",
+  "last_failed_command": "initial encoder probe: handler.run (Served) not callable in probe wrapper; fixed via ServedHandler adapter (evaluator path was already wrapped)",
   "first_failed_operator": "",
-  "next_command": "",
-  "next_action": "finish Perseus build and native reference",
-  "checkpoint_valid": false
+  "next_command": "cd $WORK/FHE-MedVLM && bash experiments/perseus_vit_gpt2/run.sh --image $WORK/datasets/vitgpt2/test/coco_dog_000000052891.jpg --max-new-tokens 16 --backend perseus --encrypted",
+  "next_action": "optional: batch remaining test images with cached bundles; add real stale-cache mismatch replay; re-plan with rd pass for fewer bootstraps",
+  "checkpoint_valid": true
 }

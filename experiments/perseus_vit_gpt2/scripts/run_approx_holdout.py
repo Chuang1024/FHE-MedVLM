@@ -80,9 +80,12 @@ def _oob_finalize(acc: dict) -> dict:
         e = {"kind": a["kind"], "n": a["n"], "oob": a["oob"],
              "oob_ratio": float(a["oob"] / max(a["n"], 1))}
         if a["kind"] == "norm":
+            lo, hi = a["band"]
+            # band usage: <= 1 inside [lo, hi]; closer to 1 = closer to an edge
+            usage = max(a["max"] / hi if hi > 0 else float("inf"),
+                        lo / a["min"] if a["min"] > 0 else float("inf"))
             e.update({"min": a["min"], "max": a["max"], "band": a["band"],
-                      "max_ratio": float(max(a["min"] / a["band"][0] if a["band"][0] > 0 else float("inf"),
-                                              a["max"] / a["band"][1] if a["band"][1] > 0 else float("inf")))})
+                      "band_usage": float(usage)})
         elif a["kind"] == "gelu":
             e.update({"max_abs": a["max"], "xmax": a["xmax"], "max_ratio": float(a["max"] / a["xmax"])})
         else:

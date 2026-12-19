@@ -1,0 +1,126 @@
+{
+  "schema": "medveil-vitgpt2-encoder-results-v1",
+  "date": "2026-12-19",
+  "perseus_commit": "fdf599841c78d27ac921aef655f67bef02f6ff79",
+  "model_id": "nlpconnect/vit-gpt2-image-captioning",
+  "model_revision": "dc68f91c06a1ba6f15268e5b9c13ae7a7c514084",
+  "checkpoint_sha256": "2605a69b760d0b218c3b5d2069ba070d28f279a16ce4bc87bf019b75a91553e6",
+  "encoder_configs": {
+    "path": "experiments/perseus_vit_gpt2/configs/encoder_configs.json",
+    "sha256": "dab0fb8615722dc83e97a465e0d8c26bb91ab6320bd6ed2e461311e04e73b0a1",
+    "note": "final fitted configs (calib-dev), calibrated on the 32 frozen calibration images; used for capture, plan, real CKKS run and fake final-config check"
+  },
+  "dataset_manifest_sha256": "94ef20f3babdae839bf49893016e8f4b79f45f053ce4dbad9161a10333525ffd",
+  "geometry": {
+    "dims": "Dims.gpt2(): N=32768, hid=1024, dim=768, H=16 (H_real=12), E=4096 (E_real=3072)",
+    "t": 32,
+    "d_head": 64,
+    "d_head_real": 64,
+    "PF_NCH": 1024,
+    "blocks": "K=1 channel block (1024 channels), t=32 lanes, hg=16 heads; PF_LAST_QUERY=0",
+    "tokens": "197 real keys padded to 256 rows (two 128-token pages, copies of the last rows) -> 4 chunk pairs",
+    "xkv": "12 layers x 36 states (4 K buckets + 32 V buckets) = 432 ciphertexts in cache_cts order; K at (28,1), V at (28,2)"
+  },
+  "capture": {
+    "graph_dir": "/root/autodl-tmp/medveil-vitgpt2/plans/graphs/vitgpt2_encoder_197",
+    "image": "datasets/vitgpt2/calibration/coco_airplane_000000005477.jpg",
+    "pcmm_calib": "50 PCMM linears; identical to runs/pcmm/enc_calib.json (ratio 1.0 on every key; e.g. emb 5.8949, xkv 2.6006, b0.qkv 7.2810, b11.qkv 7.5171)",
+    "timings_s": {"calib_pass": 87.0, "structure_capture_pass": 87.8, "mags_1_image_batch128_8threads": 840.0},
+    "nodes": {
+      "block_0": {"nodes": 47413, "kernel": 47095},
+      "block_1": {"nodes": 46936, "kernel": 46662},
+      "block_2": {"nodes": 46470, "kernel": 46234},
+      "block_3": {"nodes": 46113, "kernel": 45890},
+      "block_4": {"nodes": 48271, "kernel": 48010},
+      "block_5": {"nodes": 49036, "kernel": 48790},
+      "block_6": {"nodes": 49990, "kernel": 49741},
+      "block_7": {"nodes": 46435, "kernel": 46182},
+      "block_8": {"nodes": 46406, "kernel": 46182},
+      "block_9": {"nodes": 47607, "kernel": 47385},
+      "block_10": {"nodes": 50394, "kernel": 50103},
+      "block_11": {"nodes": 48708, "kernel": 48421},
+      "block_12": {"nodes": 6648, "kernel": 6516},
+      "total_kernel": 577211
+    },
+    "mags": "1 image, element-wise max (magtape tapes, 16-row chunks, 8 threads); 13 stages filled, 0 kernel nodes without magnitudes; mags_env.json written",
+    "note": "block_0..11 have ~46k-56k nodes each: blk*.attn.qkt ~20,242 and blk*.attn.softmax_v ~21,096 leaf ops at t=32 < d_head=64 (PF_ATTN_PACK=3/BSGS=1/WROT=27)"
+  },
+  "plan": {
+    "dir": "/root/autodl-tmp/medveil-vitgpt2/plans/vitgpt2_encoder",
+    "stages": 13,
+    "compile_only": {"record_s": 31.9, "compile_s": 34.7, "bootstraps": 1806, "registers": 480, "rc": 0},
+    "placements_per_block": [162, 106, 114, 74, 106, 80, 72, 70, 70, 72, 121, 118, 2],
+    "exit_levels": "blocks 0..11 exit (32,1); block 12 (xkv) exits (28,2)",
+    "predicted_worst_rel_err_per_block": [0.00253, 0.00786, 0.00250, 0.00241, 0.00522, 0.00246, 0.00257, 0.00248, 0.00252, 0.00250, 0.00719, 0.00475, 0.000088],
+    "assembly": "block_0 from the sequential recipe; blocks 1..11 re-planned in parallel (par_out_safe) with PLAN_MAG_SAFETY_STEPS=blk11.attn:8 + blk0..blk10.attn.softmax:4 and fixed entry 32/1; block_12 from par_out; FAST_PLAN=1 (PLAN_RAISE_SEARCH=0), SKIP_RD=1; no rd pass; contract validated at plan load (compile-only rc=0)",
+    "xkv_metas": {
+      "file": "xkv_metas.json (in the plan dir)",
+      "count": 432,
+      "counts": {"(28,1)": 48, "(28,2)": 384},
+      "order": "cache_cts order: per layer 4 K buckets then 32 V buckets; K deg 1, V deg 2"
+    }
+  },
+  "real_ckks_encoder": {
+    "command": "python -u -m experiments.perseus_vit_gpt2.encoder_runner --plan .../plans/vitgpt2_encoder --image .../calibration/coco_airplane_000000005477.jpg --configs .../configs/encoder_configs.json --check --check-tol 0.05 --work-dir .../runs/enc_real_check --profile",
+    "image": "coco_airplane_000000005477.jpg",
+    "rc": 0,
+    "setup": {"record_s": 33.3, "compile_s": 34.4, "session_s": 16.5, "keygen_s": 6.9, "setup_total_s": 102.2, "planned_setup_wall_s": 170.0, "device_total_gb": 60.95, "device_free_gb": 34.89, "pcmm_linears": 50, "rotation_keys": 80, "plaintext_keys": 9230, "distinct_value_level": 796},
+    "wall_s_per_image": 28.45,
+    "errors_vs_fp64": {
+      "blocks_rel_l2": [0.0005886, 0.0007156, 0.0007865, 0.0009167, 0.001150, 0.001187, 0.0009516, 0.0009398, 0.0009407, 0.0009409, 0.0009716, 0.001062],
+      "xkv_K_rel_l2": 0.001222, "xkv_K_max_abs": 0.00434,
+      "xkv_V_rel_l2": 0.0009723, "xkv_V_max_abs": 0.00157,
+      "slots_compared_per_kind": 2420736,
+      "note": "planned --check compares blocks and xkv K/V; K/V include ln_f + projection, so they validate the final LayerNorm too"
+    }
+  },
+  "fake_checks": {
+    "note": "numpy fake (perseus.impl.fakecap), exact slot values with the configured polynomial approximations; reference = weights.encoder_ref / weights.cross_cache_ref (FP64)",
+    "final_configs_airplane_5477": {
+      "configs": "configs/encoder_configs.json",
+      "embed_rel_l2": 8.646e-05,
+      "blocks_rel_l2": [0.0005228, 0.0006212, 0.0006677, 0.0007043, 0.001013, 0.0009377, 0.0007421, 0.0007397, 0.0007496, 0.0007538, 0.0007945, 0.0008243],
+      "blocks_max_abs": [0.00284, 0.00331, 0.00411, 0.0283, 0.285, 1.16, 1.35, 1.38, 1.40, 1.43, 1.41, 1.43],
+      "final_197x768_rel_l2": 0.0009601, "final_197x768_max_abs": 0.00205, "final_rmse": 0.000239,
+      "ln_norm_only_rel_l2": 0.0009686,
+      "xkv_K_rel_l2": 0.0009581, "xkv_K_max_abs": 0.00407,
+      "xkv_V_rel_l2": 0.0007851, "xkv_V_max_abs": 0.00159,
+      "wall_s": 64.0, "bootstraps": 2309, "check": "PASS (tol 1%)"
+    },
+    "placeholder_vit_base_224": {
+      "eurosat000": {"embed_rel_l2": 6.766e-05, "blocks_rel_l2": [0.0004862, 0.0005819, 0.0006626, 0.0006745, 0.0009399, 0.002696, 0.002334, 0.002290, 0.002255, 0.002179, 0.002089, 0.001751], "final_rel_l2": 0.0008919, "final_max_abs": 0.00345, "xkv_K_rel_l2": 0.0004655, "xkv_V_rel_l2": 0.0007572, "wall_s": 105.8},
+      "coco_dog_000000053529": {"embed_rel_l2": 0.0001029, "blocks_rel_l2": [0.0005268, 0.0006050, 0.0006473, 0.0006835, 0.0009127, 0.002345, 0.001637, 0.001608, 0.001585, 0.001546, 0.001459, 0.001380], "final_rel_l2": 0.001205, "final_max_abs": 0.00249, "xkv_K_rel_l2": 0.0009299, "xkv_V_rel_l2": 0.001050, "wall_s": 234.3, "check": "PASS"},
+      "coco_airplane_000000005477": {"embed_rel_l2": 8.646e-05, "final_rel_l2": 0.0007281, "final_max_abs": 0.00199, "xkv_K_rel_l2": 0.0006463, "xkv_V_rel_l2": 0.0005965, "wall_s": 388.5, "check": "PASS"}
+    },
+    "cross_check_vs_native_ref_cross_kv_fp64": {
+      "coco_dog_000000053529": {"K_rel_l2": 0.0009299, "K_max_abs": 0.00223, "V_rel_l2": 0.001050, "V_max_abs": 0.00172},
+      "coco_airplane_000000005477": {"K_rel_l2": 0.0006463, "K_max_abs": 0.00335, "V_rel_l2": 0.0005965, "V_max_abs": 0.00155}
+    }
+  },
+  "tests": {
+    "file": "experiments/perseus_vit_gpt2/tests/test_encoder.py",
+    "result": "6 passed in 79.91s (5 layout tests + end-to-end fake encoder on frozen validation image coco_dog_000000053529 with final configs)",
+    "layout_tests": [
+      "test_geometry_constants",
+      "test_cross_kv_matrices_layout",
+      "test_decode_pairs_chunk_layout",
+      "test_fill_cache_n197_matches_reference (4 K + 32 V, 201,728 real-key slots per kind; V geometry mask; matches weights.cross_cache_ref)",
+      "test_xkv_layout_fill_cache_and_padding (12 layers: cross_kv_matrices -> 4 chunk-pair K/V vectors -> fill_cache == cross_cache_ref; padding rows cannot change real-key slots)"
+    ],
+    "e2e_test": "test_fake_encoder_end_to_end: runs encoder_runner --fake --check --save in a subprocess; asserts 12 block reports, final 197x768 rel_l2 < 1%, xkv 12 layers (4,32) buckets and K/V rel_l2 < 1%, saved .xkv.npy shape (432, 32768)"
+  },
+  "files": {
+    "encoder.py": "VitGpt2Encoder (VitPrefill subclass): embed PCMM, 12 blocks, final LN + xkv PCMM -> fill_cache -> 12 ComplexKVCaches; cross_caches(); geometry/config guards",
+    "encoder_runner.py": "CLI: --fake --check/--capture/--structure-only/--capture-mags/--save; --plan --compile-only/--graphs/--check; export_caches(); real_skip/capture calibrations; save_xkv_metas; real_slot_mask; fast mags stats",
+    "tests/test_encoder.py": "layout + fill_cache + xkv + fake e2e tests",
+    "scripts/capture_encoder.sh": "calib pass -> structure-only capture -> multi-image mags -> optional plan-dir calib/stamp copy",
+    "scripts/make_plan_cmd.py": "PLAN_CMD from the Whisper template; ViT PLAN_MAG_SAFETY_STEPS (blk11.attn:8 + blk0..blk10 softmax:4), graph/pcmm_stamps, PF_NCH=1024, PF_LAST_QUERY=0"
+  },
+  "key_commands": [
+    "encoder_runner --fake --image IMG --configs configs/encoder_configs.json --pcmm-calib-out GRAPH/pcmm_calib.json",
+    "encoder_runner --fake --image IMG --configs configs/encoder_configs.json --capture GRAPH --structure-only --pcmm-calib-in GRAPH/pcmm_calib.json --pcmm-stamps-out GRAPH/pcmm_stamps.json",
+    "VITGPT2_MAGS_THREADS=8 MAGTAPE_BATCH=128 encoder_runner --capture-mags GRAPH --images datasets/vitgpt2/calibration --n 1 --mags-spread --set CHAIN_PRESET=n32a4 --pcmm-calib-in GRAPH/pcmm_calib.json --configs configs/encoder_configs.json",
+    "encoder_runner --plan PLAN --compile-only --image CAL --configs configs/encoder_configs.json",
+    "encoder_runner --plan PLAN --image CAL --configs configs/encoder_configs.json --check --check-tol 0.05 --profile"
+  ]
+}

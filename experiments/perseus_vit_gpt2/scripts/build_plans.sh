@@ -27,6 +27,10 @@ build_encoder() {
   rm -rf "bootstrap_placements/$ENC_PLAN"
   "$PY" "$REPO/experiments/perseus_vit_gpt2/scripts/make_plan_cmd.py" encoder \
       --graph "$ENC_GRAPH" --configs "$ENC_CFG" --out "bootstrap_placements/$ENC_PLAN"
+  if [ "${FAST_PLAN:-0}" = 1 ]; then
+    sed -i 's/PLAN_RAISE_SEARCH=1/PLAN_RAISE_SEARCH=0/' "bootstrap_placements/$ENC_PLAN/PLAN_CMD.txt"
+    echo "[build_plans] FAST_PLAN=1: PLAN_RAISE_SEARCH=0"
+  fi
   if [ "${SKIP_RD:-0}" = 1 ]; then
     sed -i '/^rd=/d' "bootstrap_placements/$ENC_PLAN/PLAN_CMD.txt"
     echo "[build_plans] SKIP_RD=1: rd= pass removed for speed"

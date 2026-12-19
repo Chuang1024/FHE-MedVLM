@@ -288,15 +288,16 @@ def capture_decoder(model, rows, capture_dir, capture_pos=0, structure_only=Fals
     # confirm block 0's input metadata from the captured graph (the first external ciphertext read is the
     # token row; the cross caches are the fixed anon inputs that follow) against the twin's entry metadata
     b0_graph = os.path.join(str(capture_dir), "block_0", "graph.json")
-    ext = []
+    ext, seen_ext = [], set()
     if os.path.exists(b0_graph):
         with open(b0_graph) as f:
             nodes = json.load(f)["nodes"]
         produced = {n["output"] for n in nodes}
         for n in nodes:
             for x, lv in zip(n["inputs"], n.get("input_levels", [])):
-                if (x not in produced and x not in ext and not x.startswith("pt_")
+                if (x not in produced and x not in seen_ext and not x.startswith("pt_")
                         and not x.startswith(("const(", "rot(", "hint_lev(", "lvl_cap("))):
+                    seen_ext.add(x)
                     ext.append((x, int(lv)))
     if extra is not None:
         extra["block0_input_meta"] = list(b0_meta)

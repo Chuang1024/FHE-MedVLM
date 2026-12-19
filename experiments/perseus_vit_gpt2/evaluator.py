@@ -142,6 +142,13 @@ def _no_secret_flags(sess, fhe) -> tuple[bool, bool]:
     return bool(sess.has_secret), bool(fhe.has_secret_key)
 
 
+def _free_gb(fhe):
+    try:
+        return round(float(fhe.mem_info()[0]) / 2**30, 2)
+    except Exception:
+        return None
+
+
 def assert_no_secret(sess, fhe, where: str, probe_ct=None):
     """Assert the session/fhe hold no secret; optionally prove a decrypt attempt is refused."""
     hs, hk = _no_secret_flags(sess, fhe)
@@ -298,6 +305,26 @@ def read_or_write_xkv_metas(run, plan, log=print):
     return [tuple(m) for m in metas]
 
 
+class ServedHandler:
+    """Adapter for ``serve_one``: it calls ``handler.manifest`` / ``handler.load`` / ``handler.run``.
+
+    Our handlers keep the planned run (a ``VitPlannedPrefill`` / ``GenerateRun`` object, which has its own
+    ``manifest``/``setup``/``token`` API) in ``self.run``, so they expose the served ``run`` step as
+    ``run_phase`` and this adapter maps it onto the protocol's name."""
+
+    def __init__(self, handler, log=print):
+        self.handler, self.log = handler, log
+
+    def manifest(self, hello):
+        return self.handler.manifest(hello)
+
+    def load(self, path):
+        return self.handler.load(path)
+
+    def run(self, h, blobs):
+        return self.handler.run_phase(h, blobs)
+
+
 class EncoderHandler:
     """Phase 1: prepare/compile the encoder, serve one client, export the xkv limbs into memory."""
 
@@ -432,6 +459,7 @@ class EncoderHandler:
         import_s = time.time() - t0
         probe = assert_no_secret(self.run.sess, self.run.fhe, "encoder after import", cts[0])
         assert_no_secret(self.run.sess, self.run.fhe, "encoder before forward")
+        free0 = _free_gb(self.run.fhe)
         t0 = time.time()
         regs = self.run.run(x0=cts)
         self.run.fhe.device_sync()
@@ -463,6 +491,7 @@ class EncoderHandler:
             raise RuntimeError(f"encoder exported {len(states)} xkv states, expected 432")
         self.xkv_states = states
         assert_no_secret(self.run.sess, self.run.fhe, "encoder after export")
+        free1 = _free_gb(self.run.fhe)
         levels = sorted(set(s["level"] for s in states))
         nlev = sorted(set(s["noise_level"] for s in states))
         meta = {"phase": "encode", "n_inputs": len(frames), "n_states": len(states),
@@ -470,6 +499,7 @@ class EncoderHandler:
                 "server_s": round(run_s + export_s, 3), "limb_bytes": limb_bytes,
                 "limb_dtype": "uint32" if use_u32 else "uint64", "limb_max_raw": max_raw,
                 "limb_levels": levels, "noise_levels": nlev,
+                "free_gb_before": free0, "free_gb_after": free1,
                 "has_secret": bool(self.run.sess.has_secret), "fhe_has_secret": bool(self.run.fhe.has_secret_key),
                 "secret_probe": probe}
         self.log(f"[eval:enc] encoder forward {run_s:.1f}s; exported {len(states)} xkv limbs in {export_s:.1f}s "
@@ -684,6 +714,8 @@ class DecoderHandler:
         r.inputs = [bos]                          # input_ct(0) pops it; later tokens enter via the feedback entry
         import_s = time.time() - t0
 
+        free0 = _free_gb(r.fhe)
+
         def step_forward(pos, entry=None, variant=None):
             t = time.time()
             reg, rec = r.token(pos, self.rows, argmax=True, entry=entry, variant=variant)
@@ -715,10 +747,11 @@ class DecoderHandler:
             argmax_s.append(am)
             token_recs.append(rec)
         assert_no_secret(r.sess, r.fhe, "decoder after run")
+        free1 = _free_gb(r.fhe)
         server_s = [fwd_s[j] + argmax_s[j] + (feedback_s[j - 1] if j > 0 else 0.0) for j in range(n)]
         self.meta.update({"n_tokens": n, "fwd_s": fwd_s, "argmax_s": argmax_s, "feedback_s": feedback_s,
                           "server_s": server_s, "run_import_s": import_s, "frames": len(frames),
-                          "secret_probe_run": probe})
+                          "free_gb_before": free0, "free_gb_after": free1, "secret_probe_run": probe})
         self.log(f"[eval:dec] {n} steps: fwd median {np.median(fwd_s):.2f}s, argmax median "
                  f"{np.median(argmax_s):.2f}s, feedback median "
                  f"{(np.median(feedback_s) if feedback_s else 0.0):.2f}s; {len(frames)} frames exported")
@@ -727,7 +760,7 @@ class DecoderHandler:
                 "token_recs": [{k: (v if isinstance(v, (int, float, str)) else None) for k, v in rec.items()}
                                for rec in token_recs],
                 "has_secret": bool(r.sess.has_secret), "fhe_has_secret": bool(r.fhe.has_secret_key),
-                "secret_probe": probe}
+                "secret_probe_run": probe, "secret_probe": probe}
         return meta, frames
 
     def close(self):
@@ -881,7 +914,7 @@ def main(argv=None):
     log(f"[eval] phase 1: encoder plan {a.enc_plan}")
     enc = EncoderHandler(a, os.path.join(work_dir, "enc"), log)
     try:
-        st1 = serve_one(a.addr_enc, enc, os.path.join(work_dir, "enc", "server"), log=log)
+        st1 = serve_one(a.addr_enc, ServedHandler(enc, log), os.path.join(work_dir, "enc", "server"), log=log)
         log(f"[eval] encoder phase done: transport {st1}")
     except Exception:
         traceback.print_exc()
@@ -910,7 +943,7 @@ def main(argv=None):
     del xkv_states
     gc.collect()
     try:
-        st2 = serve_one(a.addr_dec, dec, os.path.join(work_dir, "dec", "server"), log=log)
+        st2 = serve_one(a.addr_dec, ServedHandler(dec, log), os.path.join(work_dir, "dec", "server"), log=log)
         log(f"[eval] decoder phase done: transport {st2}")
     except Exception:
         traceback.print_exc()
@@ -940,7 +973,7 @@ def main(argv=None):
                               and enc_s.get("secret_probe_load") in (None, "not-probed", "refused: session holds no secret")),
         "decoder_no_secret": (dec_s.get("has_secret") is False and dec_s.get("fhe_has_secret") is False
                               and refused(dec_s.get("secret_probe_after_give_kv"))
-                              and refused(dec_s.get("secret_probe"))
+                              and refused(dec_s.get("secret_probe_run") or dec_s.get("secret_probe"))
                               and dec_s.get("secret_probe_load") in (None, "not-probed", "refused: session holds no secret")),
         "xkv_states_432": enc_s.get("n_states") == 432 and dec_s.get("n_fixed") == 432,
         "xkv_metas_match": enc_s.get("xkv_metas") == dec_s.get("xkv_metas") and len(enc_s.get("xkv_metas") or []) == 432,

@@ -139,6 +139,24 @@ class _EchoTokenizer:
         return " ".join(f"t{int(i)}" for i in ids)
 
 
+def test_step_record_single_step_reference():
+    """The 1-token path: ref_lg is the step's own (50257,) array; ref_toks is the full list (regression test)."""
+    lg = np.random.default_rng(2).standard_normal(W.VOCAB)
+    lg[64] += 10.0
+    ref_lg = lg.copy()
+    ref_lg[64] += 5.0
+    z = np.zeros(W.VOCAB)
+    z[64] = 1.0
+    r = client.step_record(0, lg, z, 0.12, ref_lg, [64])
+    assert r["token"] == 64 and r["ref"] == 64 and r["hit"] is True
+    assert r["all_logits_50257"] and r["logits"]["logits_len"] == W.VOCAB
+    assert "top1" in r["logits"] and r["logits"]["ref"] == 64 and r["hit_logits_argmax"] is True
+    assert r["logits_metrics_ok"] is True
+    # a genuine shape mismatch is recorded, not a KeyError, and does not stop the result JSON
+    r2 = client.step_record(0, lg, z, 0.12, ref_lg[:10], [64])
+    assert r2["logits_metrics_ok"] is False and "shape_mismatch" in r2["logits"]
+
+
 def test_text_truncates_at_first_eos():
     tok = _EchoTokenizer()
     text, pos, after = client.text_of(tok, [10, 11, W.EOS, 12, 13])
@@ -148,6 +166,22 @@ def test_text_truncates_at_first_eos():
     assert text == "t10 t11" and pos is None and after == []
     text, pos, after = client.text_of(tok, [W.EOS, 10])
     assert text == "" and pos == 0 and after == [10]
+
+
+def test_dec_entry_from_plan(tmp_path):
+    plan = tmp_path / "dec_plan"
+    plan.mkdir()
+    (plan / "PLAN_CMD.txt").write_text(
+        "graph=/x/graph\n"
+        "tool=python/perseus/examples/gpt2/make_plan.sh (blocks, argmax, then feedback)\n"
+        "recipe=BLOCKS_ENTRY_LEVEL=26 BLOCKS_ENTRY_DEG=2 MAX_LEVEL=50 BTS_LEVEL=28\n"
+        "runtime=CHAIN_PRESET=n32a4\n", encoding="utf-8")
+    assert evaluator.dec_entry_from_plan(str(plan)) == (26, 2)
+    assert evaluator.dec_entry_from_plan(str(plan), "30:1") == (30, 1)
+    (plan / "PLAN_CMD.txt").write_text("graph=/x/graph\nrecipe=MAX_LEVEL=50\n", encoding="utf-8")
+    assert evaluator.dec_entry_from_plan(str(plan)) is None
+    with pytest.raises(SystemExit):
+        evaluator.dec_entry_from_plan(str(plan), "26")
 
 
 def _spec(contract="abc", params="h"):
@@ -211,7 +245,7 @@ def test_static_key_isolation():
     assert "--secret-file" not in opts
     cparser = client.build_parser()
     copts = {s for a in cparser._actions for s in a.option_strings}
-    assert "--image" in copts and "--secret-file" in copts
+    assert "--image" in copts and "--secret-file" in copts and "--zero-vision" in copts
 
 
 # ── server-side tests ───────────────────────────────────────────────────────────────────────────────────────────────

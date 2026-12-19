@@ -230,12 +230,33 @@ tokenizer=None)` runs the float64 graph with Perseus' plaintext polynomial mirro
   used.
 
 `approx_report(source, enc_configs=..., dec_configs=..., max_new=16, use_cutmax=True,
-exact_tokens=None)` compares against the exact FP64 reference: teacher-forced logit error on
-identical exact greedy prefixes, approx-greedy token agreement, per-block encoder error and
-cross-K/V error.  `results/approx_reference.md` records the runs (pending calib-dev's fitted
-`configs/encoder_configs.json` / `configs/decoder_configs.json`; a smoke test uses Perseus'
-shipped `vit_base` / `gpt2_base` configs, which were fitted on different activations and are not
-expected to be accurate for this model).
+exact_tokens=None, kc1_exact=False)` compares the approximate graph against the exact FP64
+reference: teacher-forced logit error on identical exact greedy prefixes, approx-greedy token
+agreement, per-block encoder / encoder-LN / cross-K-V error, CutMax argmax + band behaviour and
+per-site out-of-band counts on the approximate forward pass (calibration's criteria: norm
+`z = c_eff_sq(pos) * var(x)` vs `[cheb_lo, cheb_hi]`; GELU `|u|` vs `xmax`; softmax scores vs
+`[clip_lo, clip_hi]`).  `_configure_mirror_env` sets `SM_CHEB_GS=1` (when the configs carry
+`recip_iters_cheb`), `LN_CHEB=1`, `SM_GS_FIRST=1`.
+
+`scripts/run_approx_holdout.py` runs the 8 validation + 8 test images (one approximate encoder
+pass reused for the greedy and teacher-forced decoder passes), writes the sanitized summary
+`results/approx_reference.json`, markdown `results/approx_reference.md`, and raw per-image
+reports under `$WORK/runs/approx/`.  Final configs: encoder sha256 `dab0fb86…`, decoder sha256
+`98aafbce…` (calib-dev; `configs/encoder_configs.json`, `configs/decoder_configs.json`; hashes
+are snapshotted before loading and re-checked after the run).
+
+Final holdout result (16 images, 256 steps): 16/16 greedy token sequences identical (first
+divergence none), per-step top-1 agreement 1.0 and top-5 overlap 1.0, CutMax 256/256 argmax
+hits with band ratio ≤ 0.902 and no band overflow, 0 out-of-band values out of 366.6M checked;
+logits rel_l2 mean 1.82e-4 (worst image-mean 3.01e-4, worst single step 3.15e-3, worst max_abs
+0.094); encoder LN rel_l2 mean 9.0e-4 / max 1.64e-3, cross K/V worst 1.05e-3 / 3.08e-3.
+Attribution on a validation image (`results/approx_reference_attribution.json`): decoder softmax
+0.039% and decoder GELU 0.031% (h.3; h.2 now 0.010% after its degree-255 refit) dominate;
+encoder GELU (h.6/h.10) gives 0.019% mean logits error and never an OOB or token change.  The
+config history (BOS kc=1 fix, h.2 GELU degree-191→255) and closest band margins are recorded in
+`results/approx_reference.md`; the earlier `9d0df771` run is archived privately under
+`$WORK/runs/approx_9d0df771/`.  `results/approx_reference_smoke.json` keeps the earlier plumbing
+smoke run on Perseus' shipped `vit_base`/`gpt2_base` configs (not calibrated for this model).
 
 ## 7. Tests
 
@@ -250,6 +271,10 @@ expected to be accurate for this model).
   EOS at step 13, HF generate prefix/stop, all tensor shapes/finiteness, per-stage tolerances,
   step-by-step vs one-pass FP64 logits, slow `weights.greedy` equivalence, saved bundle contents,
   residual-stream / LM-head reconstruction of the step-0 logits;
-* approximation-reference smoke test on the shipped Perseus configs.
+* approximation-reference smoke test: exact fallback equals `weights.py` to <1e-9, and the
+  Perseus-config path (shipped `vit_base` blocks 0..4 + `gpt2_base` decoder) produces the exact
+  tokens and the expected site counts; `approx_report` runs on the same configs.
+* (separate, not in the unit test) `scripts/run_approx_holdout.py` on the final fitted configs:
+  full 8 validation + 8 test holdout run in `results/approx_reference.json`.
 
 Heavy tests skip when the checkpoint or frozen images are not present (e.g. on a laptop).

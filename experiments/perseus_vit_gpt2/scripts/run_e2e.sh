@@ -32,6 +32,7 @@ export LD_LIBRARY_PATH=/usr/local/cuda-13.2/lib64:${LD_LIBRARY_PATH:-}
 export CUDA_VISIBLE_DEVICES=${CUDA_VISIBLE_DEVICES:-0}
 export PYTHONPATH="$REPO:$WORK/perseus/python${PYTHONPATH:+:$PYTHONPATH}"
 export VITGPT2_MODEL_DIR=${VITGPT2_MODEL_DIR:-$WORK/weights/hf_vit_gpt2_dc68f91}
+export PYTHONUNBUFFERED=1
 
 if [ -z "${IMAGE:-}" ]; then
   if [ "${TOKENS}" = "16" ] && [ -f "$WORK/datasets/vitgpt2/test/coco_dog_000000052891.jpg" ]; then
@@ -83,14 +84,16 @@ if [ -n "${CLIENT_WORK_DIR:-}" ]; then
   mkdir -p "$CLIENT_WORK_DIR"; chmod 700 "$CLIENT_WORK_DIR"
   CLIENT_WORK_FLAG="--work-dir $CLIENT_WORK_DIR"
 fi
+ZERO_FLAG=""
+[ "${ZERO_VISION:-0}" = "1" ] && ZERO_FLAG="--zero-vision"
 
-echo "[run_e2e] image=$IMAGE tokens=$TOKENS"
+echo "[run_e2e] image=$IMAGE tokens=$TOKENS zero_vision=${ZERO_VISION:-0}"
 echo "[run_e2e] run dir=$RUN_DIR"
 echo "[run_e2e] plans: $ENC_PLAN ; $DEC_PLAN"
 echo "[run_e2e] configs: $ENC_CONFIGS ; $DEC_CONFIGS"
 
 # ── evaluator (separate process; GPU; no secret; no image) ──
-"$PY" -m experiments.perseus_vit_gpt2.evaluator \
+"$PY" -u -m experiments.perseus_vit_gpt2.evaluator \
   --run-dir "$RUN_DIR" --enc-plan "$ENC_PLAN" --dec-plan "$DEC_PLAN" \
   --enc-configs "$ENC_CONFIGS" --dec-configs "$DEC_CONFIGS" \
   --addr-enc "$ENC_ADDR" --addr-dec "$DEC_ADDR" \
@@ -100,26 +103,39 @@ echo "[run_e2e] configs: $ENC_CONFIGS ; $DEC_CONFIGS"
 EVAL_PID=$!
 
 # ── client (separate process; no GPU; holds the secret; reads the image) ──
-"$PY" -m experiments.perseus_vit_gpt2.client \
+"$PY" -u -m experiments.perseus_vit_gpt2.client \
   --run-dir "$RUN_DIR" --image "$IMAGE" --tokens "$TOKENS" \
   --addr-enc "$ENC_ADDR" --addr-dec "$DEC_ADDR" \
   --enc-plan "$ENC_PLAN" --dec-plan "$DEC_PLAN" \
   --enc-configs "$ENC_CONFIGS" --dec-configs "$DEC_CONFIGS" \
   --threads "$THREADS" --connect-timeout "$CONNECT_TIMEOUT" \
   --secret-file "$SECRET_FILE" --out "$RUN_DIR/client_result.json" $CLIENT_WORK_FLAG \
-  $ENC_GRAPHS_FLAG $MISMATCH_FLAG $REF_FLAG \
+  $ENC_GRAPHS_FLAG $MISMATCH_FLAG $REF_FLAG $ZERO_FLAG \
   > "$RUN_DIR/logs/client.log" 2>&1 &
 CLIENT_PID=$!
 
-# wait for either process; if the evaluator dies first stop the waiting client; if the client dies first give
-# the evaluator a grace period to notice the closed connection and finish, then stop it
+# Wait rules: the evaluator exits (rc 0) as soon as the client sends its bye after the last result - the client is
+# then still decrypting, computing its FP64 reference and writing its JSON.  So when the evaluator exits first
+# with rc 0, let the client finish (up to 180 s); only kill the client if the evaluator failed or the client hangs.
+# If the client exits first, give the evaluator a grace period to notice and finish.
 while kill -0 "$EVAL_PID" 2>/dev/null && kill -0 "$CLIENT_PID" 2>/dev/null; do sleep 2; done
 if kill -0 "$CLIENT_PID" 2>/dev/null; then
-  echo "[run_e2e] evaluator exited while the client was still running; stopping the client" >&2
-  kill "$CLIENT_PID" 2>/dev/null || true
-  sleep 2; kill -9 "$CLIENT_PID" 2>/dev/null || true
-  wait "$CLIENT_PID" 2>/dev/null; CLIENT_RC=124
   wait "$EVAL_PID"; EVAL_RC=$?
+  if [ "$EVAL_RC" -eq 0 ]; then
+    echo "[run_e2e] evaluator finished serving (rc=0); waiting up to 180s for the client to finish"
+    for _ in $(seq 1 180); do kill -0 "$CLIENT_PID" 2>/dev/null || break; sleep 1; done
+    if kill -0 "$CLIENT_PID" 2>/dev/null; then
+      echo "[run_e2e] client still running 180s after evaluator exit; stopping it" >&2
+      kill "$CLIENT_PID" 2>/dev/null || true; sleep 2; kill -9 "$CLIENT_PID" 2>/dev/null || true
+      wait "$CLIENT_PID" 2>/dev/null; CLIENT_RC=124
+    else
+      wait "$CLIENT_PID"; CLIENT_RC=$?
+    fi
+  else
+    echo "[run_e2e] evaluator failed (rc=$EVAL_RC) while the client was waiting; stopping the client" >&2
+    kill "$CLIENT_PID" 2>/dev/null || true; sleep 2; kill -9 "$CLIENT_PID" 2>/dev/null || true
+    wait "$CLIENT_PID" 2>/dev/null; CLIENT_RC=124
+  fi
 else
   wait "$CLIENT_PID"; CLIENT_RC=$?
   for _ in $(seq 1 120); do kill -0 "$EVAL_PID" 2>/dev/null || break; sleep 1; done
@@ -159,6 +175,52 @@ print("[run_e2e] bytes: image_frames=%.2f MiB bos=%.2f MiB down_dec=%.2f MiB bun
          (b.get("dec_result_frames") or 0) / 2**20,
          ((d.get("keygen") or {}).get("bundle_bytes_enc") or 0) / 2**20,
          ((d.get("keygen") or {}).get("bundle_bytes_dec") or 0) / 2**20))
+PYEOF
+fi
+
+if [ -f "$RUN_DIR/client_result.json" ] && [ -f "$RUN_DIR/evaluator_result.json" ]; then
+  "$PY" - "$RUN_DIR" <<'PYEOF'
+import json, os, sys
+run = sys.argv[1]
+c = json.load(open(os.path.join(run, "client_result.json")))
+e = json.load(open(os.path.join(run, "evaluator_result.json")))
+steps = [{k: v for k, v in s.items() if k != "logits"} | {"logits": s.get("logits")} for s in c.get("steps", [])]
+compact = {
+    "mode": "e2e-two-process",
+    "image_id": c.get("image_id"),
+    "zero_vision": c.get("zero_vision"),
+    "reference_input": c.get("reference_input"),
+    "n_tokens": c.get("n_tokens"),
+    "tokens": c.get("tokens"),
+    "text": c.get("text"),
+    "eos": c.get("eos"),
+    "eos_position": c.get("eos_position"),
+    "tokens_after_eos": c.get("tokens_after_eos"),
+    "eos_stopped_server_side": c.get("eos_stopped_server_side"),
+    "ref_tokens": c.get("ref_tokens"),
+    "ref_text": c.get("ref_text"),
+    "comparison": c.get("comparison"),
+    "all_logits_50257": c.get("all_logits_50257"),
+    "cutmax_is_argmax": c.get("cutmax_is_argmax"),
+    "steps": steps,
+    "checks": c.get("checks"),
+    "evaluator_checks": e.get("checks"),
+    "evaluator_pass": e.get("pass"),
+    "timings": c.get("timings"),
+    "evaluator_timings": {k: v for k, v in (e.get("timings") or {}).items()
+                          if k not in ("decoder_fwd_s", "decoder_argmax_s", "decoder_feedback_s", "decoder_server_s")},
+    "bytes": c.get("bytes"),
+    "keygen": c.get("keygen"),
+    "chain": c.get("chain"),
+    "resources": e.get("resources"),
+    "tokens_per_step": {"fwd_s": (e.get("decoder") or {}).get("fwd_s"),
+                        "argmax_s": (e.get("decoder") or {}).get("argmax_s"),
+                        "feedback_s": (e.get("decoder") or {}).get("feedback_s"),
+                        "server_s": (e.get("decoder") or {}).get("server_s")},
+}
+p = os.path.join(run, "summary.json")
+json.dump(compact, open(p, "w"), indent=1, default=float)
+print("[run_e2e] sanitized summary ->", p)
 PYEOF
 fi
 
