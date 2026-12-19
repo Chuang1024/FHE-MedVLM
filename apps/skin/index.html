@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f8f7">
+  <title>MedVeil · 疤痕随访</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #153832;
+      --muted: #526c66;
+      --line: #dce6e2;
+      --green: #086a56;
+      --hover: #075341;
+      --mint: #e7f5ee;
+      --danger: #ac3932;
+      font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+      color: var(--ink);
+      background: #f5f8f7;
+    }
+    * { box-sizing: border-box; }
+    body, h1, h2, p { margin: 0; }
+    body { padding-bottom: env(safe-area-inset-bottom); }
+    [hidden] { display: none !important; }
+    button, input { margin: 0; font: inherit; color: inherit; }
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
+      padding: 0 15px;
+      background: white;
+      border: 1px solid #cbdad5;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      touch-action: manipulation;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+    button:hover:enabled { background: #f3f9f6; border-color: #8fb6a9; }
+    button:disabled { cursor: not-allowed; color: #778983; }
+    :focus-visible, .date:focus-within, .compare-frame:focus-within {
+      outline: 3px solid #168e8a;
+      outline-offset: 3px;
+    }
+    .primary { background: var(--green); color: white; border-color: var(--green); }
+    .primary:hover:enabled { background: var(--hover); border-color: var(--hover); }
+    .plain { background: transparent; border-color: transparent; color: var(--muted); padding: 0 8px; }
+    .plain:hover:enabled { border-color: transparent; background: var(--mint); color: var(--green); }
+    .remove:hover:enabled { color: var(--danger); background: #fdf0eb; }
+    .icon {
+      width: 19px;
+      height: 19px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .symbols { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .wrap { width: min(100% - 68px, 1040px); margin-inline: auto; }
+    .bar { background: #fff; border-bottom: 1px solid var(--line); }
+    .bar > div, .brand, .local, .intro, .switch, .title, .date, .row, .zoom, .footnote, .message {
+      display: flex; align-items: center;
+    }
+    .bar > div, .intro, .title, .row { justify-content: space-between; }
+    .bar > div { min-height: 74px; gap: 8px; }
+    .brand { gap: 10px; font-size: 23px; font-weight: 700; letter-spacing: -.85px; }
+    .brand svg { width: 36px; height: 36px; }
+    .local { font-size: 13px; color: #286853; font-weight: 500; gap: 7px; }
+    .intro { margin: 36px 0 24px; gap: 16px; align-items: end; }
+    h1 { font-size: clamp(28px, 3.3vw, 36px); letter-spacing: -.8px; line-height: 1.25; }
+    .intro p, .hint, .guide p, .dialog p { color: var(--muted); font-size: 14px; }
+    .intro p { margin-top: 9px; }
+    .switch { flex: none; background: #e7eeeb; padding: 4px; border-radius: 13px; }
+    .switch button { background: transparent; border: 0; min-height: 36px; padding: 0 16px; }
+    .switch button[aria-pressed="true"] {
+      background: white; color: var(--green); box-shadow: 0 1px 4px #2343351c; border-radius: 10px;
+    }
+    .switch button:disabled { color: #647771; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 22px; }
+    .panel {
+      background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 20px;
+      box-shadow: 0 3px 12px #172f2905; min-width: 0;
+    }
+    .card { display: flex; flex-direction: column; }
+    .title { margin-bottom: 16px; gap: 6px; min-height: 36px; }
+    h2 { font-size: 18px; font-weight: 650; line-height: 1.45; }
+    .title h2 { display: flex; align-items: center; gap: 9px; white-space: nowrap; }
+    .number {
+      display: grid; place-items: center; height: 28px; width: 28px; border-radius: 9px;
+      color: var(--green); background: var(--mint); font-size: 14px; font-variant-numeric: tabular-nums;
+    }
+    .date {
+      position: relative; margin-left: auto; padding: 8px 5px; color: var(--muted); gap: 6px;
+      font-size: 13px; line-height: 20px; border-radius: 7px; white-space: nowrap;
+    }
+    .date .icon { width: 16px; height: 16px; }
+    .date input {
+      position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%;
+      border: 0; cursor: pointer; font-size: 16px;
+    }
+    .date input::-webkit-calendar-picker-indicator {
+      position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer;
+    }
+    .empty {
+      flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 32px 10px; min-height: clamp(300px, 42vh, 402px);
+      background: #f7fbf9; border: 1.5px dashed #b9d2ca; border-radius: 14px;
+    }
+    .illustration { width: 124px; height: auto; margin-bottom: 22px; }
+    .choices { display: flex; justify-content: center; gap: 9px; }
+    .choices button { min-height: 46px; padding: 0 20px; }
+    .hint { font-size: 13px; margin-top: 16px; text-align: center; }
+    .card.drag { outline: 3px solid #1ca585; outline-offset: -3px; }
+    .stage, .compare-frame { position: relative; width: 100%; aspect-ratio: 1; }
+    .stage canvas, .compare-frame canvas { width: 100%; height: 100%; display: block; }
+    .stage canvas { touch-action: none; cursor: grab; }
+    .stage.moving canvas { cursor: grabbing; }
+    .stage.moving::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background-image: linear-gradient(to right, #fff9 1px, transparent 1px),
+        linear-gradient(to bottom, #fff9 1px, transparent 1px);
+      background-size: calc(100% / 3) calc(100% / 3);
+    }
+    .tools .hint { margin: 10px auto 4px; }
+    .zoom { gap: 4px; }
+    .zoom input { accent-color: var(--green); height: 40px; cursor: pointer; flex: 1; min-width: 35px; }
+    .zoom span { font-variant-numeric: tabular-nums; font-size: 13px; width: 43px; text-align: center; }
+    .row { gap: 4px; }
+    .tools .row { padding-top: 12px; margin-top: 7px; border-top: 1px solid var(--line); }
+    .tools .row .primary { margin-left: auto; }
+    .message { font-size: 14px; color: var(--danger); margin-top: 8px; }
+    .compare { display: grid; grid-template-columns: 1.7fr 1fr; gap: 36px; align-items: center; }
+    .compare-frame { --split: 50%; }
+    .compare-frame .early { position: absolute; inset: 0; clip-path: inset(0 calc(100% - var(--split)) 0 0); }
+    .compare-frame input {
+      position: absolute; width: 100%; height: 100%; inset: 0; display: block; cursor: ew-resize;
+      opacity: 0; touch-action: pan-y;
+    }
+    .divider { pointer-events: none; position: absolute; top: 0; bottom: 0; left: var(--split); }
+    .divider::before { content: ""; position: absolute; inset: 0 -1px; background: white; box-shadow: 0 0 4px #0004; }
+    .grip {
+      position: absolute; top: 50%; left: 0; transform: translate(-50%, -50%); width: 38px;
+      height: 38px; border-radius: 50%; background: white; color: var(--green);
+      box-shadow: 0 1px 8px #07261d33; display: grid; place-items: center;
+    }
+    .caption { margin-bottom: 12px; font-weight: 600; font-size: 14px; }
+    .caption span { font-size: 12px; color: var(--muted); font-weight: 400; }
+    .guide { padding-right: 16px; }
+    .guide p { margin-top: 10px; line-height: 1.8; }
+    .guide button { width: 100%; margin-top: 12px; }
+    .guide hr { height: 1px; border: 0; background: var(--line); margin: 22px 0; }
+    .footnote { color: var(--muted); font-size: 13px; gap: 9px; line-height: 1.7; }
+    .footnote .icon { align-self: flex-start; margin-top: 2px; color: var(--green); }
+    .actions { margin-top: 18px; align-items: center; gap: 18px; }
+    .actions button { flex-shrink: 0; }
+    footer { margin-top: 36px; padding: 19px 0 26px; border-top: 1px solid var(--line); }
+    .dialog {
+      border: 0; border-radius: 20px; padding: 25px; width: min(370px, 92vw); color: var(--ink);
+      box-shadow: 0 20px 90px #0e322b29;
+    }
+    .dialog::backdrop { background: #15383277; }
+    .dialog p { margin: 14px 0 22px; }
+    .dialog .row { justify-content: end; gap: 10px; }
+    .dialog .danger, .dialog .danger:hover { background: var(--danger); color: white; border-color: var(--danger); }
+    .toast {
+      position: fixed; z-index: 1; bottom: max(20px, env(safe-area-inset-bottom)); left: 50%; transform: translateX(-50%);
+      max-width: 90vw; width: max-content; font-size: 14px; color: #fff; background: #123e34;
+      border-radius: 12px; padding: 12px 18px; box-shadow: 0 6px 22px #16393020; pointer-events: none;
+    }
+    .toast:empty { display: none; }
+    @media (max-width: 900px) {
+      .wrap { width: calc(100% - 40px); }
+      .pair { gap: 14px; }
+      .panel { padding: 14px; }
+      .title { margin-bottom: 10px; }
+      .tools .row button { padding: 0 9px; }
+      .compare { gap: 20px; grid-template-columns: 1.4fr 1fr; }
+    }
+    @media (max-width: 740px) {
+      .wrap { width: min(calc(100% - 32px), 540px); }
+      .bar > div { min-height: 61px; }
+      .brand { font-size: 19px; gap: 6px; }
+      .brand svg { width: 30px; height: 30px; }
+      .local { font-size: 12px; gap: 4px; }
+      .local .icon { width: 16px; }
+      .intro { margin: 24px 0 15px; align-items: stretch; flex-direction: column; }
+      .intro p { margin-top: 7px; }
+      .switch button { flex: 1; min-height: 40px; }
+      .pair, .compare { grid-template-columns: minmax(0, 1fr); }
+      .empty { min-height: 210px; padding: 18px 8px; }
+      .illustration { width: 90px; margin-bottom: 12px; }
+      .hint { margin-top: 10px; font-size: 12px; }
+      .choices button { min-height: 44px; }
+      .guide { padding: 2px 2px 5px; }
+      .guide hr { margin: 14px auto; }
+      .guide p { margin-top: 6px; }
+      .actions, footer.row { flex-direction: column; align-items: start; gap: 12px; }
+      .actions > button { width: 100%; border-color: var(--line); }
+      .caption span { display: block; }
+      .caption > div:last-child { text-align: right; }
+      .divider .grip { width: 30px; height: 30px; }
+      footer { margin-top: 22px; }
+    }
+    @media (max-width: 380px) {
+      .local { font-size: 11px; }
+      .local .icon { display: none; }
+      .brand { font-size: 17px; }
+      .title h2 { gap: 5px; font-size: 16px; }
+      .number { width: 23px; height: 23px; font-size: 12px; }
+      .choices button { padding-inline: 13px; }
+      .tools .row button { padding-inline: 6px; }
+      .tools .row .plain .icon { display: none; }
+      .zoom .plain { padding-inline: 5px; }
+    }
+    @media (hover: none) { .drag-hint { display: none; } }
+  </style>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 21 6v5c0 5-4 9-9 11-5-2-9-6-9-11V6Z"/><path d="m8 12 3 3 5-6"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></symbol>
+    <symbol id="image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m4 18 6-5 3 3 4-5 4 4"/></symbol>
+    <symbol id="calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-13 5h2m4 0h2"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15m-8 4v7m4-7v7"/></symbol>
+    <symbol id="side" viewBox="0 0 24 24"><rect x="2" y="4" width="8" height="16" rx="2"/><rect x="14" y="4" width="8" height="16" rx="2"/></symbol>
+    <symbol id="slider" viewBox="0 0 24 24"><path d="M12 2v20m-4-2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M8 10l-2 2 2 2m8-4 2 2-2 2"/></symbol>
+    <symbol id="arrows" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5m8-10 5 5-5 5M3 12h18"/></symbol>
+    <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
+    <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+  </svg>
+
+  <header class="bar">
+    <div class="wrap">
+      <div class="brand">
+        <svg aria-hidden="true" viewBox="0 0 40 40" fill="none">
+          <rect width="40" height="40" rx="13" fill="#076950"/>
+          <path d="M9 22V11c6 0 11 5 11 11v7C14 29 9 27 9 22Z" fill="#e4fff1"/>
+          <path d="M31 22V11c-6 0-11 5-11 11v7c6 0 11-2 11-7Z" fill="#8adab5"/>
+          <path d="m12 16 8 13 8-13" stroke="#076950" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        MedVeil
+      </div>
+      <div class="local"><svg class="icon" aria-hidden="true"><use href="#shield"/></svg>本机处理 · 未连接 FHE 推理</div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>疤痕随访</h1>
+        <p>尽量保持两次拍摄的光线、距离和角度一致。只保留局部皮肤，避开人脸和衣物。</p>
+      </div>
+      <div class="switch" role="group" aria-label="查看方式">
+        <button id="edit" aria-pressed="true" aria-controls="pair"><svg class="icon" aria-hidden="true"><use href="#side"/></svg>裁剪照片</button>
+        <button id="match" aria-pressed="false" aria-controls="comparison" disabled><svg class="icon" aria-hidden="true"><use href="#slider"/></svg>滑动对比</button>
+      </div>
+    </div>
+    <noscript>请启用本地 JavaScript 以裁剪照片。</noscript>
+    <section id="pair" class="pair" aria-label="两个时间点的照片"></section>
+    <section class="panel compare" id="comparison" aria-labelledby="compare-title" hidden>
+      <div>
+        <div class="row caption">
+          <div>上次 <span></span></div>
+          <div>本次 <span></span></div>
+        </div>
+        <div class="compare-frame">
+          <canvas width="896" height="896" class="late" role="img" aria-label="本次裁剪照片"></canvas>
+          <canvas width="896" height="896" class="early" role="img" aria-label="上次裁剪照片"></canvas>
+          <div class="divider" aria-hidden="true"><div class="grip"><svg class="icon"><use href="#arrows"/></svg></div></div>
+          <input id="split" type="range" min="0" max="100" value="50" aria-label="调整上次照片显示比例">
+        </div>
+      </div>
+      <div class="guide">
+        <h2 id="compare-title">滑动查看两次记录</h2>
+        <p>左右拖动分界线，或使用方向键。若两张照片位置不同，可返回裁剪，手动对齐同一处皮肤。</p>
+        <button id="back"><svg class="icon" aria-hidden="true"><use href="#side"/></svg>返回裁剪</button>
+        <hr>
+        <h2>保存局部照片</h2>
+        <p>每张单独导出为 224 × 224 PNG。照片不会带有日期标签或原图的 EXIF 信息。</p>
+        <button class="primary" id="save0"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>导出上次照片</button>
+        <button class="primary" id="save1"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>导出本次照片</button>
+      </div>
+    </section>
+    <div class="row actions">
+      <p class="footnote"><svg class="icon" aria-hidden="true"><use href="#info"/></svg>
+        <span id="notice">添加两张照片后即可滑动对比。每张照片可单独裁剪并导出为 224 × 224 PNG。</span>
+      </p>
+      <button class="plain remove" id="clear" disabled><svg class="icon" aria-hidden="true"><use href="#trash"/></svg>清除全部</button>
+    </div>
+    <footer class="footnote">
+      <span>照片仅在当前页面处理，刷新或关闭后清除。原图与导出的文件仍留在设备上。本工具仅供个人记录，不提供医疗判断。</span>
+    </footer>
+  </main>
+
+  <template id="card">
+    <article class="panel card">
+      <div class="title">
+        <h2><span class="number"></span><span class="label"></span></h2>
+        <label class="date">
+          <svg class="icon" aria-hidden="true"><use href="#calendar"/></svg>
+          <span>拍摄日期（选填）</span>
+          <input type="date" autocomplete="off">
+        </label>
+        <button class="plain remove" hidden><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <input class="choose-file" type="file" accept="image/jpeg,image/png" autocomplete="off" hidden>
+      <input class="take-file" type="file" accept="image/jpeg,image/png" capture="environment" autocomplete="off" hidden>
+      <div class="empty">
+        <svg class="illustration" viewBox="0 0 136 104" fill="none" aria-hidden="true">
+          <circle cx="68" cy="52" r="48" fill="#e6f4ed"/>
+          <g transform="rotate(-12 63 49)">
+            <rect x="29" y="16" width="68" height="68" rx="10" fill="#a3d7bd" stroke="#438971" stroke-width="1.7"/>
+          </g>
+          <g transform="rotate(6 76 56)">
+            <rect x="42" y="23" width="68" height="68" rx="10" fill="#fff" stroke="#206952" stroke-width="2"/>
+            <rect x="50" y="31" width="52" height="43" rx="5" fill="#ddf1eb"/>
+            <circle cx="86" cy="42" r="6" fill="#ffbb77"/>
+            <path d="M50 62 62 50q3-3 6 0L90 74H55q-5 0-5-5Z" fill="#83bf9e"/>
+            <path d="m68 74 20-20q3-3 6 0l8 8v7q0 5-5 5Z" fill="#34856a"/>
+            <path d="M69 82h14" stroke="#83bf9e" stroke-width="3" stroke-linecap="round"/>
+          </g>
+          <path d="M21 62v14m-7-7h14m87-55v10m-5-5h10" stroke="#34856a" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="30" cy="14" r="3" fill="#ffb871"/>
+        </svg>
+        <div class="choices">
+          <button class="primary choose"><svg class="icon" aria-hidden="true"><use href="#image"/></svg>选照片</button>
+          <button class="take"><svg class="icon" aria-hidden="true"><use href="#camera"/></svg>拍照</button>
+        </div>
+        <p class="hint"><span class="drag-hint">也可拖入照片 · </span>支持 JPG、PNG</p>
+      </div>
+      <div class="tools" hidden>
+        <div class="stage">
+          <canvas width="896" height="896" tabindex="0" role="group"></canvas>
+        </div>
+        <p class="hint">拖动或用方向键移动照片，双指或滑杆缩放</p>
+        <div class="zoom">
+          <button class="plain minus"><svg class="icon" aria-hidden="true"><use href="#minus"/></svg></button>
+          <input type="range" min="100" max="500" step="1" value="100">
+          <button class="plain plus"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+          <span>100%</span>
+          <button class="plain reset">复位</button>
+        </div>
+        <div class="row">
+          <button class="plain choose"><svg class="icon" aria-hidden="true"><use href="#image"/></svg>替换</button>
+          <button class="plain take"><svg class="icon" aria-hidden="true"><use href="#camera"/></svg>重拍</button>
+          <button class="primary export"><svg class="icon" aria-hidden="true"><use href="#download"/></svg>导出 PNG</button>
+        </div>
+      </div>
+      <p role="alert" class="message" hidden></p>
+    </article>
+  </template>
+
+  <dialog class="dialog" aria-labelledby="erase-title" aria-describedby="erase-detail">
+    <h2 id="erase-title">清除全部记录？</h2>
+    <p id="erase-detail">页面中的照片、裁剪位置和日期会被清除。设备上的原图和已导出的文件不受影响。</p>
+    <div class="row"><button id="cancel" autofocus>取消</button><button class="danger" id="erase">确认清除</button></div>
+  </dialog>
+  <div id="toast" role="status" class="toast"></div>
+  <script>
+  "use strict";
+  const $ = selector => document.querySelector(selector);
+  const clamp = (v, lo, hi) => Math.min(Math.max(lo, v), hi);
+  const names = ["上次", "本次"];
+  const urls = new Set();
+  let toastTimer;
+  function say(message) {
+    clearTimeout(toastTimer);
+    $("#toast").textContent = message;
+    toastTimer = setTimeout(() => { $("#toast").textContent = ""; }, 3800);
+  }
+  function release(canvas) {
+    if (canvas) { canvas.width = 0; canvas.height = 0; }
+  }
+  function draw(ctx, source, x, y, w, h) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(source, x, y, w, h, 0, 0, ctx.canvas.width, ctx.canvas.height);
+  }
+  async function readImage(file) {
+    // Validate the actual file signature. Rasterize only the pixels, without reading EXIF fields.
+    const h = new Uint8Array(await file.slice(0, 8).arrayBuffer());
+    const png = [137,80,78,71,13,10,26,10].every((n,i) => h[i] === n);
+    const jpeg = h[0] === 255 && h[1] === 216 && h[2] === 255;
+    if (!png && !jpeg) throw new Error("仅支持 JPG 或 PNG，请先将 HEIC 等格式的图片转换后再导入。");
+    const url = URL.createObjectURL(new Blob([file], {type: png ? "image/png" : "image/jpeg"}));
+    const img = new Image();
+    try {
+      img.src = url;
+      await img.decode();
+      const w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) throw new Error();
+      // Bound the retained memory of the two editing surfaces on mobile.
+      const scale = Math.min(1, 1600 / Math.min(w, h), 4096 / Math.max(w, h));
+      const source = document.createElement("canvas");
+      source.width = Math.max(1, Math.round(w * scale));
+      source.height = Math.max(1, Math.round(h * scale));
+      const ctx = source.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, source.width, source.height);
+      draw(ctx, img, 0, 0, w, h);
+      return source;
+    } catch {
+      throw new Error("无法读取图片，请检查文件是否损坏，或改用较小的 JPG 或 PNG。");
+    } finally {
+      img.removeAttribute("src");
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  function makeCard(index) {
+    const root = $("#card").content.firstElementChild.cloneNode(true);
+    const at = selector => root.querySelector(selector);
+    const name = names[index] + "照片";
+    const canvas = at("canvas"), stage = at(".stage"), date = at(".date input");
+    const range = at(".zoom input"), error = at(".message");
+    const points = new Map();
+    let source = null, cx = 0, cy = 0, zoom = 1, revision = 0, loading = false;
+    const side = () => Math.min(source.width, source.height) / zoom;
+    at(".label").textContent = name;
+    at(".number").textContent = "0" + (index + 1);
+    root.setAttribute("aria-label", name);
+    date.setAttribute("aria-label", name + "的拍摄日期（选填）");
+    canvas.setAttribute("aria-label", name + "裁剪框，方向键移动，加减键缩放");
+    range.setAttribute("aria-label", name + "缩放比例");
+    at(".remove").setAttribute("aria-label", "移除" + name);
+    at(".minus").setAttribute("aria-label", "缩小" + name);
+    at(".plus").setAttribute("aria-label", "放大" + name);
+    at(".export").setAttribute("aria-label", "导出" + name + " PNG");
+    const setDate = () => {
+      at(".date span").textContent = date.value || "拍摄日期（选填）";
+      refresh();
+    };
+    date.oninput = setDate;
+    date.onchange = setDate;
+    function render() {
+      if (!source) return;
+      const s = side();
+      cx = clamp(cx, s / 2, source.width - s / 2);
+      cy = clamp(cy, s / 2, source.height - s / 2);
+      draw(canvas.getContext("2d"), source, cx - s/2, cy - s/2, s, s);
+      range.value = Math.round(zoom * 100);
+      range.setAttribute("aria-valuetext", range.value + "%");
+      at(".zoom span").textContent = range.value + "%";
+      at(".minus").disabled = zoom <= 1;
+      at(".plus").disabled = zoom >= 5;
+    }
+    function resetView() {
+      if (!source) return;
+      cx = source.width / 2;
+      cy = source.height / 2;
+      zoom = 1;
+      render();
+    }
+    function changeZoom(target) {
+      if (!source) return;
+      zoom = clamp(target, 1, 5);
+      render();
+    }
+    at(".reset").onclick = resetView;
+    at(".minus").onclick = () => changeZoom(zoom - .25);
+    at(".plus").onclick = () => changeZoom(zoom + .25);
+    range.oninput = () => changeZoom(range.value / 100);
+    canvas.onkeydown = e => {
+      if (!source || e.ctrlKey || e.metaKey || e.altKey) return;
+      const delta = side() * (e.shiftKey ? .08 : .01);
+      switch (e.key) {
+        case "ArrowUp": cy += delta; break;
+        case "ArrowDown": cy -= delta; break;
+        case "ArrowLeft": cx += delta; break;
+        case "ArrowRight": cx -= delta; break;
+        case "+": case "=": changeZoom(zoom + .1); break;
+        case "-": changeZoom(zoom - .1); break;
+        default: return;
+      }
+      e.preventDefault();
+      render();
+    };
+    function geometry() {
+      const [a, b = a] = points.values();
+      return {x: (a.x + b.x)/2, y: (a.y + b.y)/2, d: Math.hypot(b.x - a.x, b.y - a.y)};
+    }
+    canvas.onpointerdown = e => {
+      if (!source || e.button !== 0 || points.size >= 2) return;
+      canvas.setPointerCapture(e.pointerId);
+      points.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      stage.classList.add("moving");
+    };
+    canvas.onpointermove = e => {
+      if (!source || !points.has(e.pointerId)) return;
+      const old = geometry(), oldSide = side(), box = canvas.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      points.set(e.pointerId, {x: e.clientX, y: e.clientY});
+      const cur = geometry();
+      if (old.d > 1 && cur.d > 1) zoom = clamp(zoom * cur.d / old.d, 1, 5);
+      const s = side();
+      // Keep the same source pixel under the moving finger or two-finger midpoint.
+      cx += ((old.x - box.left) / box.width - .5) * oldSide - ((cur.x - box.left) / box.width - .5) * s;
+      cy += ((old.y - box.top) / box.height - .5) * oldSide - ((cur.y - box.top) / box.height - .5) * s;
+      render();
+    };
+    canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+      points.delete(e.pointerId);
+      if (!points.size) stage.classList.remove("moving");
+    };
+    function update() {
+      at(".empty").hidden = !!source;
+      at(".tools").hidden = !source;
+      at(".remove").hidden = !source && !loading;
+      at(".export").disabled = loading;
+      root.setAttribute("aria-busy", String(loading));
+      refresh();
+    }
+    function clear() {
+      revision++;
+      loading = false;
+      points.clear();
+      stage.classList.remove("moving");
+      release(source);
+      source = null;
+      canvas.width = canvas.width;
+      error.hidden = true;
+      date.value = "";
+      at(".date span").textContent = "拍摄日期（选填）";
+      root.querySelectorAll("input[type=file]").forEach(input => { input.value = ""; });
+      update();
+    }
+    async function load(file) {
+      if (!file) return;
+      const id = ++revision;
+      error.hidden = true;
+      loading = true;
+      update();
+      try {
+        const next = await readImage(file);
+        if (id !== revision) { release(next); return; }
+        points.clear();
+        stage.classList.remove("moving");
+        release(source);
+        source = next;
+        resetView();
+        say(name + "已载入，可拖动或缩放照片。");
+      } catch (e) {
+        if (id !== revision) return;
+        error.textContent = (e.message || "导入失败，请重试。") + (source ? " 原照片已保留。" : "");
+        error.hidden = false;
+      } finally {
+        if (id === revision) { loading = false; update(); }
+      }
+    }
+    function save() {
+      if (!source || loading) return;
+      const id = revision;
+      const png = document.createElement("canvas");
+      png.width = png.height = 224;
+      // Downsample only the exact square visible in the editor, excluding UI overlays.
+      draw(png.getContext("2d"), canvas, 0, 0, canvas.width, canvas.height);
+      png.toBlob(blob => {
+        release(png);
+        if (id !== revision) return;
+        if (!blob) { say("导出失败，请重试。"); return; }
+        const url = URL.createObjectURL(blob);
+        urls.add(url);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "medveil-" + (index ? "current" : "previous") + "-224.png";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        say("已请求导出 224 × 224 PNG，请在设备上确认保存。");
+        setTimeout(() => { URL.revokeObjectURL(url); urls.delete(url); }, 30000);
+      }, "image/png");
+    }
+    ["choose", "take"].forEach(action => {
+      const input = at("." + action + "-file");
+      input.onchange = () => {
+        const file = input.files[0];
+        input.value = "";
+        load(file);
+      };
+      root.querySelectorAll("." + action).forEach(button => { button.onclick = () => input.click(); });
+    });
+    at(".remove").onclick = () => { clear(); at(".choose").focus(); say(name + "已移除"); };
+    at(".export").onclick = save;
+    $("#save" + index).onclick = save;
+    root.ondragover = e => { e.preventDefault(); root.classList.add("drag"); };
+    root.ondragleave = e => { if (!root.contains(e.relatedTarget)) root.classList.remove("drag"); };
+    root.ondrop = e => {
+      e.preventDefault();
+      root.classList.remove("drag");
+      if (e.dataTransfer.files.length === 1) load(e.dataTransfer.files[0]);
+      else say("请一次拖入一张 JPG 或 PNG 照片。");
+    };
+    $("#pair").appendChild(root);
+    return {canvas, date, clear, ready: () => !!source && !loading, active: () => source || loading || date.value};
+  }
+
+  const cards = [makeCard(0), makeCard(1)];
+  const split = $("#split");
+  function refresh() {
+    const count = cards.filter(c => c.ready()).length;
+    $("#match").disabled = count !== 2;
+    $("#clear").disabled = !cards.some(c => c.active());
+    $("#notice").textContent = count === 0
+      ? "添加两张照片后即可滑动对比。每张照片可单独裁剪并导出为 224 × 224 PNG。"
+      : "导出前请检查方框内的全部内容。224 × 224 PNG 不含原始 EXIF 信息，照片中可见的文字或标记仍会保留。";
+    if (cards[0].date.value && cards[1].date.value && cards[0].date.value > cards[1].date.value) {
+      $("#notice").textContent = "上次拍摄日期晚于本次，请核对两次记录的顺序。";
+    }
+  }
+  function showComparison(open) {
+    if (open && !cards.every(c => c.ready())) return;
+    $("#pair").hidden = open;
+    $("#comparison").hidden = !open;
+    $("#edit").setAttribute("aria-pressed", String(!open));
+    $("#match").setAttribute("aria-pressed", String(open));
+    [$(".early"), $(".late")].forEach((out, i) => {
+      out.width = out.width;
+      if (open) out.getContext("2d").drawImage(cards[i].canvas, 0, 0);
+      $(".caption").querySelectorAll("span")[i].textContent = open ? cards[i].date.value : "";
+    });
+    split.value = 50;
+    split.oninput();
+  }
+  split.oninput = () => {
+    $(".compare-frame").style.setProperty("--split", split.value + "%");
+    split.setAttribute("aria-valuetext", "上次 " + split.value + "%，本次 " + (100 - split.value) + "%");
+  };
+  $("#edit").onclick = () => showComparison(false);
+  $("#match").onclick = () => showComparison(true);
+  $("#back").onclick = () => { showComparison(false); $("#edit").focus(); };
+  function clearAll() {
+    showComparison(false);
+    cards.forEach(c => c.clear());
+    urls.forEach(url => URL.revokeObjectURL(url));
+    urls.clear();
+    clearTimeout(toastTimer);
+    $("#toast").textContent = "";
+  }
+  const dialog = $("dialog");
+  $("#clear").onclick = () => dialog.showModal();
+  $("#cancel").onclick = () => dialog.close();
+  $("#erase").onclick = () => {
+    dialog.close();
+    clearAll();
+    $("#edit").focus();
+    say("已清除当前页面中的记录。");
+  };
+  // Prevent the browser from navigating to a dropped file outside the editing panels.
+  for (const event of ["dragover", "drop"]) window.addEventListener(event, e => e.preventDefault());
+  window.addEventListener("pagehide", () => { if (dialog.open) dialog.close(); clearAll(); });
+  refresh();
+  </script>
+</body>
+</html>

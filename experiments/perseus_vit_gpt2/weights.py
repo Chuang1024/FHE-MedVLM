@@ -89,7 +89,7 @@ class VitGpt2Store:
             import torch
             obj = torch.load(sp, map_location="cpu", weights_only=True, mmap=True)
             self.raw = {k: v.numpy() for k, v in obj.items()}
-        self.hf_config = json.load(open(os.path.join(self.path, "config.json")))
+        self.hf_config = json.loads(Path(self.path, "config.json").read_text(encoding="utf8"))
         enc, dec = self.hf_config["encoder"], self.hf_config["decoder"]
         if part == "encoder":
             self.config = {"num_attention_heads": enc["num_attention_heads"], "hidden_size": enc["hidden_size"],
