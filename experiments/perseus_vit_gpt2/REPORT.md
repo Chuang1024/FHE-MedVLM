@@ -158,8 +158,9 @@ CKKS 侧完成了多图、零视觉、同图多重加密；**真实 CKKS 的 cro
 ## 六、最终交付信息
 
 - GitHub 分支：`experiment/perseus-vit-gpt2`
-- 最终提交 SHA：`<FINAL_SHA>`（提交后 `git rev-parse HEAD`；已推送到
-  `origin/experiment/perseus-vit-gpt2`）
+- 最终代码/结果提交 SHA：`4d60c6d49e9c24303449700660e27288ce8498c6`（已推送到
+  `origin/experiment/perseus-vit-gpt2`；本报告元数据更新提交紧随其后，最终 HEAD 以
+  `git rev-parse HEAD` 为准）
 - 实际通过测试：**62 passed, 2 skipped**（CPU suites：reference 10 + calibration 17 + encoder 6
   + decoder 18 = 51；serving 非 e2e 11 通过，2 个真实 e2e 测试按设计 gated；6 subtests 通过）。
   另有 7 次真实 CKKS 双进程 E2E 全部 PASS（见下）。
