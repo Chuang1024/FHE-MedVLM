@@ -1,0 +1,19 @@
+{
+ "schema": "adaptive_column_fhe.vision_rational_norm_probe.v1",
+ "status": "Perseus' existing Rational Remez + Goldschmidt norm fitter solves the deep Lingshu blocks at fit level when run to convergence (gs_iters=18, nr_iters=8); not yet wired into blocked RMSNorm/plan/GPU",
+ "data": "32-block calibration capture on CPU node (16 calibration images, 24 total); per-token mean-square/absmax for norm1/norm2 of blocks 0..31",
+ "fitter": "perseus.calibrate.approximations.norm.fit_norm (Rational Remez 3/1 + Goldschmidt + Newton), cfg from perseus/configs/approximation/gpt2.yaml defaults",
+ "evaluation": "relative error of inv sqrt obtained from eval_remez_31 + inv_sqrt_newton on the actual per-token z values",
+ "results": {
+  "default_cfg_gs12_nr3": {
+   "blocks_15_16_17_31": "fits well (block31 max rel ~6.7e-4; block17 ~1e-7)",
+   "blocks_18_19_20": "returns but does not converge: rel p50 ~0.11-0.21, max ~0.45; insufficient for use"
+  },
+  "converged_cfg_gs18_nr8": {
+   "blocks_18_to_31": "all fit to machine precision on the actual tokens: rel p50/p99/max ~1e-16 (q=(0,1), (0.02,0.98), (0.05,0.95) all equivalent)",
+   "note": "gs_iters=18, nr_iters=8 are the max iterations in the gpt2.yaml defaults (gs_max_iters=18, nr_max_iters=8); no new math needed"
+  }
+ },
+ "implication": "The deep-block RMSNorm dynamic-range blocker is solvable with Perseus' existing rational/Goldschmidt fitter by using its maximum iteration counts. The remaining work is runtime/plan wiring: implement the rational branch in blocked RMSNorm (or route Qwen vision through the existing rational norm path), fit configs for blocks 0..31, and replan. Block17's SiLU gmax 87 still needs a wider-range SiLU approximation or scaling, to be tested next.",
+ "next": "wire rational norm into blocked RMSNorm; fit blocks 0..31; test block17 SiLU; capture/plan 16 then 32 blocks on GPU"
+}

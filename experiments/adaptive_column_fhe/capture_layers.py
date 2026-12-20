@@ -115,7 +115,8 @@ def main(argv=None):
         grid = batch["image_grid_thw"].to(device=a.device)
         with torch.no_grad():
             vision(pv, grid_thw=grid)
-        torch.cuda.synchronize()
+        if a.device.startswith("cuda") and torch.cuda.is_available():
+            torch.cuda.synchronize()
         print(f"[capture-layers] {i+1}/{len(names)} {name} {roles[i]}", flush=True)
     for h in handles:
         h.remove()

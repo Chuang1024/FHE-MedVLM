@@ -465,3 +465,21 @@ including full-attention block 7): 1465 single bootstrap steps, 48.4 s, 66.4 GB,
 4 images rel L2 0.000344-0.00134 vs `vision_ref`; block 0 matches HF `block_out`
 at 0.34-0.76% on 9 images.  All code, plans, configs, tests, results, and
 reproduction notes are in this directory and `work/route_a/handoff_final_20261218/`.
+
+
+## Round 22: deep RMSNorm solved at fit level with Perseus rational norm
+
+- Full Lingshu-32B weights now on CPU node (63 GiB); 32-block capture done on CPU
+  (24 synthetic images, 491 s); compact stats 83 MB.
+- 16-block configs fitted on GPU (`vision_l16_configs.json`, blocks 0..15 incl.
+  full-attention 7/15; norm errors 6.3e-6..9.8e-6, SiLU ≤5e-7).
+- Rational Remez + Goldschmidt probe: default gs12/nr3 fails blocks 18–20
+  (rel p50 .11–.21, max .45), but **gs18/nr8 fits blocks 18..31 to ~1e-16**
+  on actual tokens.  So the deep norm blocker is a wiring/plan problem, not a
+  missing algorithm.
+- Next: wire rational norm into blocked RMSNorm; fit blocks 0..31; block17 SiLU
+  gmax 87; capture/plan 16→32; merge/decoder/full-vocab.
+- Plaintext Lingshu-32B first-token reference on synthetic color-block image:
+  token 785 = `The` (CPU HF, forward 98.2 s).  Target for FHE comparison.
+- Complete real-CKKS E2E still only ViT-GPT2 (first token 64 = `a`, 16-token
+  caption PASS); Lingshu FHE remains at vision 0..7.

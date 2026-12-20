@@ -179,7 +179,7 @@ def load_vision_tower(weights_dir: Path, layers: int):
         if not (1 < layers < 32):
             raise ValueError("layers must be in 1..32")
         vision.blocks = torch.nn.ModuleList(list(vision.blocks[:layers]))
-    vision = vision.to(device="cuda", dtype=torch.bfloat16).eval()
+    vision = vision.to(device=os.environ.get("VISION_CAPTURE_DEVICE", "cuda"), dtype=torch.bfloat16).eval()
     return vision, cfg, list(names)
 
 

@@ -648,3 +648,24 @@ including full-attention block 7): 1465 single bootstrap steps, 48.4 s, 66.4 GB,
 4 images rel L2 0.000344-0.00134 vs `vision_ref`; block 0 matches HF `block_out`
 at 0.34-0.76% on 9 images.  All code, plans, configs, tests, results, and
 reproduction notes are in this directory and `work/route_a/handoff_final_20261218/`.
+
+
+### Deep-block RMSNorm resolved at fit level with Perseus rational norm (round 22)
+
+- Captured all 32 vision blocks on the CPU node from the full Lingshu-32B weights
+  (24 synthetic images, 491 s) and fitted blocks 0..15 configs (including full-attention
+  blocks 7 and 15).
+- Tested Perseus' existing **Rational Remez + Goldschmidt** norm fitter
+  (`calibrate/approximations/norm.py`, 3/1 rational + Newton) on the actual per-token
+  statistic values:
+  - defaults (`gs_iters=12`, `nr_iters=3`) fail on blocks 18–20 (rel error p50 0.11–0.21,
+    max 0.45) although they fit blocks 15–17 and 31;
+  - running to the config's maximum iterations (**`gs_iters=18`, `nr_iters=8`**) fits
+    **all blocks 18..31 to ~1e-16 relative error** on the actual tokens, across full and
+    quantile-clipped bands. No new math is needed.
+- This resolves the deep RMSNorm blocker at the fitting level; remaining:
+  wire the rational branch into blocked RMSNorm (or route Qwen vision through the
+  existing rational norm path), fit blocks 0..31, handle block17 SiLU gmax 87, then
+  capture/plan 16→32 blocks on GPU.
+- Details: `results/vision_rational_norm_probe.json`.
+
