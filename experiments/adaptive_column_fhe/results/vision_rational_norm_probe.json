@@ -14,6 +14,14 @@
    "note": "gs_iters=18, nr_iters=8 are the max iterations in the gpt2.yaml defaults (gs_max_iters=18, nr_max_iters=8); no new math needed"
   }
  },
- "implication": "The deep-block RMSNorm dynamic-range blocker is solvable with Perseus' existing rational/Goldschmidt fitter by using its maximum iteration counts. The remaining work is runtime/plan wiring: implement the rational branch in blocked RMSNorm (or route Qwen vision through the existing rational norm path), fit configs for blocks 0..31, and replan. Block17's SiLU gmax 87 still needs a wider-range SiLU approximation or scaling, to be tested next.",
+ "deep_blocks_16_31_fit": {
+  "norm": "all blocks 16..31 fit with rational Remez 3/1 + gs18/nr8 (same method); bands e.g. block18 [5.9e-7,0.27], block31 [9.4e-6,0.27]",
+  "silu_gate_gmax": {"16": 15.1, "17": 86.5, "18": 7.78, "19": 9.81, "20": 8.5, "21": 9.56, "22": 8.38, "23": 9.06,
+                     "24": 10.0, "25": 8.31, "26": 9.06, "27": 11.1, "28": 14.4, "29": 20.4, "30": 15.8, "31": 55.5},
+  "silu_err_d1_31_d2_27": {"17": 1.92e-3, "31": 6.69e-5, "others": "1e-7..7e-7"},
+  "silu_err_d1_63_d2_27": {"17": 1.73e-3, "31": 5.23e-5, "others": "1e-7..7e-7"},
+  "note": "SiLU error at block17 (~1.7e-3) and block31 (~5e-5) remain to be validated end-to-end; all other deep blocks have SiLU error <=1e-6."
+ },
+ "implication": "The deep-block RMSNorm dynamic-range blocker is solvable with Perseus' existing rational/Goldschmidt fitter by using its maximum iteration counts. The remaining work is runtime/plan wiring: implement the rational branch in blocked RMSNorm (or route Qwen vision through the existing rational norm path), fit configs for blocks 0..31, and replan. Block17's SiLU gmax ~87 still has SiLU fit error ~1.7e-3 (block31 gmax 55.5, ~5e-5); these need end-to-end validation/scaling.",
  "next": "wire rational norm into blocked RMSNorm; fit blocks 0..31; test block17 SiLU; capture/plan 16 then 32 blocks on GPU"
 }
