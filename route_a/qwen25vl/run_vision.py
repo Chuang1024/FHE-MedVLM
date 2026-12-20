@@ -154,7 +154,19 @@ def _fake_capture(a, rows_proc, rows_win, store, cfgs, placeholder):
         if a.structure_only:
             inf.fhe.magnitude_suppressed = True
     t0 = time.time()
-    Xs, ch, rec = model.prefill(rows_win)
+    tap_names = [int(s) for s in os.environ.get("VISION_TAPS", "").split(",") if s.strip()]
+    on_block = None
+    if tap_names:
+        from perseus.impl import prefill as _pf
+        tap_dir = a.capture or "."
+
+        def on_block(b, x, _dt):
+            if b in tap_names:
+                chb = _pf.Chunks(len(rows_win), model.blocks_obj.t, bidir=True, keys=len(rows_win))
+                hb = model.hidden(x, chb)
+                np.save(os.path.join(tap_dir, f"hidden_b{b}.npy"), hb)
+                print(f"[vision] tap b{b} {hb.shape}", flush=True)
+    Xs, ch, rec = model.prefill(rows_win, on_block=on_block)
     dt = time.time() - t0
     print(f"[vision] fake capture {a.capture}: {a.layers} blocks, {len(inf.fhe.loaded_rot_steps)} rotation keys, "
           f"{dt:.1f}s", flush=True)

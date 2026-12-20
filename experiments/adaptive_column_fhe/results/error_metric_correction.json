@@ -1,0 +1,19 @@
+{
+ "schema": "adaptive_column_fhe.error_metric_correction.v1",
+ "date": "2026-12-20",
+ "issue": "The fake-capture log line 'rel=' from run_vision._compare is max_abs/ref_max, NOT L2 relative error. Several earlier reports labelled those values 'rel L2' (17/18/23/24/32-block). This file records the correct metrics and the resolution of the block17 investigation.",
+ "correct_metrics": {
+  "16_block_real_ckks": {"max_abs": 0.12599, "max_over_refmax": 0.002124, "rel_l2": 0.002181, "ref_max": 59.313},
+  "fake16_vs_ref16": {"max_abs": 3.0109, "max_over_refmax": 0.003971, "rel_l2": 0.002858, "ref_max": 758.3},
+  "18_block_fake_v2_vs_ref17": {"max_abs": 203.1, "max_over_refmax": 0.0173, "rel_l2": 0.00427, "ref_max": 11730.0},
+  "block17_reference_on_fake16": {
+   "fake17_vs_ref17_fake16": {"max_abs": 11.91, "rel_l2": 0.000715},
+   "ref17_fake16_vs_ref17_real16": {"max_abs": 215.0, "rel_l2": 0.004431},
+   "fake16_vs_ref16": {"max_abs": 3.011, "rel_l2": 0.002858}
+  }
+ },
+ "block17_conclusion": "Block17 is NOT a bug. Applying the reference block17 to the fake block16 hidden reproduces the fake block17 output to rel_l2 0.0715% (max abs 11.9). The error is inherited from the earlier ~0.286% L2 at block16 and amplified modestly by block17 (ref17(fake16) vs ref17(real16) L2 0.443%; fake17 vs ref17 0.427%). The visual error growth in L2 is 0.218% (16-block real CKKS) -> 0.286% (17) -> 0.427% (18), not 0.2% -> 1.97%.",
+ "remaining_unknown": "True L2 for 24-block and 32-block fake is not yet measured (their logs only report max/refmax 1.96% / 2.37%); a 32-block run with --out is needed for exact L2. Max-rel values are dominated by the large deep outliers (ref max 1.17e4 at 18 blocks, 2.54e4 at 32 blocks).",
+ "correction": "Treat 17/18/23/24/32-block 'rel' values in prior notes as max_abs/ref_max; do not call them L2. The only verified L2 numbers are 16-block real CKKS 0.218%, fake16 0.286%, 18-block fake 0.427%.",
+ "next": "block17 cleared; proceed to 32-block plan/CKKS and measure true 32-block L2 (save hidden with --out); memory may be a blocker (16 blocks used 70.9 GB)."
+}
