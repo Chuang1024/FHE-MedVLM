@@ -899,3 +899,11 @@ esults/vision_l32_reference.json; scripts scripts/cpu_ref32.py.
   This gives a ready 32-block/merger validation target for when GPU returns.
 - True L2 remains: 16-block real CKKS 0.218%, fake16 0.286%, 18-block fake 0.427%;
   24/32-block true L2 not measured.  Farthest real CKKS chain remains 16/32 vision.
+
+
+## Round 40: GPU outage persists (3rd consecutive round); goal blocked
+
+- GPU node still unreachable (SSH 19959); 32-block plan/L2 interrupted.  Added
+  results/GPU_OUTAGE_RESUME.md and resume scripts (start_plan_l32, finish_l32_plan,
+  run_l32_planned, run_l32_l2).  CPU 32-block+merger reference and 16-block real CKKS
+  (true L2 0.218%) remain archived.  Goal marked blocked on the unreachable GPU node.
