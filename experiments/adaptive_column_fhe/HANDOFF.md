@@ -510,3 +510,10 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   (82 MB transferred); combined with blocks 0..15 -> ision_l32_configs.json
   (65 norms/32 softmax/33 softgelu), parse-validated.  block17/31 SiLU caveats;
   wide deep softmax clips; no 32-block capture/plan/CKKS yet.
+
+
+## Round 27: 16-block real-CKKS vision done
+
+- Mixed plan (old block0 + KV-fixed 1..15), 16 programs compiled, 70.9 GB, run 95.0 s;
+  hidden vs vision_ref max 0.126 / rel 0.00212, matching fake 0.00202.  Single-process,
+  blocks 0..15 only.  Farthest continuous real-CKKS Lingshu chain is now 16/32 vision.

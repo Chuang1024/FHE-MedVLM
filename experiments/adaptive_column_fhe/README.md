@@ -709,3 +709,16 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   layer; T=256 for blocks 23 and 31).  Parse-validated via load_configs.
 - Known caveats: block17 SiLU 1.7e-3, block31 SiLU 5.2e-5; some deep softmax clips
   are wide; merger still placeholders; no 32-block capture/plan/CKKS yet.
+
+
+### 16-block real-CKKS Lingshu vision completed (round 27)
+
+- 16 blocks (0..15, including full-attention block 7 and block 15) ran in **real CKKS/GPU**:
+  16 programs, 96 registers, 9596 plaintext keys, 65 PCMM linears, 153 rotation keys;
+  compile 136 s (record 68.9 + compile 66.8), session setup 69.7 s (keygen 10.2 s),
+  run 95.0 s, total memory 70.9 GB (replay.slab 21.3 GB).
+- hidden (256x1280) vs vision_ref: max abs **0.126**, rel L2 **0.00212 (0.212%)**,
+  consistent with the 16-block fake (0.00202).  Single-process planned run; block0 uses
+  the old default-KV plan, blocks1..15 use KV_ENTRY_LEVEL=28/DEG=1; pcmm_calib_l16.
+- Still only 16/32 vision blocks; 0.212% error is ~1.5x worst 8-block real-CKKS and
+  needs investigation; no merger/decoder/LM/first token.

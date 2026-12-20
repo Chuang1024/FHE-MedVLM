@@ -1,0 +1,32 @@
+{
+ "schema": "adaptive_column_fhe.vision_l16_gpu_results.v1",
+ "status": "REAL CKKS 16/32 Lingshu vision blocks (0..15, including full-attention block 7 and block 15) planned GPU run completed; single-process run; no merger/decoder/LM/first token",
+ "input": "synthetic color_blocks_200 patch rows (256 tokens, 1280 hidden); reference vision_ref",
+ "plan": "qwen_vision_l16_kv1 mixed: block0 from old default-KV block0 plan, blocks1..15 from KV_ENTRY_LEVEL=28/KV_ENTRY_DEG=1; pcmm_calib_l16.json",
+ "configs": "vision_l16_configs.json (Chebyshev norm; fitted on CPU 32-block capture's calibration images)",
+ "weights": "real Lingshu visual.* tensors on GPU (1.3 GB, fetched directly)",
+ "run": {
+  "compile_record_s": 68.9,
+  "compile_compile_s": 66.8,
+  "programs": 16,
+  "registers": 96,
+  "plaintext_keys": 9596,
+  "distinct_keys": 1786,
+  "pcmm_linears": 65,
+  "rotation_keys": 153,
+  "session_setup_s": 69.7,
+  "session_keygen_s": 10.2,
+  "run_s": 95.0,
+  "gpu_memory_mb": 70879.5,
+  "replay_slab_mb": 21262.5,
+  "bootstraps": "not separately recorded in the log; plan includes refresh placements"
+ },
+ "accuracy": {
+  "hidden_window_vs_vision_ref": {"max_abs": 0.126, "rel_l2": 0.00212, "ref_max_abs": 59.3},
+  "fake_16_block": {"max_abs": 0.12, "rel_l2": 0.00202},
+  "note": "real-CKKS rel 0.212% is consistent with the 16-block fake (0.202%); it is ~1.5x the worst 8-block real-CKKS result (0.134%) and ~12x the 8-block fake (0.0172%). Error source (block15 full attention/deep approximations) not yet isolated."
+ },
+ "caveats": ["single-process planned run, not the isolated client/evaluator two-process protocol", "blocks 16..31 not included", "merger/64-layer decoder/LM head/152064 first token not run", "block17/31 SiLU and wide deep softmax still pending", "16-block planned memory 70.9 GB fits 96 GB GPU; 32-block memory not yet tested"],
+ "evidence": "handoff_lingshu_l16_20261220/{l16_planned.log,l16_planned_hidden.npy,pcmm_calib_l16.json}; server /root/autodl-tmp/medveil-qwen/runs/l16/",
+ "next": "32-block fake/plan/CKKS using vision_l32_configs.json; investigate 0.202-0.212% error; block17/31 SiLU; merger; 64-layer decoder; LM head/first token"
+}
