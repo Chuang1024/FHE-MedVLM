@@ -548,3 +548,10 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 
 - 24-block prefix (v2): rel 1.96% vs 0.202% at 16; blocks16..23 dominate; 32 blocks
   adds only to 2.37%.  Deep softmax accurate; 23-block prefix (no block23) running.
+
+
+## Round 31: rational norm exact on real block18
+
+- Real block18 norms: rational blocked RMSNorm rel 1.66e-16 / 1.53e-16 -> norm
+  runtime cleared.  23-block prefix running to isolate block23 full-attention; 24-block
+  error 1.96%, 32-block 2.37%.

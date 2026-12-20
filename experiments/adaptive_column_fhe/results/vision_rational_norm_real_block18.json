@@ -1,0 +1,11 @@
+{
+ "schema": "adaptive_column_fhe.vision_rational_norm_real_block18.v1",
+ "status": "rational blocked RMSNorm validated on REAL block18 norm1/norm2 inputs extracted from the 32-block CPU capture (first calibration image, first 32 tokens); rational-norm runtime is not the 32-block error source",
+ "data": "real block18 norm inputs (32 x 1280, float64) from /home/user/medveil_fhe/runs/capture_layers_cpu/layers.npz; config vision_l32_configs_v2.json",
+ "harness": "Perseus numpy fake with N=8192, hid=1280, dim=1280, nch=256, T=32 (same feature dim/dr as real vision); norm_blocked(rms=True, method=remez, gs_iters=18, nr_iters=8) compared to exact 2*ios*x/sqrt(ms+eps) (Cheb convention)",
+ "result": {
+  "n1": {"max_abs": 2.78e-17, "rel_l2": 1.66e-16},
+  "n2": {"max_abs": 2.78e-17, "rel_l2": 1.53e-16}
+ },
+ "conclusion": "The rational norm runtime branch is numerically exact on real deep-scale block18 inputs. Remaining 24/32-block error suspects are block17/23 attention/full-attention, block23/31 softmax tails beyond the sampled rows, or deep approximation accumulation; 23-block prefix fake (blocks 0..22, no block23 full-attention) is running to isolate block23."
+}

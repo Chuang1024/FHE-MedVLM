@@ -770,3 +770,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - Deep softmax is accurate (<=7.2e-6 on actual rows) and deep SiLU <=6.1e-6, so remaining
   suspects are rational norm runtime at real deep scales/gamma folding, block23 full
   attention, or accumulation.  A 23-block prefix run (excludes block23) is running.
+
+
+### Rational norm runtime validated on real block18 inputs (round 31)
+
+- Real block18 norm1/norm2 inputs from the 32-block capture: blocked rational RMSNorm
+  (N=8192, hid=dim=1280, T=32) vs exact 2*ios*x/sqrt(ms+eps): **n1 rel 1.66e-16,
+  n2 rel 1.53e-16**.  Rational-norm runtime is not the 24/32-block error source.
+- Remaining suspects for 1.96%/2.37%: block23 (or block17) attention/full-attention,
+  softmax tails outside the 500 sampled rows, or accumulation.  A 23-block prefix
+  (blocks 0..22, excludes block23 full-attention) is running.
