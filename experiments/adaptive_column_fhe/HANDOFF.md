@@ -524,3 +524,9 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - 32-block fake: 1635.1 s, hidden rel L2 0.0434 (ref max 2.54e4), far worse than
   16-block (0.00202); pcmm_calib_l32 recorded.  No 32-block plan/CKKS; localize deep
   error (block17/31 SiLU, deep softmax, rational norm gamma/out_scale) before decoder.
+
+
+## Round 29: deep SiLU fit sensitivity
+
+- safety=1.0,d1=95,d2=43 improves block17 SiLU from 1.73e-3 to 6.12e-6 and block31
+  from 5.23e-5 to 1.23e-6; v2 config fitted, 32-block fake rerun started.

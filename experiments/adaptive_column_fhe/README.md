@@ -732,3 +732,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   not yet usable as an accuracy result. Likely contributors: block17 SiLU (1.7e-3),
   block31 SiLU (5.2e-5), wide deep softmax clips, or the rational norm runtime branch
   with real gamma/out_scale.  No 32-block plan/CKKS yet; 32-block memory unknown.
+
+
+### Deep-block SiLU fit sensitivity; improved configs (round 29)
+
+- it_silu(gmax, safety, d1, d2) is very sensitive to safety at large gmax.
+  With safety=1.5/d1=63/d2=27 (32-block config): block17 err 1.73e-3, block31 5.23e-5.
+  With **safety=1.0, d1=95, d2=43**: block17 **6.12e-6**, block31 **1.23e-6**, all
+  blocks 16..31 <=9.3e-8 except block17.  ision_l32_configs_v2.json uses this for
+  blocks 16..31; a 32-block fake rerun is in progress to see whether the 4.34% error
+  drops.  Caveat: higher d1/d2 may increase circuit degree/plan cost.

@@ -1,0 +1,10 @@
+{
+ "schema": "adaptive_column_fhe.vision_silu_deep_probe.v1",
+ "status": "deep-block SiLU fit quality identified as a major error source; improved configs fitted and 32-block fake rerun started",
+ "finding": "Perseus fit_silu(gmax, safety, d1, d2) is very sensitive to safety for large gmax. The 32-block config used safety=1.5, d1=63, d2=27, giving block17 err 1.73e-3 and block31 err 5.23e-5. With safety=1.0, d1=95, d2=43: block17 err 6.12e-6 (282x better), block31 err 1.23e-6 (42x better), all blocks 16..31 <=9.3e-8 except block17.",
+ "block17_sweep": {"safety_1.0_d1_95_d2_43": 6.12e-6, "safety_1.0_d1_63_d2_27": 6.61e-5, "safety_1.2_d1_95_d2_43": 2.44e-5, "safety_1.5_d1_95_d2_43": 3.70e-4, "safety_2.0_d1_95_d2_43": 4.60e-3},
+ "block31_sweep": {"safety_1.0_d1_95_d2_43": 1.23e-6, "safety_1.0_d1_31_d2_27": 6.21e-6, "safety_1.5_d1_63_d2_27": 5.23e-5, "safety_2.0_d1_95_d2_43": 6.63e-5},
+ "new_config": "/root/autodl-tmp/medveil-qwen/vision_l32_configs_v2.json (blocks 16..31 SiLU safety=1.0,d1=95,d2=43; norm/softmax unchanged)",
+ "rerun": "32-block fake capture with qwen_vis_l32_v2 started; result pending",
+ "caveat": "d1=95/d2=43 may increase SiLU circuit degree/plan cost; need check 32-block plan/memory and real CKKS if error improves."
+}
