@@ -542,3 +542,9 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 
 - Softmax approx on actual rows: all blocks <=7.22e-6 max abs; deep softmax not the
   2.37% cause.  24-block prefix fake (v2 config) started to bracket block23 vs 24..31.
+
+
+## Round 30 (cont.): 24-block bracket 1.96%
+
+- 24-block prefix (v2): rel 1.96% vs 0.202% at 16; blocks16..23 dominate; 32 blocks
+  adds only to 2.37%.  Deep softmax accurate; 23-block prefix (no block23) running.

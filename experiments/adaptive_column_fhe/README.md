@@ -760,3 +760,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - Remaining suspects: rational norm runtime at real deep scales/gamma folding,
   block23/31 full-attention, and accumulation (ref max 2.54e4).  A 24-block prefix
   fake run is bracketing these.
+
+
+### 24-block bracket: error already 1.96% by block23 (round 30)
+
+- 24-block prefix fake (v2 config): 1258.1 s, hidden vs vision_ref max 231 / **rel 1.96%**
+  (ref max 1.17e4).  Error grows 0.202% (16 blocks) -> 1.96% (24 blocks); 32 blocks only
+  adds 1.96% -> 2.37%, so blocks 16..23 dominate and blocks24..31 are not the main cause.
+- Deep softmax is accurate (<=7.2e-6 on actual rows) and deep SiLU <=6.1e-6, so remaining
+  suspects are rational norm runtime at real deep scales/gamma folding, block23 full
+  attention, or accumulation.  A 23-block prefix run (excludes block23) is running.

@@ -1,0 +1,11 @@
+{
+ "schema": "adaptive_column_fhe.vision_l24_bracket_results.v1",
+ "status": "24-block prefix fake bracket: error already 1.96% by block23; block23 full-attention vs rational norm blocks16..22 not yet separated",
+ "config": "vision_l32_configs_v2.json (deep SiLU safety=1.0,d1=95,d2=43)",
+ "run": {"layers": 24, "blocks": 24, "rotation_keys": 512, "wall_s": 1258.1,
+         "hidden_window_vs_vision_ref": {"max_abs": 231.0, "rel_l2": 0.0196, "ref_max_abs": 11700.0}},
+ "progression": {"8_block_fake_rel": 0.000172, "16_block_fake_rel": 0.00202, "16_block_real_ckks_rel": 0.00212,
+                 "24_block_fake_rel": 0.0196, "32_block_fake_v1_rel": 0.0434, "32_block_fake_v2_rel": 0.0237},
+ "interpretation": "The 24-block prefix (0..23) already reaches 1.96% vs 16-block 0.202%, so the error growth from 0.2% to ~2% occurs in blocks 16..23. 32-block only adds 1.96%->2.37%, so blocks24..31 are not the main cause. Deep softmax is accurate (<=7.2e-6 on rows); deep SiLU fixed to <=6.1e-6; norm fit errors ~1e-16. Remaining suspects: rational norm runtime at real deep scale/gamma folding, block23 full attention, or accumulation.",
+ "next": "23-block prefix fake (blocks 0..22, excludes block23 full attention) running; if 23-block error is much lower than 1.96%, block23 full-attention is the cause; if similar, rational norm blocks16..22 / accumulation is the cause."
+}
