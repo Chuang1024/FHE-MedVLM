@@ -1,0 +1,19 @@
+{
+ "schema": "adaptive_column_fhe.vision_l32_reference.v1",
+ "status": "CPU-only 32-block vision + merger reference computed while GPU node was unreachable; ready for 32-block fake/CKKS validation",
+ "command": "cd /home/user/medveil_fhe; LINGSHU_CONFIG=weights/visual/meta/config.json venv/bin/python cpu_ref32.py",
+ "script": "scripts/cpu_ref32.py",
+ "inputs": "synthetic patch rows seed 0 (256 x 588), same as run_vision default",
+ "outputs": {
+  "ref32_window.npy": "32-block hidden, window order, shape (256,1280)",
+  "ref32_tokens_window.npy": "merger tokens, window order, shape (64,5120)",
+  "ref32_tokens_raster.npy": "merger tokens, raster order (decoder input), shape (64,5120)",
+  "taps": "b16.out, b17.out, b23.out, b24.out, b31.out, merger.out"
+ },
+ "wall_s": 39.38,
+ "window_sha256": "76a116f995459ec70192f3e1e0eb7bb214eb276a45b4b5277e8784ae2319aaec",
+ "tokens_raster_sha256": "f8331b4bf212e6643a8e0f4799b51828013506afccdbb2d5cd30e30755bb776b",
+ "tokens_raster_max_abs": 73.98,
+ "note": "CPU node had full Lingshu weights and visual cache; reference computed in 39.4 s with Perseus-independent NumPy vision_ref. This is an accuracy target, not an FHE result.",
+ "blocked": "GPU node unreachable (SSH port 19959 timeouts) since round 38; 32-block plan and 32-block fake L2 run were interrupted."
+}

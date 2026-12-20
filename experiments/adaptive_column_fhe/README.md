@@ -884,3 +884,18 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   became unreachable (SSH port 19959 connection refused/timeouts; CPU node reachable).
   No 32-block results were captured; 16-block real CKKS remains the farthest chain.
 - Details: results/vision_block17_taps_analysis.json, error_metric_correction.json.
+
+
+## Round 39: CPU 32-block reference; GPU node still unreachable
+
+- GPU node still unreachable (SSH port 19959 timeouts/refused); 32-block plan and
+  32-block fake L2 run were interrupted and no results were captured.
+- While waiting, computed the CPU-only 32-block vision + merger reference:
+  39.4 s; 
+ef32_window (256x1280), 
+ef32_tokens_raster (64x5120, decoder input);
+  hashes in 
+esults/vision_l32_reference.json; scripts scripts/cpu_ref32.py.
+  This gives a ready 32-block/merger validation target for when GPU returns.
+- True L2 remains: 16-block real CKKS 0.218%, fake16 0.286%, 18-block fake 0.427%;
+  24/32-block true L2 not measured.  Farthest real CKKS chain remains 16/32 vision.
