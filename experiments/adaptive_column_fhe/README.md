@@ -722,3 +722,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   the old default-KV plan, blocks1..15 use KV_ENTRY_LEVEL=28/DEG=1; pcmm_calib_l16.
 - Still only 16/32 vision blocks; 0.212% error is ~1.5x worst 8-block real-CKKS and
   needs investigation; no merger/decoder/LM/first token.
+
+
+### 32-block fake capture: accuracy degrades sharply (round 28)
+
+- 32-block fake with real weights + ision_l32_configs.json: 1635.1 s, 512 rotation
+  keys; hidden vs vision_ref max abs 1.1e3, **rel L2 0.0434 (4.34%)** (ref max 2.54e4).
+- This is much worse than 16-block fake (0.00202) / 16-block real CKKS (0.00212) and is
+  not yet usable as an accuracy result. Likely contributors: block17 SiLU (1.7e-3),
+  block31 SiLU (5.2e-5), wide deep softmax clips, or the rational norm runtime branch
+  with real gamma/out_scale.  No 32-block plan/CKKS yet; 32-block memory unknown.

@@ -1,0 +1,24 @@
+{
+ "schema": "adaptive_column_fhe.vision_l32_fake_results.v1",
+ "status": "32-block Lingshu vision fake capture completed; accuracy degraded sharply; no 32-block plan or real-CKKS run yet",
+ "configs": "vision_l32_configs.json (blocks 0..15 Chebyshev, blocks 16..31 rational Remez/GS; block17/31 SiLU caveats)",
+ "weights": "real visual.* on GPU; graph /root/autodl-tmp/medveil-qwen/runs/l32/graphs/qwen_vis_l32",
+ "fake": {
+  "layers": 32,
+  "blocks": 32,
+  "rotation_keys": 512,
+  "wall_s": 1635.1,
+  "hidden_window_vs_vision_ref": {"max_abs": 1100.0, "rel_l2": 0.0434, "ref_max_abs": 25400.0},
+  "pcmm_calib": "pcmm_calib_l32.json (3.9 KB)"
+ },
+ "comparison": {
+  "8_block_fake_rel": 0.000172,
+  "16_block_fake_rel": 0.00202,
+  "16_block_real_ckks_rel": 0.00212,
+  "32_block_fake_rel": 0.0434,
+  "note": "error grows ~12x from 8->16 and ~21x from 16->32 blocks. At 32 blocks the reference hidden max is 2.54e4; the 4.34% rel error is too large to treat as an accuracy result and must be localized before 32-block CKKS or decoder work."
+ },
+ "likely_causes_to_test": ["block17 SiLU gmax 86.5 (fit err 1.7e-3) and block31 SiLU gmax 55.5 (5.2e-5)", "wide/outlier deep softmax clips (block18, block30 etc.)", "rational norm runtime branch with real gamma/out_scale at deep blocks (validated only on synthetic RMSNorm without gamma)", "accumulated deep-block approximation; ref max 2.54e4 indicates exploding residual scale"],
+ "caveats": ["fake twin, not CKKS", "no 32-block plan; 32-block memory on 96GB GPU unknown (16 blocks used 70.9GB)", "no merger/decoder/LM/first token"],
+ "next": "localize 32-block error block-by-block (e.g. prefix runs / hook hidden at 16,20,24,28,32), fix rational norm gamma scaling or block17/31 SiLU/deep softmax, then 32-block plan/CKKS"
+}

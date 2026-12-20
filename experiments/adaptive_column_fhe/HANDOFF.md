@@ -517,3 +517,10 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - Mixed plan (old block0 + KV-fixed 1..15), 16 programs compiled, 70.9 GB, run 95.0 s;
   hidden vs vision_ref max 0.126 / rel 0.00212, matching fake 0.00202.  Single-process,
   blocks 0..15 only.  Farthest continuous real-CKKS Lingshu chain is now 16/32 vision.
+
+
+## Round 28: 32-block fake capture; accuracy blocker
+
+- 32-block fake: 1635.1 s, hidden rel L2 0.0434 (ref max 2.54e4), far worse than
+  16-block (0.00202); pcmm_calib_l32 recorded.  No 32-block plan/CKKS; localize deep
+  error (block17/31 SiLU, deep softmax, rational norm gamma/out_scale) before decoder.
