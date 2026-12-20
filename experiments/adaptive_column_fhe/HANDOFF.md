@@ -601,3 +601,20 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - safety=1.2 (fit 2.44e-5) 18-block 1.75%, safety=1.5 1.73%, v2 out-of-range 1.97%.
   Remaining ~1.74% not SiLU fit; likely amplification of 17-block 0.4% error or
   attention/norm-band; next compare reference block17(fake16) vs fake18.
+
+
+## ERROR-METRIC CORRECTION (round 37): log `rel` was max/refmax, not L2
+
+- `run_vision._compare` prints `rel = max|err| / |ref|max`. Earlier notes labelled
+  17/18/23/24/32-block values as "rel L2"; they are **max-relative** errors, not L2.
+- Measured true L2: 16-block real CKKS **0.218%**; fake16 **0.286%**; 18-block fake
+  **0.427%**.  True L2 for 24/32 blocks was not measured (logs only give max/refmax
+  1.96% / 2.37%).
+- **Block17 is NOT a bug**: applying reference block17 to fake16 reproduces fake17 to
+  **rel_l2 0.0715%** (max abs 11.9).  Inherited block16 error is 0.286% L2; block17
+  amplifies it to 0.427% L2.  The apparent "0.2% -> 1.97% jump" is mostly the
+  max-relative metric on exploding deep outliers (ref max 1.17e4 at block17/18).
+- Details: `results/error_metric_correction.json`; taps run
+  `handoff_lingshu_l32_20261220/l18_taps*`.  A 32-block plan (`qwen_vision_l32_kv1`,
+  KV_ENTRY_LEVEL=28/DEG=1) was started after this correction; block0 must still be
+  replaced by a default-KV block0 plan, and 32-block memory is untested.
