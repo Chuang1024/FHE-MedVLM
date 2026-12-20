@@ -536,3 +536,9 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 
 - SiLU improvement halves 32-block fake error 4.34% -> 2.37% (max 601; 1754.8 s);
   still too large; localize deep softmax/full-attention/rational-norm next.
+
+
+## Round 30: deep softmax accurate; 24-block bracket run
+
+- Softmax approx on actual rows: all blocks <=7.22e-6 max abs; deep softmax not the
+  2.37% cause.  24-block prefix fake (v2 config) started to bracket block23 vs 24..31.

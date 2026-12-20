@@ -1,0 +1,8 @@
+{
+ "schema": "adaptive_column_fhe.vision_softmax_deep_probe.v1",
+ "method": "evaluated the fitted softmax configs on 500 actual captured score rows per block with perseus.examples.gpt2.ref.softmax_ref vs softmax_exact (kc=T)",
+ "result": "all blocks 0..31 have max abs probability error <= 7.22e-6 (p99 <= 1.0e-6); deep blocks 16..31: max 5.82e-7..7.22e-6. Example: b18 3.47e-6, b23 6.46e-6, b30 8.25e-7, b31 5.18e-6.",
+ "conclusion": "Deep softmax fitting is not the cause of the 2.37% 32-block fake error; wide clip ranges are harmless on the observed rows.",
+ "remaining_suspects": ["rational norm runtime branch at real deep scales/gamma folding", "block23/31 full-attention (QK^T/V path or softmax at T=256 with real self-attention scores)", "deep residual accumulation (ref max 2.54e4)"],
+ "next": "24-block prefix fake (blocks 0..23) with v2 config is running to bracket whether error appears by block23 (covers block17 SiLU + rational blocks16..23 + fullatt23) or only in blocks24..31 (fullatt31 etc.)"
+}

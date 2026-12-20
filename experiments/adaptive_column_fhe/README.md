@@ -750,3 +750,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   **2.37%** (max abs 1.1e3 -> 601; 1754.8 s).  Still not usable: remaining suspects
   are deep softmax approximations (wide clips), block23/31 full-attention, rational
   norm at real deep scale, and accumulation (ref max 2.54e4).  No 32-block plan/CKKS.
+
+
+### Deep softmax approximation is accurate on actual rows (round 30)
+
+- Evaluated fitted softmax configs on 500 actual score rows per block:
+  max abs probability error <= 7.22e-6 across all 32 blocks (p99 <= 1e-6); deep blocks
+  16..31 max 5.82e-7..7.22e-6.  Wide deep clips are not causing the 2.37% error.
+- Remaining suspects: rational norm runtime at real deep scales/gamma folding,
+  block23/31 full-attention, and accumulation (ref max 2.54e4).  A 24-block prefix
+  fake run is bracketing these.
