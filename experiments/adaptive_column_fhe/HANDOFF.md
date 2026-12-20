@@ -588,3 +588,9 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - Block17 is the jump (0.397% -> 1.97%); HF ranges: gate max 86.5, norm1 ms max 485,
   scores -17.7..32.5 within clip.  Testing 18-block with block17 SiLU safety=1.5
   (xmax=129.75) to check out-of-band extrapolation.
+
+
+## Round 36: block17 safety=1.5 -> 1.73%
+
+- safety=1.5 (xmax=129.75, fit 3.70e-4) reduces 18-block error 1.97% -> 1.73%;
+  safety=1.2 (xmax=103.8, fit 2.44e-5) running to check gate range coverage.

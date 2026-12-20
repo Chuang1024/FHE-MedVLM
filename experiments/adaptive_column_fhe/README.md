@@ -831,3 +831,12 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   (xmax=129.75, fit err 3.70e-4) to test whether fake block17 gate exceeds v2's
   xmax=86.5 and extrapolates.  If the error drops, tune safety; otherwise inspect
   block17 norm band / attention with fake inputs.
+
+
+### Block17 SiLU safety sweep: safety=1.5 cuts 1.97% -> 1.73% (round 36)
+
+- Block17 SiLU v2 (safety=1.0, xmax=86.5, fit 6.12e-6): 18-block rel 1.97%.
+- safety=1.5 (xmax=129.75, fit 3.70e-4): 18-block rel **1.73%** (max 203).
+  So part of the block17 jump is out-of-band gate extrapolation; yet 1.73% remains.
+- Higher degree at safety 1.2/1.5 does not improve fit (up to 191/95); safety=1.2
+  (xmax=103.8, fit 2.44e-5) is running to see whether 103.8 covers the fake gate max.

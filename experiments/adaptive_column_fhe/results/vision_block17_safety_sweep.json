@@ -1,0 +1,13 @@
+{
+ "schema": "adaptive_column_fhe.vision_block17_safety_sweep.v1",
+ "status": "block17 SiLU safety sweep on 18-block prefix: safety=1.5 (xmax=129.75) reduces error 1.97% -> 1.73%; safety=1.2 (xmax=103.8, fit 2.44e-5) running",
+ "block17_fits": {
+  "safety_1.0_d1_95_d2_43": {"xmax": 86.5, "fit_err_max": 6.12e-6, "18_block_rel": 0.0197},
+  "safety_1.2_d1_95_d2_43": {"xmax": 103.8, "fit_err_max": 2.44e-5, "18_block_rel": "running"},
+  "safety_1.5_d1_95_d2_43": {"xmax": 129.75, "fit_err_max": 3.70e-4, "18_block_rel": 0.0173},
+  "safety_2.0_d1_95_d2_43": {"xmax": 173.0, "fit_err_max": 4.60e-3, "18_block_rel": "not run"},
+  "higher_degree": "no improvement: at safety=1.5, d1/d2 up to 191/95 gives 3.36e-4..4.65e-4; at safety=1.2 up to 191/95 gives 3.36e-5..4.43e-5"
+ },
+ "interpretation": "Covering a wider block17 gate range with safety=1.5 reduces the 18-block error from 1.97% to 1.73%, so part of the block17 jump is SiLU out-of-band extrapolation (v2 xmax=86.5 may be below the fake block17 gate max). However 1.73% remains, so either the safety=1.5 fit error (3.70e-4) dominates or another block17 component (attention/norm-band) contributes. safety=1.2 gives a much better fit (2.44e-5) if xmax=103.8 covers the fake gate max; that test is running.",
+ "next": "if safety=1.2 error drops below 1.73%, tune safety around 1.2-1.3 / better fit; if not, measure fake block17 gate max and inspect block17 norm band/attention."
+}
