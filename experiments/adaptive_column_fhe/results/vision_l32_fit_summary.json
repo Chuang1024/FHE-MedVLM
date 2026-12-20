@@ -1,0 +1,11 @@
+{
+ "schema": "adaptive_column_fhe.vision_l32_fit_summary.v1",
+ "status": "full 32-block config fitted and parse-validated on GPU; not yet captured/planned/run as 32-block CKKS",
+ "file": "handoff_lingshu_ref_20261220/vision_l32_configs.json (168 KB)",
+ "layout": "norm 65 entries (32 layers x 2 + merger ln_f), softmax 32, softgelu 33 (32 layers + merger)",
+ "blocks_0_15": "Chebyshev path (already used for 16-block fake capture); norm err 6.3e-6..9.8e-6, SiLU <=5e-7",
+ "blocks_16_31": "rational Remez 3/1 + Goldschmidt (gs_iters=18, nr_iters=8) via Perseus fit_norm; softmax fitted per layer (T=256 for blocks 23 and 31); SiLU d1=63,d2=27",
+ "observed_silu_errors": {"16": 5.92e-7, "17": 1.73e-3, "18": 9.53e-8, "19": 2.74e-7, "20": 1.32e-7, "21": 3.12e-7, "22": 1.13e-7, "23": 3.66e-7, "24": 2.58e-7, "25": 1.07e-7, "26": 3.66e-7, "27": 5.09e-7, "28": 3.48e-7, "29": 6.93e-7, "30": 5.10e-7, "31": 5.23e-5},
+ "caveats": ["block17/31 SiLU errors remain (1.7e-3 / 5.2e-5)", "some deep softmax clips are wide (block18 [-62.8,39.5], block30 [-106.7,58.5]); need end-to-end validation", "merger ln_f/gelu still placeholders", "blocked rational norm runtime patch is validated on fake, not yet in a 32-block real plan"],
+ "next": "finish 16-block plan; replace block0 with default-KV old block0 plan; run 16-block planned CKKS; then 32-block fake/real capture using rational configs"
+}

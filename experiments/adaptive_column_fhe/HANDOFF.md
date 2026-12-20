@@ -502,3 +502,11 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   (0.202%; worse than 8-block 1.72e-4 — investigate), pcmm_calib_l16.json recorded.
 - make_plan.sh started for qwen_vision_l16_kv1 (KV_ENTRY_LEVEL=28, KV_ENTRY_DEG=1);
   block0 needs a default-KV plan replacement.  No 16-block real-CKKS run yet.
+
+
+## Round 26: full 32-block config fitted
+
+- Blocks 16..31 rational norm/SiLU/softmax fitted from compact dark-block stats
+  (82 MB transferred); combined with blocks 0..15 -> ision_l32_configs.json
+  (65 norms/32 softmax/33 softgelu), parse-validated.  block17/31 SiLU caveats;
+  wide deep softmax clips; no 32-block capture/plan/CKKS yet.

@@ -700,3 +700,12 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - 16-block plan started with `make_plan.sh` and `KV_ENTRY_LEVEL=28 KV_ENTRY_DEG=1`;
   block0 must still be replaced by a default-KV block0 plan. No 16-block real-CKKS yet.
 
+
+
+### Full 32-block config fitted (round 26)
+
+- ision_l32_configs.json now contains blocks 0..15 (Chebyshev) + blocks 16..31
+  (rational Remez 3/1 + Goldschmidt gs18/nr8, SiLU d1=63/d2=27, softmax fitted per
+  layer; T=256 for blocks 23 and 31).  Parse-validated via load_configs.
+- Known caveats: block17 SiLU 1.7e-3, block31 SiLU 5.2e-5; some deep softmax clips
+  are wide; merger still placeholders; no 32-block capture/plan/CKKS yet.
