@@ -594,3 +594,10 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 
 - safety=1.5 (xmax=129.75, fit 3.70e-4) reduces 18-block error 1.97% -> 1.73%;
   safety=1.2 (xmax=103.8, fit 2.44e-5) running to check gate range coverage.
+
+
+## Round 36: block17 safety=1.2 1.75%
+
+- safety=1.2 (fit 2.44e-5) 18-block 1.75%, safety=1.5 1.73%, v2 out-of-range 1.97%.
+  Remaining ~1.74% not SiLU fit; likely amplification of 17-block 0.4% error or
+  attention/norm-band; next compare reference block17(fake16) vs fake18.

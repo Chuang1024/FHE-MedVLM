@@ -1,0 +1,11 @@
+{
+ "schema": "adaptive_column_fhe.vision_block17_safety_v4.v1",
+ "status": "block17 SiLU safety=1.2 gives 18-block rel 1.75% (max 205), essentially same as safety=1.5 (1.73%) and both better than safety=1.0 (1.97%); remaining ~1.74% is not SiLU fit error",
+ "runs": {
+  "v2_safety_1.0_xmax_86.5_fit_6.12e-6": {"rel": 0.0197, "max_abs": 231.0, "ref_max": 11700.0},
+  "v3_safety_1.5_xmax_129.75_fit_3.70e-4": {"rel": 0.0173, "max_abs": 203.0, "ref_max": 11700.0},
+  "v4_safety_1.2_xmax_103.8_fit_2.44e-5": {"rel": 0.0175, "max_abs": 205.0, "ref_max": 11700.0}
+ },
+ "interpretation": "V2 (xmax=86.5) is out-of-range on fake block17 gate (1.97%). Both safety=1.2 (fit 2.44e-5) and safety=1.5 (fit 3.70e-4) cover the range and land at ~1.74% despite a 15x difference in fit error, so the remaining ~1.74% is not caused by block17 SiLU fit quality. The 17-block prefix has 0.397% error at ref max 758; block17 raises ref max to 1.17e4 (15x). The leading hypothesis is now amplification by block17 of the earlier 0.4% error (or a block17 attention/norm-band effect), not SiLU.",
+ "next": "save fake 17-block output (block16 hidden) and compare HF/reference block17 applied to that fake input against the fake 18-block output; if they agree, block17 is correct and the error is inherited amplification from earlier blocks; if they differ, isolate norm band vs attention."
+}

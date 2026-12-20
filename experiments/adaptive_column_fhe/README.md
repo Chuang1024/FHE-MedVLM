@@ -840,3 +840,16 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   So part of the block17 jump is out-of-band gate extrapolation; yet 1.73% remains.
 - Higher degree at safety 1.2/1.5 does not improve fit (up to 191/95); safety=1.2
   (xmax=103.8, fit 2.44e-5) is running to see whether 103.8 covers the fake gate max.
+
+
+### Block17 v4: safety=1.2 gives 1.75%; remaining ~1.74% is not SiLU fit (round 36)
+
+- Block17 SiLU safety=1.2 (xmax=103.8, fit 2.44e-5): 18-block rel **1.75%**
+  (max 205), essentially same as safety=1.5 (1.73%) and both better than safety=1.0
+  (1.97%).  Since fit errors differ 15x but results match, the remaining ~1.74% is not
+  block17 SiLU fit quality; v2 was out-of-range at xmax=86.5, while v3/v4 cover the
+  fake gate range.
+- 17-block prefix: 0.397% at ref max 758; block17 raises ref max to 1.17e4 (15x).
+  Leading hypothesis: block17 amplifies the earlier 0.4% error (or has an attention/
+  norm-band effect).  Next: save fake block16 hidden and compare reference block17 on
+  it against fake block17 output.
