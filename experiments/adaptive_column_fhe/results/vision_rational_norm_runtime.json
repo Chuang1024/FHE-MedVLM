@@ -1,0 +1,12 @@
+{
+ "schema": "adaptive_column_fhe.vision_rational_norm_runtime.v1",
+ "status": "blocked RMSNorm rational branch implemented in Perseus and verified on numpy fake; rel_l2 vs exact 1.8e-16",
+ "patch": "results/blocked_rmsnorm_rational.patch",
+ "test": "scripts/test_blocked_rational.py",
+ "harness": "test_blocked_cpu-style fake session (N=4096, hid=256, dim=192, T=64) with real Rational Remez 3/1 + Goldschmidt gs18/nr8 + Newton nr8 cfg; blocked norm_blocked(rms=True) compared to exact 2*ios*x/sqrt(ms+eps) (the blocked RMSNorm convention, matching the Chebyshev path)",
+ "result": {
+  "max_abs": 2.1316282072803006e-14,
+  "rel_l2": 1.8043118962212297e-16
+ },
+ "next": "fit rational configs for blocks 16..31 (softmax rows need transfer), then 16/32-block capture/plan/GPU"
+}

@@ -669,3 +669,18 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   capture/plan 16→32 blocks on GPU.
 - Details: `results/vision_rational_norm_probe.json`.
 
+
+
+### Rational norm runtime branch verified in blocked RMSNorm (round 24)
+
+- Implemented the rational Remez (3/1) + Goldschmidt + Newton branch in Perseus
+  `blocked.norm_blocked` (`results/blocked_rmsnorm_rational.patch`); RMS V is
+  converted to the fitter's z-domain with `W = V/dr`; Newton uses `nr_iters`.
+- Verified on Perseus' numpy fake (N=4096, hid=256, dim=192, T=64):
+  blocked rational RMSNorm vs exact (2·ios·x/sqrt(ms+eps), matching the Chebyshev
+  convention) gives **max_abs 2.13e-14, rel_l2 1.80e-16**.
+- Test: `scripts/test_blocked_rational.py`; result: `results/vision_rational_norm_runtime.json`.
+- Still to do: fit rational configs for blocks 16..31 (softmax score rows for
+  16..31 need transfer/capture), transfer visual weights/configs to GPU, capture/plan
+  16 then 32 blocks; block17/31 SiLU and decoder/full-vocab remain.
+

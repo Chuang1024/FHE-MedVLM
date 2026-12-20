@@ -483,3 +483,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   token 785 = `The` (CPU HF, forward 98.2 s).  Target for FHE comparison.
 - Complete real-CKKS E2E still only ViT-GPT2 (first token 64 = `a`, 16-token
   caption PASS); Lingshu FHE remains at vision 0..7.
+
+
+## Round 24: rational norm runtime branch verified
+
+- `blocked.norm_blocked` now supports `method=remez` + `Ncoeffs/Dcoeffs` (rational
+  3/1 seed + Goldschmidt + Newton), using `W = V/dr` for RMSNorm. Patch:
+  `results/blocked_rmsnorm_rational.patch`; test: `scripts/test_blocked_rational.py`.
+- Numpy-fake result: rel_l2 1.80e-16 vs exact (Cheb convention). This clears the
+  runtime side of the deep-norm blocker; next: fit blocks 16..31 configs (softmax
+  rows), transfer visual weights/configs to GPU, 16→32-block plan/GPU, merger/decoder.

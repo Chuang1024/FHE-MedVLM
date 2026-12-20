@@ -1,0 +1,37 @@
+﻿diff --git a/python/perseus/impl/blocked.py b/python/perseus/impl/blocked.py
+index 0278a7a4..bd2bccda 100644
+--- a/python/perseus/impl/blocked.py
++++ b/python/perseus/impl/blocked.py
+@@ -7,7 +7,8 @@ from dataclasses import dataclass
+ import numpy as np
+ 
+ from .layout import Dims, lanes_mask, lanes_periodic, ladder_chunks
+-from .poly import eval_chebyshev, eval_chebyshev_masked, im_cleanse, inv_sqrt_newton_d2, rotsum
++from .poly import (eval_chebyshev, eval_chebyshev_masked, eval_remez_31, im_cleanse, inv_sqrt_newton,
++                   inv_sqrt_newton_d2, rotsum)
+ from . import prefill
+ from .prefill import Chunks, join, prefill_attention
+ 
+@@ -364,11 +365,18 @@ def norm_blocked(rt, Xs, cfg, ch: Chunks, B: Blocks, rms: bool = False, max_peri
+         V = rt.add_mask(V, ("bl.neps", rms, R, tuple(x[2] for x in grp), cfg.epsilon), lambda eps=eps: eps)
+         V = ops.tag_reduce(V, R * t)
+         lo, hi = (dr * cfg.cheb_lo, dr * cfg.cheb_hi) if rms else (cfg.cheb_lo, cfg.cheb_hi)
+-        if not (cfg.cheb_coeffs and ops.ln_cheb):
+-            raise ValueError("norm_blocked: needs the Chebyshev inverse-sqrt seed (LN_CHEB=1, cheb_* config)")
+-        init = eval_chebyshev(ops, V, cfg.cheb_coeffs, lo, hi)
+         xsc = 1.0 / ((dr if rms else 1.0) * cfg.inv_out_scale * cfg.inv_out_scale)
+-        inv = inv_sqrt_newton_d2(ops, V, init, cfg.cheb_nr_iters, xsc)
++        if cfg.cheb_coeffs and ops.ln_cheb:
++            init = eval_chebyshev(ops, V, cfg.cheb_coeffs, lo, hi)
++            inv = inv_sqrt_newton_d2(ops, V, init, cfg.cheb_nr_iters, xsc)
++        elif getattr(cfg, "method", "") == "remez" and getattr(cfg, "Ncoeffs", ()):
++            # Rational (3,1) Remez seed + Goldschmidt + Newton.  The fitter's z-domain
++            # statistic is V/dr for RMSNorm (the blocked V sums dr times the mean square).
++            W = ops.mult(V, 1.0 / dr) if rms else V
++            init = eval_remez_31(ops, W, cfg.Ncoeffs, cfg.Dcoeffs, cfg.lin_alpha, cfg.lin_beta, cfg.gs_iters)
++            inv = inv_sqrt_newton(ops, W, init, cfg.nr_iters, 1.0 / (cfg.inv_out_scale * cfg.inv_out_scale))
++        else:
++            raise ValueError("norm_blocked: needs a Chebyshev (LN_CHEB=1, cheb_*) or rational (method=remez) inverse-sqrt seed")
+         ops.bootstrap_hint(inv, ops.headroom(4))
+         for k, (g, half, _cs, xs, _st) in enumerate(grp):
+             ik = rt.mult_mask(inv, ("bl.nreg", R, k, out_scale), lambda R=R, k=k: _region(N, t, R, k, out_scale))
