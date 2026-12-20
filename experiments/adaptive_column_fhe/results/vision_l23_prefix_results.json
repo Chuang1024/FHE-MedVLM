@@ -1,0 +1,11 @@
+{
+ "schema": "adaptive_column_fhe.vision_l23_prefix_results.v1",
+ "status": "23-block prefix fake (blocks 0..22, excludes block23 full attention) has the same 1.96% error as 24-block; block23 full-attention is NOT the cause",
+ "config": "vision_l32_configs_v2.json",
+ "runs": {
+  "23_block": {"wall_s": 1159.5, "blocks": 23, "rotation_keys": 512, "max_abs": 231.0, "rel_l2": 0.0196, "ref_max_abs": 11700.0},
+  "24_block": {"wall_s": 1258.1, "blocks": 24, "max_abs": 231.0, "rel_l2": 0.0196, "ref_max_abs": 11700.0}
+ },
+ "conclusion": "Adding block23 full-attention does not change the error at all (same max 231 and rel 1.96%). Therefore the error growth from 0.2% (16 blocks) to 1.96% already occurs in blocks 16..22, not in block23. Combined with earlier results, rational norm is exact on real block18 inputs, deep softmax is accurate on all rows, and deep SiLU fits are <=6.1e-6; the next bracket is an 18-block prefix (blocks 0..17) to test whether block16/17 (notably block17 SiLU/attention) causes the jump or whether blocks 18..22 do.",
+ "next": "18-block prefix fake (blocks 0..17) running; if 18-block error is ~1.96%, focus block16/17; if still ~0.2%, focus blocks18..22."
+}

@@ -555,3 +555,9 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - Real block18 norms: rational blocked RMSNorm rel 1.66e-16 / 1.53e-16 -> norm
   runtime cleared.  23-block prefix running to isolate block23 full-attention; 24-block
   error 1.96%, 32-block 2.37%.
+
+
+## Round 32: block23 not cause; error in blocks16..22
+
+- 23-block (no block23) = 24-block = rel 1.96%/max 231; block23 full-attention adds
+  nothing. 18-block prefix running to split block16/17 vs 18..22.

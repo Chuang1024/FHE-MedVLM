@@ -780,3 +780,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - Remaining suspects for 1.96%/2.37%: block23 (or block17) attention/full-attention,
   softmax tails outside the 500 sampled rows, or accumulation.  A 23-block prefix
   (blocks 0..22, excludes block23 full-attention) is running.
+
+
+### 23-block bracket: block23 full-attention is not the cause (round 32)
+
+- 23-block prefix (blocks 0..22, no block23): 1159.5 s, hidden vs vision_ref max 231,
+  **rel 1.96%** — identical to 24-block (max 231, 1.96%).  Adding block23 full-attention
+  changes nothing, so the 0.2% -> 1.96% growth occurs in blocks16..22.
+- With rational norm, deep softmax, and SiLU all cleared, an 18-block prefix (blocks
+  0..17) is running to test whether block16/17 (notably block17 wide-gmax SiLU/attention)
+  causes the jump or whether blocks18..22 do.
