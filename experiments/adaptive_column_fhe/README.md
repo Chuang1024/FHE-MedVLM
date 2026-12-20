@@ -819,3 +819,15 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   on real block16/17/18 (rel 1.5-1.7e-16); deep softmax accurate; block17 SiLU 6.12e-6.
   Remaining block17 suspects: SiLU runtime/out-of-band gate behavior (xmax=86.5),
   rational norm extrapolation if fake inputs leave the fitted band, or attention/RoPE.
+
+
+### Block17 diagnostics; out-of-band SiLU test (round 35)
+
+- 17-block prefix: rel 0.397% (ref max 758); adding block17 jumps to 1.97% (ref max
+  1.17e4).  Block17 HF calibration ranges: gate max 86.5, norm1 ms up to 485, attention
+  scores -17.7..32.5 (clip [-32.8,47.5] has margin).  Rational norm exact on real
+  block16/17/18 inputs; deep softmax accurate on all rows; SiLU v2 fit 6.12e-6.
+- Running test: 18-block prefix with block17 SiLU safety=1.5,d1=95,d2=43
+  (xmax=129.75, fit err 3.70e-4) to test whether fake block17 gate exceeds v2's
+  xmax=86.5 and extrapolates.  If the error drops, tune safety; otherwise inspect
+  block17 norm band / attention with fake inputs.

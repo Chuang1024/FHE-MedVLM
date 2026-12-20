@@ -581,3 +581,10 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - 17-block 0.397% (ref max 758) -> 18-block 1.97% (ref max 11700): block17 causes
   the jump.  Norm/softmax/SiLU fit all cleared; next instrument block17 input bands
   and test wider SiLU/norm variants on an 18-block prefix.
+
+
+## Round 35: block17 diagnostics
+
+- Block17 is the jump (0.397% -> 1.97%); HF ranges: gate max 86.5, norm1 ms max 485,
+  scores -17.7..32.5 within clip.  Testing 18-block with block17 SiLU safety=1.5
+  (xmax=129.75) to check out-of-band extrapolation.

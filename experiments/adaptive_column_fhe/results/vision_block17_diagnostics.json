@@ -1,0 +1,22 @@
+{
+ "schema": "adaptive_column_fhe.vision_block17_diagnostics.v1",
+ "status": "block17 localized as the 0.397% -> 1.97% error jump; diagnostics collected, out-of-band SiLU test running",
+ "prefixes": {
+  "16": {"rel": 0.00202, "max_abs": 0.12, "ref_max": 59.3},
+  "17": {"rel": 0.00397, "max_abs": 3.01, "ref_max": 758.0},
+  "18": {"rel": 0.0197, "max_abs": 231.0, "ref_max": 11700.0},
+  "23": {"rel": 0.0196, "max_abs": 231.0, "ref_max": 11700.0},
+  "24": {"rel": 0.0196, "max_abs": 231.0, "ref_max": 11700.0},
+  "32_v2": {"rel": 0.0237, "max_abs": 601.0, "ref_max": 25400.0}
+ },
+ "block17_activation_ranges_hf_calibration": {
+  "norm1_ms": {"min": 0.684, "q001": 0.696, "q999": 413.0, "max": 485.0},
+  "norm2_ms": {"min": 0.564, "q001": 0.62, "q999": 385.0, "max": 456.0},
+  "norm1_absmax": 704.0, "range_norm1_z_band": [0.0002, 0.32],
+  "gate_absmax": 86.5,
+  "attention_score_range": [-17.74, 32.46, "clip [-32.79, 47.52] has large margin; 0 values outside clip"]
+ },
+ "cleared": ["rational norm runtime on real block16/17/18 (rel 1.5-1.7e-16)", "deep softmax on all 16384 rows (<=9.13e-6)", "block17 SiLU v2 fit error 6.12e-6 (safety=1.0,d1=95,d2=43; no lower fit found up to d1=191,d2=95)", "block23/24 full-attention", "blocks18..31 are not the main cause"],
+ "running_test": "18-block prefix with block17 SiLU safety=1.5,d1=95,d2=43 (xmax=129.75, fit err 3.70e-4) to test whether block17 fake gate exceeds the v2 xmax=86.5 (out-of-band extrapolation); if error drops, tune safety=1.2/1.5 and check block17 gate max in fake",
+ "other_possibility": "block17 rational norm extrapolation if fake block17 input leaves fitted band, or block17 attention/RoPE; would need fake block16 hidden/norm1 capture to check"
+}
