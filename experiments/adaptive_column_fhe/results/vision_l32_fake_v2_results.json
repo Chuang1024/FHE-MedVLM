@@ -1,0 +1,12 @@
+{
+ "schema": "adaptive_column_fhe.vision_l32_fake_v2_results.v1",
+ "status": "32-block fake rerun with improved deep SiLU fits: error reduced 4.34% -> 2.37%, still not usable; no 32-block plan/CKKS",
+ "config": "vision_l32_configs_v2.json (blocks 16..31 SiLU safety=1.0,d1=95,d2=43; norm/softmax unchanged from v1)",
+ "fake": {"layers": 32, "blocks": 32, "rotation_keys": 512, "wall_s": 1754.8,
+          "hidden_window_vs_vision_ref": {"max_abs": 601.0, "rel_l2": 0.0237, "ref_max_abs": 25400.0}},
+ "comparison": {"v1_rel": 0.0434, "v2_rel": 0.0237, "v1_max_abs": 1100.0, "v2_max_abs": 601.0,
+                "16_block_fake_rel": 0.00202, "16_block_real_ckks_rel": 0.00212},
+ "conclusion": "Fixing block17/31 SiLU errors (1.7e-3->6.1e-6, 5.2e-5->1.2e-6) halves the 32-block fake error, but 2.37% remains too large. SiLU is one contributor, not the only one. Remaining suspects: deep softmax approximations (wide clips, e.g. block18 [-62.8,39.5], block30 [-106.7,58.5]), block23/31 full-attention, rational norm at real deep scale, and error accumulation with ref max 2.54e4.",
+ "next": "localize remaining error (e.g. 24-block prefix fake to see whether block23/full-attention or later blocks dominate; inspect deep softmax approximation error on captured rows; test rational norm with real deep activations); no 32-block plan/CKKS until error is understood",
+ "evidence": "handoff_lingshu_l32_20261220/{l32_fake_v2.log,vision_l32_configs_v2.json}"
+}

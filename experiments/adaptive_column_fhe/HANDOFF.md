@@ -530,3 +530,9 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 
 - safety=1.0,d1=95,d2=43 improves block17 SiLU from 1.73e-3 to 6.12e-6 and block31
   from 5.23e-5 to 1.23e-6; v2 config fitted, 32-block fake rerun started.
+
+
+## Round 29 (cont.): 32-block fake v2 2.37%
+
+- SiLU improvement halves 32-block fake error 4.34% -> 2.37% (max 601; 1754.8 s);
+  still too large; localize deep softmax/full-attention/rational-norm next.

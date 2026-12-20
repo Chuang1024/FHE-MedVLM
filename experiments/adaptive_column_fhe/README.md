@@ -742,3 +742,11 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   blocks 16..31 <=9.3e-8 except block17.  ision_l32_configs_v2.json uses this for
   blocks 16..31; a 32-block fake rerun is in progress to see whether the 4.34% error
   drops.  Caveat: higher d1/d2 may increase circuit degree/plan cost.
+
+
+### 32-block fake v2: SiLU fix halves error to 2.37% (round 29)
+
+- With deep SiLU safety=1.0/d1=95/d2=43, 32-block fake error drops from 4.34% to
+  **2.37%** (max abs 1.1e3 -> 601; 1754.8 s).  Still not usable: remaining suspects
+  are deep softmax approximations (wide clips), block23/31 full-attention, rational
+  norm at real deep scale, and accumulation (ref max 2.54e4).  No 32-block plan/CKKS.
