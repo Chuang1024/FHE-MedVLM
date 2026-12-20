@@ -568,3 +568,9 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - 18-block prefix = 1.97% (same as 23/24); 16-block 0.202%; blocks18..31 negligible.
   17-block prefix running to split block16 vs block17; block17 wide-gmax SiLU prime
   suspect (fit 6.1e-6 max, cannot improve with degree).
+
+
+## Round 34: norm exact on block16/17/18; 17-block prefix
+
+- Real block16/17/18 norms: rational blocked RMSNorm rel 1.5-1.7e-16 -> cleared.
+  17-block prefix (0..16) running to split block16 vs block17.

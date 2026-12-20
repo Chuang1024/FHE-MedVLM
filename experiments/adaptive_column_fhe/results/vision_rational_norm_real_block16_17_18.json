@@ -1,0 +1,15 @@
+{
+ "schema": "adaptive_column_fhe.vision_rational_norm_real_block16_17_18.v1",
+ "status": "rational blocked RMSNorm exact on real block16/17/18 norm1/norm2 inputs; norm runtime ruled out for the block16/17 error jump",
+ "data": "real norm inputs (first calibration image, first 32 tokens) from the 32-block CPU capture: block16/17/18 norm1/norm2, 32x1280",
+ "harness": "Perseus numpy fake, N=8192, hid=dim=1280, nch=256, T=32; norm_blocked(rms=True, rational cfg gs18/nr8) vs exact 2*ios*x/sqrt(ms+eps)",
+ "results": {
+  "b16_norm1": {"rel_l2": 1.679e-16, "max_abs": 7.11e-15},
+  "b16_norm2": {"rel_l2": 1.732e-16, "max_abs": 7.11e-15},
+  "b17_norm1": {"rel_l2": 1.666e-16, "max_abs": 4.44e-16},
+  "b17_norm2": {"rel_l2": 1.538e-16, "max_abs": 4.44e-16},
+  "b18_norm1": {"rel_l2": 1.657e-16, "max_abs": 2.78e-17},
+  "b18_norm2": {"rel_l2": 1.574e-16, "max_abs": 2.78e-17}
+ },
+ "conclusion": "Rational norm is numerically exact for blocks16/17/18 on real inputs, so it cannot explain the 0.2% -> 1.97% jump between 16 and 18 blocks. The 17-block prefix (blocks 0..16) is running to determine whether block16 or block17 contains the error; the remaining candidates are block17's wide-gmax SiLU (fit error 6.12e-6 absolute, not reducible by degree) or an attention/RoPE issue in block16/17."
+}

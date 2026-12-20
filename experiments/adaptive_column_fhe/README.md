@@ -800,3 +800,12 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - Block23 full-attention ruled out; rational norm/softmax/SiLU fit errors all tiny.
   Prime suspect is block17 (wide gmax 86.5 SiLU); higher-degree SiLU fits cannot get
   below 6.1e-6.  A 17-block prefix (blocks 0..16) is running to separate block16 vs 17.
+
+
+### Rational norm exact on real block16/17/18 inputs (round 34)
+
+- Real block16/17/18 norm1/norm2 inputs (first calibration image, 32 tokens), same
+  Perseus fake harness: all rel L2 1.54e-16..1.73e-16.  The rational norm runtime is
+  therefore cleared for the exact blocks where the error jumps; remaining block16/17
+  candidates are block17 wide-gmax SiLU (6.12e-6 absolute fit error, irreducible by
+  degree) or an attention/RoPE issue.  17-block prefix (blocks 0..16) is running.
