@@ -561,3 +561,10 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 
 - 23-block (no block23) = 24-block = rel 1.96%/max 231; block23 full-attention adds
   nothing. 18-block prefix running to split block16/17 vs 18..22.
+
+
+## Round 33: error localized to block16/17
+
+- 18-block prefix = 1.97% (same as 23/24); 16-block 0.202%; blocks18..31 negligible.
+  17-block prefix running to split block16 vs block17; block17 wide-gmax SiLU prime
+  suspect (fit 6.1e-6 max, cannot improve with degree).

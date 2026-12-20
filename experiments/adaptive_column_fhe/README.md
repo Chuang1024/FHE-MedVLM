@@ -790,3 +790,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - With rational norm, deep softmax, and SiLU all cleared, an 18-block prefix (blocks
   0..17) is running to test whether block16/17 (notably block17 wide-gmax SiLU/attention)
   causes the jump or whether blocks18..22 do.
+
+
+### 18-block bracket: error jumps by block17 (round 33)
+
+- 18-block prefix (blocks 0..17): 891.0 s, hidden vs vision_ref max 231, **rel 1.97%** —
+  same as 23/24 blocks (1.96%).  Since 16 blocks is 0.202%, almost all error growth
+  happens in **block16 or block17**; blocks18..31 add only 1.97% -> 2.37%.
+- Block23 full-attention ruled out; rational norm/softmax/SiLU fit errors all tiny.
+  Prime suspect is block17 (wide gmax 86.5 SiLU); higher-degree SiLU fits cannot get
+  below 6.1e-6.  A 17-block prefix (blocks 0..16) is running to separate block16 vs 17.

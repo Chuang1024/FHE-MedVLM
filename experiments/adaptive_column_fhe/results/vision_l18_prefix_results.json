@@ -1,0 +1,12 @@
+{
+ "schema": "adaptive_column_fhe.vision_l18_prefix_results.v1",
+ "status": "18-block prefix fake (blocks 0..17) jumps to 1.97% — the error growth occurs in block16 or block17; blocks18..31 contribute almost nothing",
+ "config": "vision_l32_configs_v2.json",
+ "run": {"layers": 18, "blocks": 18, "rotation_keys": 512, "wall_s": 891.0,
+         "hidden_window_vs_vision_ref": {"max_abs": 231.0, "rel_l2": 0.0197, "ref_max_abs": 11700.0}},
+ "progression": {"16_block_fake_rel": 0.00202, "17_block_prefix": "running",
+                 "18_block_fake_rel": 0.0197, "23_block_fake_rel": 0.0196, "24_block_fake_rel": 0.0196,
+                 "32_block_fake_v2_rel": 0.0237},
+ "conclusion": "16 blocks (0..15) = 0.202%; 18 blocks (0..17) = 1.97%; 23/24 blocks identical 1.96%; 32 blocks 2.37%. Therefore almost all error growth (0.2% -> 1.97%) happens in block16 or block17, and blocks18..31 add only 1.97% -> 2.37%. Block23 full-attention is ruled out. 17-block prefix (blocks 0..16) is running to separate block16 from block17. Prime suspect: block17 wide-gmax SiLU (gmax 86.5, fit 6.12e-6); higher-accuracy SiLU fits (d1 up to 191, d2 up to 95, safety 1.0-1.05) could not reduce it below 6.1e-6, so if block17 is the cause the fix needs a different SiLU treatment or scaling, not just more degree.",
+ "next": "17-block prefix (blocks 0..16) running; if it is ~0.2%, block17 is the cause (SiLU/attention); if ~1.97%, block16 (rational norm/attention) is the cause."
+}
