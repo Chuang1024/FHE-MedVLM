@@ -684,3 +684,19 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   16..31 need transfer/capture), transfer visual weights/configs to GPU, capture/plan
   16 then 32 blocks; block17/31 SiLU and decoder/full-vocab remain.
 
+
+
+### 16-block Lingshu vision fake twin completed (round 25)
+
+- Visual weights fetched directly on the new GPU node (`fetch_tensors.py --preset visual`:
+  390 tensors, 1.3 GB, ~3.5 min); whole-file CPU→GPU transfer was ~0.1 MB/s and abandoned.
+- 16-block fake capture with real weights and fitted configs:
+  **16 blocks, 512 rotation keys, 775.7 s**; hidden (window order) vs vision_ref:
+  max abs 0.12, **rel L2 0.00202** (0.202%). This is ~12x worse than the 8-block fake
+  (1.72e-4); block15 full attention/softmax or accumulated approximations need checking
+  before any accuracy claim.
+- PCMM calibration recorded (`results/vision_l16_fake_results.json`, local
+  `handoff_lingshu_l16_20261220/pcmm_calib_l16.json`).
+- 16-block plan started with `make_plan.sh` and `KV_ENTRY_LEVEL=28 KV_ENTRY_DEG=1`;
+  block0 must still be replaced by a default-KV block0 plan. No 16-block real-CKKS yet.
+

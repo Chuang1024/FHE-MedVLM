@@ -493,3 +493,12 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 - Numpy-fake result: rel_l2 1.80e-16 vs exact (Cheb convention). This clears the
   runtime side of the deep-norm blocker; next: fit blocks 16..31 configs (softmax
   rows), transfer visual weights/configs to GPU, 16→32-block plan/GPU, merger/decoder.
+
+
+## Round 25: 16-block fake twin, PCMM calib, plan started
+
+- Direct fetch on GPU of visual.* (1.3 GB) succeeded in ~3.5 min; 16-block fake capture
+  real weights/configs: 775.7 s, 512 rotation keys, hidden vs vision_ref rel 0.00202
+  (0.202%; worse than 8-block 1.72e-4 — investigate), pcmm_calib_l16.json recorded.
+- make_plan.sh started for qwen_vision_l16_kv1 (KV_ENTRY_LEVEL=28, KV_ENTRY_DEG=1);
+  block0 needs a default-KV plan replacement.  No 16-block real-CKKS run yet.

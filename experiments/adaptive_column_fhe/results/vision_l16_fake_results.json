@@ -1,0 +1,16 @@
+{
+ "schema": "adaptive_column_fhe.vision_l16_fake_results.v1",
+ "status": "16-block Lingshu vision fake twin completed with real visual weights and fitted configs; plan build started; no 16-block real-CKKS run yet",
+ "configs": "vision_l16_configs.json (blocks 0..15, Chebyshev norm; full-attention blocks 7 and 15 T=256; block7 gmax 5.188, block15 gmax 12.812)",
+ "weights": "Lingshu visual.* tensors, fetched directly on the new GPU node with fetch_tensors.py --preset visual (390 tensors, 1.3 GB, ~3.5 min); CPU->GPU whole-file transfer was too slow (~0.1 MB/s)",
+ "fake_capture": {
+  "graph": "/root/autodl-tmp/medveil-qwen/runs/l16/graphs/qwen_vis_l16",
+  "layers": 16,
+  "rotation_keys": 512,
+  "wall_s": 775.7,
+  "hidden_window_vs_vision_ref": {"max_abs": 0.12, "rel_l2": 0.00202, "ref_max_abs": 59.3},
+  "note": "fake-twin accuracy 0.202% rel L2 is ~12x worse than the 8-block fake (1.72e-4); likely block15 full-attention/softmax or accumulated deep-block approximation, to investigate before claiming 16-block accuracy."
+ },
+ "pcmm_calib_l16": "handoff_lingshu_l16_20261220/pcmm_calib_l16.json",
+ "next": "finish 16-block plan (KV_ENTRY_LEVEL=28 KV_ENTRY_DEG=1; block0 must be replaced by a default-KV block0 plan), then 16-block planned real-CKKS; then rational configs 16..31 and 32-block; block17/31 SiLU; merger/decoder/full-vocab"
+}
