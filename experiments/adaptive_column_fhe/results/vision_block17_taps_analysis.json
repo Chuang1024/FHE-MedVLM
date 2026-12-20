@@ -1,0 +1,15 @@
+{
+ "schema": "adaptive_column_fhe.vision_block17_taps_analysis.v1",
+ "status": "block17 op verified correct with fake-hidden taps: reference block17 applied to fake16 reproduces fake17 to rel_l2 0.0715%",
+ "config": "vision_l32_configs_v3_b17s15.json (block17 SiLU safety=1.5; 18-block run)",
+ "input": "synthetic patch rows seed 0; reference via vision_ref.vision_forward with LocalVisionWeights; fake taps saved by VISION_TAPS=16,17",
+ "metrics": {
+  "fake16_vs_ref16": {"max_abs": 3.0109, "rel_l2": 0.002858, "fake_max": 759.6, "ref_max": 758.3},
+  "fake17_vs_ref17": {"max_abs": 203.1, "rel_l2": 0.00427, "fake_max": 11730.0, "ref_max": 11730.0},
+  "fake17_vs_ref17_applied_to_fake16": {"max_abs": 11.91, "rel_l2": 0.000715, "fake17_max": 11730.0, "ref_on_fake16_max": 11740.0},
+  "ref17_fake16_vs_ref17_real16": {"max_abs": 215.0, "rel_l2": 0.004431, "ref_on_fake16_max": 11740.0, "ref_real16_max": 11730.0}
+ },
+ "conclusion": "Block17 itself is correct: on the fake block16 input, the reference block17 matches the fake block17 output to 0.0715% L2. The error is inherited from block16 (0.286% L2) and amplified by block17 to 0.427% L2. The earlier apparent 0.2% -> 1.97% jump is mostly the max/refmax metric on the exploding deep outlier (ref max 59 -> 758 -> 1.17e4). No block17 SiLU/norm/attention bug was found; block17 safety variants were chasing max-relative outliers.",
+ "remaining": "True L2 for 24/32 blocks not measured; 32-block plan and 32-block L2 fake run were in progress when the GPU node became unreachable.",
+ "evidence": "handoff_lingshu_l32_20261220/ (taps scripts), results/error_metric_correction.json; scripts scripts/analyze_b17_taps.py, scripts/metric_16_real.py"
+}

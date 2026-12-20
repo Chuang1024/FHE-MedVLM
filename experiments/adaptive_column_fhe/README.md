@@ -870,3 +870,17 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   `handoff_lingshu_l32_20261220/l18_taps*`.  A 32-block plan (`qwen_vision_l32_kv1`,
   KV_ENTRY_LEVEL=28/DEG=1) was started after this correction; block0 must still be
   replaced by a default-KV block0 plan, and 32-block memory is untested.
+
+
+## Round 38: block17 cleared (taps), true L2 metrics, GPU node outage
+
+- Taps analysis: reference block17 on fake16 reproduces fake17 to rel_l2 **0.0715%**
+  (max 11.9).  Block17 is correct; error inherits block16 (0.286% L2) and is amplified
+  to 0.427% L2 at 18 blocks.  The earlier max-relative 0.2% -> 1.97% is mostly the
+  exploding outlier (ref max 59 -> 758 -> 1.17e4), not an L2 jump.
+- True L2: 16-block real CKKS 0.218%, fake16 0.286%, 18-block fake 0.427%.
+  True 24/32-block L2 not measured yet.
+- 32-block plan and a 32-block fake --out L2 run were in progress when the GPU node
+  became unreachable (SSH port 19959 connection refused/timeouts; CPU node reachable).
+  No 32-block results were captured; 16-block real CKKS remains the farthest chain.
+- Details: results/vision_block17_taps_analysis.json, error_metric_correction.json.
