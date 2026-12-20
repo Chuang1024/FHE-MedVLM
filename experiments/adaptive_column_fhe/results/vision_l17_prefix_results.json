@@ -1,0 +1,17 @@
+{
+ "schema": "adaptive_column_fhe.vision_l17_prefix_results.v1",
+ "status": "17-block prefix (blocks 0..16) is 0.397%; 18-block (adds block17) jumps to 1.97% — block17 is the error jump",
+ "config": "vision_l32_configs_v2.json",
+ "run": {"layers": 17, "blocks": 17, "rotation_keys": 512, "wall_s": 837.7,
+         "hidden_window_vs_vision_ref": {"max_abs": 3.01, "rel_l2": 0.00397, "ref_max_abs": 758.0}},
+ "progression": {
+  "16_block_fake": {"rel": 0.00202, "max_abs": 0.12, "ref_max": 59.3},
+  "17_block_fake_adds_block16": {"rel": 0.00397, "max_abs": 3.01, "ref_max": 758.0},
+  "18_block_fake_adds_block17": {"rel": 0.0197, "max_abs": 231.0, "ref_max": 11700.0},
+  "23_block": {"rel": 0.0196, "max_abs": 231.0, "ref_max": 11700.0},
+  "24_block": {"rel": 0.0196, "max_abs": 231.0, "ref_max": 11700.0},
+  "32_block_v2": {"rel": 0.0237, "max_abs": 601.0, "ref_max": 25400.0}
+ },
+ "conclusion": "Block16 adds only 0.2% -> 0.397% and ref max 59 -> 758. Block17 adds 0.397% -> 1.97% and ref max 758 -> 11700. Therefore block17 is the dominant error jump. Norm runtime is exact on real block16/17/18 inputs (rel 1.5-1.7e-16), deep softmax is accurate (<=9.1e-6 on all rows), and block17 SiLU fit error is 6.12e-6 (safety=1.0,d1=95,d2=43; not reducible by degree). Remaining block17 suspects: SiLU runtime/out-of-band gate behavior (xmax=86.5), rational norm extrapolation if block17 fake inputs leave the fitted band, or attention/RoPE. 17-block prefix already shows the error starts there.",
+ "next": "Instrument/compare block17: capture fake block16 hidden/norm1 input and check whether it lies in the fitted bands; test block17 variants (wider SiLU safety, wider rational norm band, attention check) on 18-block prefix; then fix and rerun 18/32."
+}

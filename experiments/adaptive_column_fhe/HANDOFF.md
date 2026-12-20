@@ -574,3 +574,10 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
 
 - Real block16/17/18 norms: rational blocked RMSNorm rel 1.5-1.7e-16 -> cleared.
   17-block prefix (0..16) running to split block16 vs block17.
+
+
+## Round 34 (cont.): block17 is the jump
+
+- 17-block 0.397% (ref max 758) -> 18-block 1.97% (ref max 11700): block17 causes
+  the jump.  Norm/softmax/SiLU fit all cleared; next instrument block17 input bands
+  and test wider SiLU/norm variants on an 18-block prefix.

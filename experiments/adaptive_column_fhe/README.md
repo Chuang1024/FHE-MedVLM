@@ -809,3 +809,13 @@ reproduction notes are in this directory and `work/route_a/handoff_final_2026121
   therefore cleared for the exact blocks where the error jumps; remaining block16/17
   candidates are block17 wide-gmax SiLU (6.12e-6 absolute fit error, irreducible by
   degree) or an attention/RoPE issue.  17-block prefix (blocks 0..16) is running.
+
+
+### 17-block bracket: block17 is the error jump (round 34)
+
+- 17-block prefix (blocks 0..16): 837.7 s, hidden max 3.01 / **rel 0.397%** (ref max 758).
+- 18-block prefix (adds block17): max 231 / **rel 1.97%** (ref max 1.17e4).
+- So block16 adds only 0.2% -> 0.397%; **block17 is the dominant jump**.  Norm is exact
+  on real block16/17/18 (rel 1.5-1.7e-16); deep softmax accurate; block17 SiLU 6.12e-6.
+  Remaining block17 suspects: SiLU runtime/out-of-band gate behavior (xmax=86.5),
+  rational norm extrapolation if fake inputs leave the fitted band, or attention/RoPE.
