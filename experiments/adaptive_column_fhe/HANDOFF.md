@@ -672,3 +672,19 @@ esults/vision_l32_reference.json; scripts scripts/cpu_ref32.py.
   running on the new VM.  Block17 remains cleared by taps (reference block17 on
   fake16 matches fake17 to 0.0715% L2); error is inherited/amplified.
 - 32-block real CKKS and its memory are still untested (16 blocks used 70.9 GB).
+
+
+## Round 42: 32/32 Lingshu vision blocks in REAL CKKS on new westb VM
+
+- After migrating to the new westb RTX PRO 6000 VM (CUDA 13.2 + Rust 1.99.1 +
+  Perseus built from source; visual.* fetched from hf-mirror), the 32-block fake
+  (1620.6 s; true L2 1.44%) and 32-block plan (qwen_vision_l32_kv1) completed.
+- **32-block real CKKS planned run completed** (blocks 0..31 incl. full-attention
+  7,15,23,31): 32 programs, 192 registers, 19112 plaintext keys, 129 PCMM linears,
+  153 rotation keys; compile 258 s, session setup 102.1 s, run **221.9 s**,
+  total memory **78.8 GB** (79.3 GB GPU) — fits 96 GB, no stage split needed.
+- hidden vs vision_ref: max_abs 1010.9, max/refmax 3.99%, **true L2 2.10%**
+  (fake32 true L2 1.44%; 16-block real L2 0.218%).  Single-process planned run.
+- **Still not done**: merger, 64-layer Qwen decoder, LM head 152064, first token,
+  two-process isolation.  Farthest continuous real-CKKS chain is now **32/32
+  vision blocks** (still before merger/decoder).

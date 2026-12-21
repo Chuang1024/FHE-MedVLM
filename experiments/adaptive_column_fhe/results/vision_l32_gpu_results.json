@@ -1,0 +1,27 @@
+{
+ "schema": "adaptive_column_fhe.vision_l32_gpu_results.v1",
+ "status": "REAL CKKS 32/32 Lingshu vision blocks (0..31, all four full-attention blocks 7,15,23,31) completed on the new westb RTX PRO 6000; single-process planned run; no merger/decoder/LM/first token",
+ "date": "2026-12-22",
+ "plan": "qwen_vision_l32_kv1 mixed: block0 old default-KV plan + blocks1..31 KV_ENTRY_LEVEL=28/DEG=1; pcmm_calib_l32_v2.json",
+ "configs": "vision_l32_configs_v2.json (blocks 0..15 Chebyshev, blocks 16..31 rational norm; deep SiLU safety=1.0/d1=95/d2=43)",
+ "weights": "real visual.* tensors on new westb VM (390 tensors, 1.3 GB, fetched from hf-mirror)",
+ "run": {
+  "programs": 32, "registers": 192, "plaintext_keys": 19112, "distinct_keys": 2619,
+  "pcmm_linears": 129, "rotation_keys": 153,
+  "record_s": 135.8, "compile_s": 122.6, "record_plus_compile_s": 258,
+  "session_setup_s": 102.1, "session_keygen_s": 5.7,
+  "run_s": 221.9,
+  "total_memory_mb": 78772.3, "gpu_memory_used_mb": 79341,
+  "replay_slab_mb": 21262.5, "pt_store_mb": 14046.5, "bts_dense_mb": 3851.8 + 4429.9, "bts_stc_first_mb": 2536.3,
+  "bootstraps": "not separately recorded in the log"
+ },
+ "accuracy": {
+  "real_ckks_hidden_vs_vision_ref": {"max_abs": 1010.93, "max_over_refmax": 0.039854, "rel_l2": 0.021038, "ref_max": 25366.2},
+  "fake32_v2": {"max_abs": 601.13, "max_over_refmax": 0.023698, "rel_l2": 0.014424},
+  "16_block_real_ckks": {"max_abs": 0.12599, "max_over_refmax": 0.002124, "rel_l2": 0.002181},
+  "note": "32-block real CKKS true L2 is 2.10% (max/refmax 3.99%); fake32 true L2 1.44%. Error grows 0.218% (16 blocks) -> 2.10% (32 blocks); needs improvement before claiming decoder accuracy, but all 32 vision blocks now run end-to-end in real CKKS."
+ },
+ "caveats": ["single-process planned run; not the isolated client/evaluator two-process protocol", "merger, 64-layer decoder, LM head 152064, first token not yet executed", "2.10% L2 error at vision output", "32-block memory 78.8 GB fits 96 GB GPU; no stage split needed"],
+ "evidence": "new westb VM: /root/autodl-tmp/medveil-a32/runs/l32/{l32_planned_hidden.npy,logs/l32_planned.log}; plan archive: /root/medveil-a32/plan_l32_kv1.tar.gz; local: work/route_a/handoff_lingshu_l32_westb/{l32_planned_hidden.npy,l32_planned.log,plan_l32_kv1.tar.gz,l32_v2_hidden.npy,l32_fake_v2.log}",
+ "next": "merger 256->64 tokens (5120), image-row handoff, 64-layer Qwen decoder (GQA 5/mRoPE/SwiGLU, streaming weights), LM head 152064, first-token comparison with plaintext \"The\"; two-process isolation"
+}
