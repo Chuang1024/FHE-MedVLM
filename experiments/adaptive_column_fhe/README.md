@@ -907,3 +907,20 @@ esults/vision_l32_reference.json; scripts scripts/cpu_ref32.py.
   results/GPU_OUTAGE_RESUME.md and resume scripts (start_plan_l32, finish_l32_plan,
   run_l32_planned, run_l32_l2).  CPU 32-block+merger reference and 16-block real CKKS
   (true L2 0.218%) remain archived.  Goal marked blocked on the unreachable GPU node.
+
+
+## Round 41 migration: new westb GPU, Perseus rebuilt, 32-block true L2
+
+- Migrated the experiment to the new westb RTX PRO 6000 VM (fresh image):
+  installed CUDA 13.2 (4.35 GB) and Rust 1.99.1, built Perseus from source
+  (maturin develop --release, perseus._pc ok), uploaded repo at a9badd1,
+  Perseus source + blocked rational-norm patch, configs and ref32; fetched
+  visual.* (390 tensors, 1.3 GB) directly from hf-mirror.
+- 32-block fake capture with vision_l32_configs_v2: 1620.6 s, 512 rotation keys.
+  hidden vs vision_ref: max_abs 601.13, max/refmax 2.3698%, **true L2 1.4424%**
+  (ref max 25366.2).  This is the first true-L2 measurement for 32 blocks; the
+  earlier 2.37% was max/refmax.
+- 32-block plan (qwen_vision_l32_kv1, KV_ENTRY_LEVEL=28, KV_ENTRY_DEG=1) is
+  running on the new VM.  Block17 remains cleared by taps (reference block17 on
+  fake16 matches fake17 to 0.0715% L2); error is inherited/amplified.
+- 32-block real CKKS and its memory are still untested (16 blocks used 70.9 GB).
