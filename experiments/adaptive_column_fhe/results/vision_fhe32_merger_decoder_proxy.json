@@ -1,0 +1,19 @@
+{
+ "schema": "adaptive_column_fhe.vision_fhe32_merger_decoder_proxy.v1",
+ "status": "exact HF decoder on FHE-32 vision hidden + plaintext merger tokens returns first token 785 'The', matching the plaintext reference; this validates the vision accuracy for first-token selection, but merger and decoder are not yet FHE",
+ "input": "synthetic color_blocks_synthetic.png (224x224) + 'Describe the visible colors briefly.'; 64 image tokens + prompt (91 input tokens)",
+ "chain": {
+  "vision": "FHE32 real-CKKS hidden (blocks 0..31; true L2 2.10% vs vision_ref; max/refmax 3.99%)",
+  "merger": "plaintext NumPy merger (visual.merger ln_q + 5120 MLP + exact erf GELU) applied to FHE32 hidden",
+  "merger_error_vs_ref32_tokens": {"max_abs": 2.144, "max_over_refmax": 0.02898, "rel_l2": 0.02459},
+  "decoder": "exact HF Qwen2_5_VLForConditionalGeneration, visual replaced by the FHE32 merger tokens; CPU forward 97.7 s"
+ },
+ "decoder_results": {
+  "fhe32": {"first_token": 785, "text": "The", "top5": [["The", 18.0], ["Color", 17.5], ["A", 17.0], ["RGB", 16.5], ["the", 16.25]]},
+  "fake32": {"first_token": 785, "text": "The", "top5": [["The", 18.0], ["Color", 17.5], ["A", 17.0], ["RGB", 16.5], ["No", 16.25]]},
+  "plaintext_visual_reference": {"first_token": 785, "text": "The"}
+ },
+ "conclusion": "Despite 2.10% true L2 at the 32-block vision output and 2.46% L2 at the image tokens (plaintext merger), the first token under the exact decoder is still 785 'The', matching both the fake32 and the full plaintext visual reference. This is a proxy validation of the vision+merger accuracy for first-token selection, not an FHE merger/decoder result.",
+ "remaining": "FHE merger (256->64, 5120) and FHE 64-layer Qwen decoder + LM head 152064 are still not implemented; full Lingshu FHE first token not achieved.",
+ "evidence": "local handoff_lingshu_l32_westb/{fhe32_tokens_raster.npy,fake32_tokens_raster.npy}; script tools/hf_decoder_tokens.py; CPU node /home/user/medveil_fhe/."
+}

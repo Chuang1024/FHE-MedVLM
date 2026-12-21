@@ -940,3 +940,16 @@ esults/vision_l32_reference.json; scripts scripts/cpu_ref32.py.
 - **Still not done**: merger, 64-layer Qwen decoder, LM head 152064, first token,
   two-process isolation.  Farthest continuous real-CKKS chain is now **32/32
   vision blocks** (still before merger/decoder).
+
+
+## Round 44: FHE32 vision + plaintext merger + exact decoder gives first token 'The'
+
+- Plaintext merger applied to the FHE32 real-CKKS hidden: image tokens vs
+  ref32_tokens_raster max_abs 2.14, max/refmax 2.90%, rel_l2 2.46%.
+- Exact HF decoder (visual replaced by these FHE32 image tokens, CPU):
+  **first token 785 = The** (top5: The, Color, A, RGB, the), identical to the
+  fake32 tokens and the plaintext visual reference.  This validates the vision
+  accuracy for first-token selection; it is a proxy, not an FHE merger/decoder.
+- FHE merger and 64-layer decoder/LM head are still unimplemented; full Lingshu
+  FHE first token remains unachieved.  Full decoder weights are transferring to
+  the new westb VM (~2 GB / 66.9 GB at last check; ~3–7 MB/s).
