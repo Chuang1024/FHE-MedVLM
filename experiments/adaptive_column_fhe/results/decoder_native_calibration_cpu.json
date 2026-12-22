@@ -1,0 +1,20 @@
+{
+ "schema": "adaptive_column_fhe.decoder_native_calibration_cpu.v1",
+ "status": "CPU-only native oracle + decoder calibration summary captured while full weights transfer; fit checks are not all passing; this is preparation for FHE decoder, not an FHE decoder run",
+ "date": "2026-12-22",
+ "tool": "route_a.native with a CPU offline loader (route_a native otherwise hard-requires CUDA) + route_a.calibrate",
+ "images": ["color_blocks", "geometry"],
+ "prompt": "route_a.native PUBLIC_PROMPT = 'Describe the visible colors and shapes briefly.' (NOTE: target task question in the FHE runs is 'Describe the visible colors briefly.'; rerun calibration with the target prompt before final decoder fitting)",
+ "structure": {"input_length": 93, "first_image_position": 15, "image_tokens": 64},
+ "oracle": {"path_on_cpu_node": "/home/user/medveil_fhe/runs/oracle-calib-cpu2", "size": "16M", "time_s": 181.6, "model_load_s": 1.19},
+ "fit": {
+  "path_on_cpu_node": "/home/user/medveil_fhe/runs/oracle-calib-cpu2-fit",
+  "checks": {"out_of_range_ok": false, "error_ok": false, "holdout_error_ok": true, "level_budget_ok": false, "all_ok": false},
+  "holdout_out_of_range_count": 1594,
+  "elapsed_s": 25.5,
+  "note": "Plaintext calibration planning output; holdout checks use recorded summaries; no CKKS measurement. Level budget is a 40-level placeholder; full 64-layer decoder levels not shown as within budget."
+ },
+ "artifacts_local": ["work/route_a/handoff_decoder_calib_20261222/{calibration_fit.json,calibration_fit.npz,manifest.json}"],
+ "not_done": ["FHE merger", "FHE 64-layer Qwen decoder", "LM head 152064", "client first token", "two-process isolation"],
+ "next": "Rerun native calibration with the target question and more/all six images, improve fit checks (ranges/errors), then build the Perseus Qwen decoder prefill/LM-head path."
+}
