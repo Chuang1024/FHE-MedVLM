@@ -14,7 +14,20 @@
   "elapsed_s": 25.5,
   "note": "Plaintext calibration planning output; holdout checks use recorded summaries; no CKKS measurement. Level budget is a 40-level placeholder; full 64-layer decoder levels not shown as within budget."
  },
- "artifacts_local": ["work/route_a/handoff_decoder_calib_20261222/{calibration_fit.json,calibration_fit.npz,manifest.json}"],
+ "target_prompt_run": {
+  "prompt": "Describe the visible colors briefly.",
+  "images": ["random_rgb", "color_blocks", "checkerboard", "geometry", "gradient", "random_rgb_b"],
+  "input_length": 91,
+  "first_image_position": 15,
+  "total_s": 552.2,
+  "fit_checks": {"out_of_range_ok": false, "error_ok": false, "holdout_error_ok": true, "level_budget_ok": false, "all_ok": false},
+  "holdout_out_of_range_count": 1395,
+  "fit_elapsed_s": 23.9,
+  "paths_on_cpu_node": ["/home/user/medveil_fhe/runs/oracle-calib-target", "/home/user/medveil_fhe/runs/oracle-calib-target-fit"],
+  "artifacts_local": ["work/route_a/handoff_decoder_calib_20261222/{target_calibration_fit.json,target_calibration_fit.npz,target_manifest.json}"],
+  "note": "Target question captured; all six images; fit checks still not all passing (ranges/errors/level budget), so intervals need tuning before using the configs for FHE decoder."
+ },
+ "artifacts_local": ["work/route_a/handoff_decoder_calib_20261222/{calibration_fit.json,calibration_fit.npz,manifest.json,target_calibration_fit.json,target_calibration_fit.npz,target_manifest.json}"],
  "not_done": ["FHE merger", "FHE 64-layer Qwen decoder", "LM head 152064", "client first token", "two-process isolation"],
  "next": "Rerun native calibration with the target question and more/all six images, improve fit checks (ranges/errors), then build the Perseus Qwen decoder prefill/LM-head path."
 }
