@@ -1,0 +1,54 @@
+{
+ "schema": "adaptive_column_fhe.full_weights_verified.v1",
+ "status": "All 14 Lingshu-32B shards are on the new westb VM data disk and verified against the index; no GPU is attached yet, so FHE merger/decoder runs have not started",
+ "date": "2026-12-22",
+ "vm": "new westb VM (autodl-container-cvxyhxpra6-cc33243a)",
+ "model_dir": "/root/autodl-tmp/medveil-a32/models/Lingshu-32B",
+ "verification": {
+  "tool": "/root/medveil-a32/tools/verify_lingshu_weights.py",
+  "index_tensors": 1161,
+  "shards": 14,
+  "shard_sizes_bytes": {
+   "model-00001-of-00014.safetensors": 4958700928,
+   "model-00002-of-00014.safetensors": 4928488272,
+   "model-00003-of-00014.safetensors": 4876059368,
+   "model-00004-of-00014.safetensors": 4876059416,
+   "model-00005-of-00014.safetensors": 4876059416,
+   "model-00006-of-00014.safetensors": 4876059416,
+   "model-00007-of-00014.safetensors": 4876059416,
+   "model-00008-of-00014.safetensors": 4876059416,
+   "model-00009-of-00014.safetensors": 4876059416,
+   "model-00010-of-00014.safetensors": 4876059416,
+   "model-00011-of-00014.safetensors": 4876059416,
+   "model-00012-of-00014.safetensors": 4876059416,
+   "model-00013-of-00014.safetensors": 4876059416,
+   "model-00014-of-00014.safetensors": 3381725320
+  },
+  "missing_tensors": 0,
+  "extra_tensors": 0,
+  "result": "OK"
+ },
+ "transfer": {
+  "shards_1_7": "on data disk from the earlier transfer",
+  "shards_8_14": "transferred from CPU node with 7 parallel SFTP connections; ALL DONE bytes=32638081816 s=7747.8",
+  "log_on_cpu": "/home/user/medveil_fhe/logs/transfer_rest_parallel.log",
+  "data_disk_after": "110 GB total, 65 GB used, 46 GB free"
+ },
+ "environment_ready": {
+  "cuda": "13.2 (V13.2.51)",
+  "rust": "1.99.1",
+  "perseus": "built from source; perseus._pc imports; safetensors 0.8.0 installed in Perseus venv",
+  "visual_plan": "qwen_vision_l32_kv1 + pcmm_calib_l32_v2 + archived 32/32 real-CKKS result",
+  "decoder_calibration": "CPU native oracle for target question on 6 images captured; fit checks not all passing yet",
+  "gpu": "NO_GPU",
+  "cgroup_memory_max": "2147483648 bytes (2 GiB) in the no-GPU instance; heavy mapping/decoder tests were killed by this limit"
+ },
+ "still_missing": [
+  "FHE merger (256->64, 1280->5120; ln_q, 4-slice W0, erf GELU, W2, image-row handoff)",
+  "FHE 64-layer Qwen2.5-VL decoder (GQA 5, mRoPE, SwiGLU, QKV biases, PCMM streaming)",
+  "LM head 152064",
+  "client final decryption/first token and two-process isolation",
+  "decoder calibration interval/error/level-budget fit checks not all passing"
+ ],
+ "conclusion": "Weights and environment are ready for GPU attachment, and the 14 shards pass the index/size/tensor-key verification. This is not yet 'only GPU missing': FHE merger/decoder/LM-head code is still unimplemented, and the no-GPU cgroup has only 2 GiB RAM, so decoder weight mapping tests must wait for the GPU instance."
+}
