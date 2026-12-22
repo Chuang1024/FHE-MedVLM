@@ -8,8 +8,9 @@
   - shards 8..14 are missing (the old `/dev/shm` copy was lost when the instance was restarted without GPU; `/dev/shm` is now only 2 GB).
 - Cleanup done: removed `/root/autodl-tmp/medveil-a32/downloads/cuda_13.2.0_595.45.04_linux.run` (4.1 GB; CUDA is installed) and the empty upload directory; free space went 72 GB -> 76 GB.
 - Remaining shards 8..14 (~30.4 GiB) are being transferred from the CPU node directly to the data disk (not `/dev/shm`):
-  - log on CPU node: `/home/user/medveil_fhe/logs/transfer_rest_westb.log`
-  - started 2026-12-22 02:20:21 UTC (10:20 local)
+  - first attempt (sequential): log `/home/user/medveil_fhe/logs/transfer_rest_westb.log`, started 2026-12-22 02:20:21 UTC (10:20 local), observed ~2.3 MB/s;
+  - switched to 7 parallel SFTP connections at 02:24:59 UTC: log `/home/user/medveil_fhe/logs/transfer_rest_parallel.log`, all seven shards progressing at ~4 MB/s aggregate (ETA ~2 h);
+  - the prior sequential partial shard8 was deleted before the parallel restart.
   - after transfer: expected used ~65 GB, free ~45 GB on the data disk, plus ~21 GB free on the 30 GB overlay.
 - This is enough for the full 66.9 GB weights plus the current runs/plan; decoder plan/graph workspace should also fit but must be monitored.
 - Do not release/rebuild this instance's data disk until the remaining transfer finishes; best to attach the GPU to the same instance/data disk.
