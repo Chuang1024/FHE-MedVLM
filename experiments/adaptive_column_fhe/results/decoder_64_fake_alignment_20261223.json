@@ -1,0 +1,13 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_64_fake_alignment.v1",
+ "status": "64-layer Qwen decoder fake alignment completed on real weights and Qwen rational norms/SiLU/softmax; first token matches HF 'The' under plaintext LM head; hidden rel L2 24.3% is high; NOT FHE",
+ "date": "2026-12-23",
+ "run": {"wall_s": 3692.7, "blocks": 64, "rows": [91, 5120], "log": "/root/medveil-a32/logs/qwen_decoder_64_fake2.log"},
+ "final_pre_norm": {"max_abs": 354.666, "rel_l2": 0.242916, "ref_max": 1800.0, "perseus_max": 1665.95},
+ "final_logits": {"first_token_perseus": 785, "first_token_hf": 785, "text": "The", "top5_perseus": [785, 1636, 32, 18184, 52204], "logit_l2_rel": 0.031968},
+ "accuracy_note": "Hidden pre-norm L2 is 24.3% (large), but the argmax first token remains 'The' and logits L2 is 3.2%; config/accuracy tuning still needed before trusting deep decoder FHE.",
+ "artifacts_local": ["work/route_a/handoff_decoder_calib_20261223/qwen_decoder_64_fake2.log", "work/route_a/handoff_decoder_calib_20261223/decoder_64_fake_hidden.npy", "work/route_a/handoff_decoder_calib_20261223/decoder_64_fake_logits.npy"],
+ "not_done": ["planned FHE decoder", "FHE LM head 152064", "FHE merger + image-row handoff", "client first token", "two-process isolation"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "64-layer fake decoder + plaintext LM head -> 'The'; FHE chain still only vision 32/32"
+}
