@@ -1,0 +1,11 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_block_build_validation.v1",
+ "status": "Decoder block 0 and block 63 PCMM linears build with calibrated shifts on GPU; decoder driver/merger/LM head still unimplemented",
+ "date": "2026-12-23",
+ "block0": {"ok": true, "wall_s": 47.9, "rss_mb": 19400.9, "shifts": {"qkv": 8, "out": 7, "gate_up": 6, "down": 7}},
+ "block63": {"ok": true, "wall_s": 48.0, "rss_mb": 19399.4, "shifts": {"qkv": 8, "out": 15, "gate_up": 9, "down": 13}},
+ "note": "Block 63 used repeated placeholder Llama configs (n_layers=64 wrapper); only weight/shift build was validated, not numerical model correctness.",
+ "not_done": ["Qwen decoder prefill driver", "FHE merger", "LM head 152064", "client first token", "two-process isolation"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}
