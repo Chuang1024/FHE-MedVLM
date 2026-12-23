@@ -1,0 +1,15 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_multilayer_plan_deg2.v1",
+ "status": "Multi-layer plan_deg persists even when block0/block1 graphs are identical; 1-layer planned FHE remains deepest",
+ "date": "2026-12-23",
+ "new_evidence": {
+  "uniform_all_configs": "all 64 layers set to layer0 norm/act/softmax; 2-layer capture qwen_dec2u2 gives block0/block1 both 36644 nodes, both 1532 capture bootstraps, both sc_blk*_10 shadow degree 1",
+  "plan": "qwen_dec2u2_prefill; block0/block1 placements both 416 and both target their own sc_blk{0,1}_* names; plan block1 entry=32/d1",
+  "error": "compile block_1: 108 errors, first [plan_deg_error] sc_blk1_10 expected deg 2 actual 1; block0 compiles"
+ },
+ "interpretation": "Not a Qwen data/config graph-structure difference: identical block graphs still fail only at block>=1. The plan's block1 degree expectation (deg 2) disagrees with the compiled block1 graph degree (1); likely a planner entry-degree / first-vs-blocks entry assumption or plan generated for stock Llama block degree semantics. Need inspect BLOCKS_ENTRY_DEG/FIRST_ENTRY_DEG/plan.delib_deg and block1 pin generation.",
+ "working": {"plan": "qwen_dec1_prefill", "programs": 1, "bts": 570, "forward_s": 10.8, "total_memory_mb": 63813.0},
+ "not_done": ["multi-layer planned FHE decoder", "64-layer planned FHE", "FHE LM head", "FHE merger", "client first token", "two-process isolation"],
+ "farthest_chain": "vision 32/32 real CKKS; Qwen decoder 1/64 planned FHE",
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}
