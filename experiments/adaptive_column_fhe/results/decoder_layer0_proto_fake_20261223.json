@@ -1,0 +1,12 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_layer0_proto_fake.v1",
+ "status": "First Qwen decoder layer prototype executed through Perseus fake runtime with real weights, QKV biases, GQA5 and mRoPE; output is NaN because norm/softmax configs are still Llama placeholders (not Qwen-calibrated); not a numeric alignment and not FHE",
+ "date": "2026-12-23",
+ "script": "experiments/adaptive_column_fhe/scripts/qwen_decoder_layer0_fake.py",
+ "run": {"wall_s": 59.3, "rows": [91, 5120], "position_ids": [3, 91], "layer0_ref_shape": [91, 5120], "hf_layer0_ref_max": 75.0, "perseus_max": "nan"},
+ "diagnosis": "Mapping, block build, mRoPE table, GQA attention and QKV bias wiring executed; NaN appeared after fake approximations. The norm/act/softmax configs are replicated Llama-3.1-8B placeholders; softmax score ranges do not cover Qwen decoder activations, so the fake overflows. Need Qwen decoder calibration configs (norm/softmax/SiLU, and shifts) before numeric alignment.",
+ "next": ["build Qwen decoder calibration configs from captured native stats/fit", "rerun 1-layer fake alignment against decoder_layer0_ref.npy", "then 8/64 layers, planned FHE, LM head, merger/handoff, first token"],
+ "not_done": ["Qwen decoder calibration configs", "1-layer numeric alignment", "FHE decoder", "FHE merger", "LM head 152064", "client first token"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}
