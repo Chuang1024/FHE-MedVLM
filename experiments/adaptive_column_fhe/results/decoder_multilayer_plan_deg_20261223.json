@@ -1,0 +1,16 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_multilayer_plan_deg_investigation.v1",
+ "status": "Multi-layer Qwen planned FHE still blocked by block>=1 plan_deg_error; attempts did not resolve; 1-layer planned FHE remains deepest",
+ "date": "2026-12-23",
+ "attempts": [
+  {"name": "4-layer original", "result": "plan 4 blocks (416/406/396/356); compile blocks1-3 plan_deg_error"},
+  {"name": "2-layer uniform softmax", "config": "decoder_configs_qwen_uniform_all.pkl", "result": "compile block1 plan_deg_error sc_blk1_10 expected deg 2 actual 1"},
+  {"name": "2-layer recipe without SM_CHEB_GS", "result": "same plan_deg_error"},
+  {"name": "2-layer make_plan PF runtime aligned to capture", "plan": "qwen_dec2u_prefill5", "result": "same plan_deg_error; plan block1 placement identical to block0 (416)"}
+ ],
+ "diagnosis": "block_0 compiles; blocks>=1 plan expected degree 2 at sc_ sites while compiled graph degree 1. Not fixed by uniform softmax, SM_CHEB_GS removal, or stripping PF_ATTN/PF_PAGED/SM_R/SILU/PF switches from make_plan. Need inspect block1 graph vs plan captured degree / PLAN_DELIB_DEG handling; next step.",
+ "working": {"script": "qwen_run_prefill_planned.py", "plan": "qwen_dec1_prefill", "programs": 1, "bts": 570, "forward_s": 10.8, "total_memory_mb": 63813.0},
+ "not_done": ["multi-layer planned FHE decoder", "64-layer planned FHE", "FHE LM head", "FHE merger", "client first token"],
+ "farthest_chain": "vision 32/32 real CKKS; Qwen decoder 1/64 planned FHE",
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}
