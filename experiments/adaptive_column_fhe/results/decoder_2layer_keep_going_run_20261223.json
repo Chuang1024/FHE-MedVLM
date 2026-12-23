@@ -1,0 +1,13 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_2layer_keep_going_run.v1",
+ "status": "2-layer Qwen planned FHE executed with compile check bypassed (keep_going); 108 plan_deg errors remain; result is unvalidated and must NOT be treated as a correct FHE decoder layer",
+ "date": "2026-12-23",
+ "run": {"plan": "qwen_dec2u2_prefill", "configs": "decoder_configs_qwen_uniform_all2.pkl", "programs": 2, "bts": 1140, "forward_s": 21.55, "setup_s": 249.2, "total_memory_mb": 65463.7, "device_free_gb": 30.49},
+ "compile": {"mode": "keep_going=True", "errors": "block_1: 108 plan_deg_error; first sc_blk1_10 expected deg 2 actual 1; sc_blk1_100 was actual 2 expected 1 when all degs were forced to 1"},
+ "interpretation": "Plan's block1 degree/refresh generation is locally inconsistent at 108 sites. keep_going lets the compiled program run, but check errors mean the outputs may be wrong; no hidden/logit validation was saved.",
+ "next": ["validate 2-layer keep_going hidden against HF", "or fix planner block1 exit/degree refresh", "then scale to 4/64 layers with PCMM streaming"],
+ "valid_farthest": {"vision": "32/32 real CKKS", "qwen_decoder": "1/64 planned FHE (570 bts, 10.8s, 63.8GB)", "fake": "64 layers + plaintext LM head -> The"},
+ "not_done": ["validated multi-layer planned FHE", "64-layer planned FHE", "FHE LM head", "FHE merger", "client first token", "two-process isolation"],
+ "farthest_chain": "vision 32/32 real CKKS; Qwen decoder 1/64 valid planned FHE; 2/64 only with keep_going and unvalidated",
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}

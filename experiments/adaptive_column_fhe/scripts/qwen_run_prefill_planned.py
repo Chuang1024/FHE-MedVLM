@@ -26,7 +26,7 @@ import perseus.examples.llama.planned as PL
 M = "/root/autodl-tmp/medveil-a32/models/Lingshu-32B"
 REF = "/root/autodl-tmp/medveil-a32/decoder_ref"
 store = SafetensorsStore(M)
-cfgs = pickle.load(open("/root/autodl-tmp/medveil-a32/decoder_configs_qwen_softmax_all.pkl", "rb"))
+cfgs = pickle.load(open(os.environ.get("QWEN_CFG", "/root/autodl-tmp/medveil-a32/decoder_configs_qwen_softmax_all.pkl"), "rb"))
 rows = np.load(REF + "/decoder_rows.npy").astype(np.float64)
 pos = np.load(REF + "/decoder_position_ids.npy").astype(np.int64)
 class W:
@@ -81,6 +81,22 @@ LH.text_windows = lambda window, seq: [list(range(91))]
 LH.NAME = "llama31_8b"
 LH.oracle_logits = lambda *a, **k: None
 RP.LlamaPlannedPrefill = PL.LlamaPlannedPrefill
+if os.environ.get("QWEN_KEEP_GOING"):
+    from perseus import _pc
+    _orig_compile = _pc.Program.compile
+    def _compile_keep(*a, **kw):
+        kw["keep_going"] = True
+        res = _orig_compile(*a, **kw)
+        for lab, p in res.items():
+            rep = getattr(p, "check", None)
+            errs = getattr(rep, "errors", None) if rep is not None else None
+            print(f"CHECK {lab} errors={len(errs) if errs is not None else '?'}", flush=True)
+            if errs:
+                open("/tmp/qwen_compile_errors.txt", "a").write(lab + "\n" + "\n".join(errs) + "\n")
+                print("CHECK first", errs[:5], flush=True)
+        return res
+    _pc.Program.compile = _compile_keep
+
 if __name__ == "__main__":
     plan = sys.argv[1]
     layers = sys.argv[2] if len(sys.argv) > 2 else "1"
@@ -89,3 +105,4 @@ if __name__ == "__main__":
     if os.environ.get("QWEN_COMPILE_ONLY", "") in ("1", "true"):
         args.append("--compile-only")
     RP.main(args + sys.argv[3:])
+
