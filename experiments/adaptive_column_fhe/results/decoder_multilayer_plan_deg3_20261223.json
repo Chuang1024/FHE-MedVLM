@@ -1,0 +1,16 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_multilayer_plan_deg3.v1",
+ "status": "Multi-layer plan_deg root narrowed: plan block1 expects exit degree 2 while graph block1 exits at degree 1; 1-layer planned FHE remains deepest",
+ "date": "2026-12-23",
+ "evidence": {
+  "plan_qwen_dec2u2_prefill": {"block0_exit": "sc_blk0_12916 level 32 deg 1", "block1_exit": "sc_blk1_12916 level 32 deg 2", "block1_entry_log": "entry=32/d1", "block1_placed_input_degs": "2 for most sites"},
+  "graph_qwen_dec2u2": {"block0_exit_shadow_deg": 1, "block1_exit_shadow_deg": 1, "block0_nodes": 36644, "block1_nodes": 36644},
+  "attempts": ["uniform softmax", "uniform all configs (identical graphs)", "SM_CHEB_GS removal", "PF runtime alignment", "PLAN_DELIB_DEG=1 replan", "PF_ROT_PRUNE=0"],
+  "observed": "block1 plan exit_deg=2 and placed_input_degs=2 despite entry d1; block0 exit_deg=1; compile reports sc_blk1_10 expected deg 2 actual 1"
+ },
+ "interpretation": "Multi-block planner/compile mismatch is in block1's expected degree/exit refresh, not Qwen data/config graph structure. Next: inspect how plan_block raises exit to degree 2 (deliberate refresh / exit landing) and why compile does not realize it; or force Qwen block exit degree 2 / tell planner block1 entry+exit degree 1.",
+ "working": {"plan": "qwen_dec1_prefill", "programs": 1, "bts": 570, "forward_s": 10.8, "total_memory_mb": 63813.0},
+ "not_done": ["multi-layer planned FHE", "64-layer planned FHE", "FHE LM head", "FHE merger", "client first token", "two-process isolation"],
+ "farthest_chain": "vision 32/32 real CKKS; Qwen decoder 1/64 planned FHE",
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}
