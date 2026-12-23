@@ -1,6 +1,20 @@
 # Qwen decoder progress / handoff — 2026-12-23
 
-## Current result
+## Latest FHE status (added 2026-12-23, later than the fake milestone below)
+
+- **1-layer planned FHE is numerically validated**:
+  - plan `qwen_dec1_prefill`; 1 program, 570 bootstraps, 4 PCMM linears;
+  - setup ~136 s, forward 10.81 s, total 63.8 GB;
+  - hidden 90x5120 vs HF layer0: rel L2 **2.16%**, max_abs 2.616, FHE max 74.92 vs HF 75.0.
+- **2-layer planned FHE is NOT valid**:
+  - capture/plan for 2 layers; planner treats extra non-entry `anon_*` hidden carries as K/V cache reads (degree 2);
+  - with `PLAN_NO_CACHE_SIDE=1`, 2-layer plan compiles cleanly and runs (2 programs, 1140 bts, 21.56 s, 65.5 GB);
+  - but hidden 90x5120 vs HF layer1 is wrong: FHE max 2605.6 vs HF 73.0, rel L2 69.2.
+  - Patch attempts (forcing 108 degree pins to 1, keep_going) compile/run but also produce invalid hidden (rel L2 ~69). Do not trust 2-layer results.
+- **Conclusion**: only 1/64 planned FHE is a valid real-CKKS Qwen decoder layer. Multi-layer needs correct handling of multiple grouped hidden inputs/outputs and planner entry/exit degree/refresh semantics; likely also `PLAN_ENVELOPE_STRICT` / `PLAN_ENTRY_MAP` or a Qwen-specific planned driver. FHE LM head, FHE merger, and first token remain undone.
+- Farthest validated real-CKKS chain: vision 32/32 blocks (true L2 2.10%) + Qwen decoder **1/64** (rel L2 2.16%). First-token evidence is still fake decoder 64/64 + plaintext LM head -> `"The"`.
+
+## 64-layer fake milestone (earlier)
 
 **64-layer Qwen2.5-VL decoder fake alignment completed** (real Lingshu-32B weights, Qwen configs, mRoPE/GQA/QKV bias, Perseus fake runtime):
 
