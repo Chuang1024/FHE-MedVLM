@@ -1,0 +1,11 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_64_fake_run2.v1",
+ "status": "Layer-1 explosion fixed by fitting Qwen SiLU configs (previous Llama placeholder xmax too small); 2-layer diagnostic stable; full 64-layer fake run restarted",
+ "date": "2026-12-23",
+ "fix": {"symptom": "block1 hid_max 5.71e73 after layer-0 alignment", "cause": "act configs in rational LlamaConfigs were still Llama placeholders (xmax 4.79..6.85 vs Qwen gate max 5.09..14.63)", "action": "fit_silu for all 64 layers from gate_absmax (safety 1.5), convert_site, parse_gelu; rebuild softmax-all pkl"},
+ "diag_2layer": {"block0_hid_max": 74.9, "block1_hid_max": 73.4, "stable": true},
+ "run": {"script": "experiments/adaptive_column_fhe/scripts/qwen_decoder_64_fake.py", "log": "/root/medveil-a32/logs/qwen_decoder_64_fake2.log", "blocks_expected": 64, "estimated_min": 64},
+ "not_done": ["64-layer fake final comparison", "planned FHE decoder", "LM head", "FHE merger", "first token"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}

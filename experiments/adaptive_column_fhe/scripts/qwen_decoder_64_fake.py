@@ -72,7 +72,11 @@ class QP(LlamaPrefill):
             with self.rt.step(f"blk{b}"):
                 Xs = qwen_block(self.rt, Xs, self.pcmm_weights(b), self.cfgs.block(b), ch, self.rope, B, layer=b)
             self.exit_stage(b, cap); evict_block_masks(self.rt)
-            print(f"BLOCK {b} done {time.time()-t0:.1f}s", flush=True)
+            hm = max(float(np.abs(ct.vec).max()) for grp in Xs for ct in grp)
+            print(f"BLOCK {b} done {time.time()-t0:.1f}s hid_max {hm:.3g}", flush=True)
+            if not np.isfinite(hm):
+                print(f"STOP first nonfinite at block {b}", flush=True)
+                break
         return self.hidden_rows(Xs, ch)
 
 fhe, inf = fake.make_fake(N=spec.DECODER.N, hid=spec.DECODER.hid, dim=spec.DECODER.dim,
@@ -80,7 +84,7 @@ fhe, inf = fake.make_fake(N=spec.DECODER.N, hid=spec.DECODER.hid, dim=spec.DECOD
                           E_real=spec.DECODER.E_real, complex_payload=True,
                           head_real=spec.DECODER.head_real,
                           rot_steps=list(range(-spec.DECODER.N + 1, spec.DECODER.N)))
-model = QP(inf, W(), cfgs, core=fake.core, n_layers=64)
+model = QP(inf, W(), cfgs, core=fake.core, n_layers=int(os.environ.get("QWEN_NLAYERS", "64")))
 t0 = time.time(); h = model.prefill_rows(rows)
 print("64-layer fake done", round(time.time()-t0, 1), "s shape", h.shape, flush=True)
 d = h - ref_pre
