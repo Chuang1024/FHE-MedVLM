@@ -1,0 +1,12 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_2layer_degfix_validation.v1",
+ "status": "Patching 108 degree pins made the 2-layer plan compile cleanly and run, but FHE hidden is grossly wrong on validation; not a valid FHE decoder; only 1-layer planned FHE remains valid",
+ "date": "2026-12-23",
+ "patch": {"plan": "qwen_dec2u2_prefill_degfix", "action": "for the 108 [plan_deg_error] names from Program.check[1], set final_named_degs=1 and exit_deg=1", "result": "compile clean (no keep_going), 2 programs, 1140 bts, forward 21.56s, total 65.5GB"},
+ "validation": {"hf_ref": "decoder_layer1_ref.npy (91x5120), max 73.0", "fhe_hidden": "fhe_2layer_hidden.npy (90x5120), max 2620.8", "rel_l2_offset0": 69.19, "rel_l2_offset1": 69.21, "per_pos_rel_median": 74.04},
+ "conclusion": "The degree-pin patch is not semantically correct; 2-layer FHE output is invalid. 108 plan_deg mismatches are real correctness failures, not cosmetic. 1-layer planned FHE (570 bts, 10.8s, 63.8GB) remains the deepest valid real-CKKS Qwen decoder result.",
+ "next": ["fix planner/block1 refresh so degree pins match actual without pin edits", "revalidate 2-layer hidden before scaling", "PCMM streaming for 64 layers", "FHE LM head/merger"],
+ "valid_farthest": {"vision": "32/32 real CKKS", "qwen_decoder": "1/64 planned FHE", "fake": "64 layers + plaintext LM head -> The"},
+ "not_done": ["validated multi-layer planned FHE", "64-layer planned FHE", "FHE LM head", "FHE merger", "client first token", "two-process isolation"],
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}
