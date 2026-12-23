@@ -1,0 +1,12 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_shifts.v1",
+ "status": "HF-reference decoder linear max|y| captured on CPU; Perseus PCMM shifts seeded in decoder_shifts.json; Qwen decoder block-0 calibrated build succeeded on GPU; decoder driver/merger/LM head still missing",
+ "date": "2026-12-23",
+ "capture": {"tool": "tools/capture_decoder_linears.py", "runtime_s": 68.2, "prompt": "Describe the visible colors briefly.", "image_tokens": "ref32_tokens_raster", "layers": 64, "sites": ["self_attn.q_proj/k_proj/v_proj/o_proj", "mlp.gate_proj/up_proj/down_proj"]},
+ "shifts": {"file": "/root/autodl-tmp/medveil-a32/decoder_shifts.json", "entries": 256, "rule": "qkv=max(q,k,v), out=o_proj, gate_up=max(gate,up), down=down; floor 1.0", "env": "PF_PCMM_CALIB_IN=... PF_PCMM_MARGIN=2.0"},
+ "block0_calibrated_build": {"ok": true, "shifts": {"qkv": 8, "out": 7, "gate_up": 6, "down": 7}, "notes": "build_decoder_block succeeded with calibrated shifts (no PF_PCMM_SHIFT override)"},
+ "artifacts_local": ["work/route_a/handoff_decoder_calib_20261222/decoder_linear_maxabs.json", "work/route_a/handoff_decoder_calib_20261222/decoder_shifts.json"],
+ "not_done": ["Qwen decoder prefill driver", "FHE merger", "LM head 152064", "client first token", "two-process isolation", "full 64-block PCMM build/plan/run"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}
