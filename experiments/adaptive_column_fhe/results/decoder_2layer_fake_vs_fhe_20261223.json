@@ -1,0 +1,12 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_2layer_fake_vs_fhe.v1",
+ "status": "2-layer fake decoder aligns with HF layer1 (rel L2 2.61%); same 2-layer FHE hidden is invalid (rel L2 69.2), isolating the problem to planned cross-block wiring/plan semantics, not Qwen block1 math",
+ "date": "2026-12-23",
+ "fake_2layer": {"configs": "decoder_configs_qwen_softmax_all.pkl", "blocks": 2, "wall_s": 120.7, "hidden_shape": [91, 5120], "fhe_like_max": 73.43, "hf_layer1_max": 73.0, "rel_l2": 0.02607, "max_abs": 3.022},
+ "fhe_2layer": {"plan": "qwen_dec2u2_nocache", "compile": "clean", "programs": 2, "bts": 1140, "forward_s": 21.56, "hidden_max": 2605.6, "rel_l2": 69.23},
+ "conclusion": "Block1 math/config is fine in fake. The FHE failure is in the planned path's cross-block handling of the 10 grouped hidden inputs/outputs (order/layout, plan entry map, or generated graph wiring), now that degree errors are eliminated by PLAN_NO_CACHE_SIDE=1. 1/64 planned FHE remains the only validated real-CKKS Qwen decoder layer.",
+ "next": ["compare FHE block0 outputs vs block1 inputs / check Program output-input order", "test PLAN_ENVELOPE_STRICT / PLAN_ENTRY_MAP or Qwen-specific planned wiring", "then 4/64 layers + PCMM streaming", "FHE LM head/merger"],
+ "valid_farthest": {"vision": "32/32 real CKKS", "qwen_decoder": "1/64 planned FHE (hidden rel L2 2.16%)", "fake": "64 layers + plaintext LM head -> The"},
+ "not_done": ["validated multi-layer planned FHE", "64-layer planned FHE", "FHE LM head", "FHE merger", "client first token", "two-process isolation"],
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}
