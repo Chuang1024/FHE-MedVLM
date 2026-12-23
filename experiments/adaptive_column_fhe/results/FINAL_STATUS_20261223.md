@@ -29,6 +29,12 @@
 - **Client first token / two-process isolation**: not done.
 - **No FHE first token**: first-token evidence is fake decoder + plaintext LM head → "The"; vision chain is 32/32 real CKKS.
 
+## Round 102 update
+
+- Confirmed the Program output order after setting block0 `exit_var` to the first group: `sc_blk0_12907..12916` (correct original order), but 2-layer FHE hidden is still invalid (max 2570, rel L2 68.4).
+- Therefore block0 exit-vs-first output order is not the root cause; the remaining failure is in planned cross-block wiring/entry map for the 10 grouped hidden carries (block0 outputs vs block1 inputs), not in Qwen block1 math (2-layer fake rel L2 2.61%).
+- 1-layer FHE hidden remains validated at rel L2 2.16%.
+
 ## Concrete blocking condition
 
 Qwen decoder blocks carry **10 grouped hidden ciphertexts** between blocks (`anon_24561..24597`), unlike the single-exit case. The stock planned runner/plan path does not correctly wire these grouped carries for block1 (compile check can be satisfied, but block1 hidden explodes). Remaining work needs a Qwen-specific planned prefill wiring/entry-map (or Perseus planner fix) plus grouped-output mapping, then LM head and merger, then client isolation.
