@@ -1,0 +1,11 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_calibration_attempts.v1",
+ "status": "Captured Qwen decoder norm/gate stats and attempted Chebyshev norm fits; Cheb fit fails on Qwen dynamic range; rational norm needed; no 1-layer numeric alignment yet",
+ "date": "2026-12-23",
+ "stats": {"file": "/root/autodl-tmp/medveil-a32/decoder_stats.npz", "layers": 64, "seq": 91, "sites": ["ln1_ms/absmax", "ln2_ms/absmax", "gate_absmax", "lnf_ms/absmax"], "ln1_absmax_max": 6144.0, "gate_absmax_max": 79.5, "lnf_absmax_max": 1840.0},
+ "fit_attempt": {"tool": "fit_qwen_decoder_configs.py (perseus.example.llama.calibrate.fit_norm / fit_silu)", "failure": "fit_norm: no Cheb chain up to degree 31 meets 1e-5 on [8.42e-06, 1.61] (ln1 band, after ms floor 1e-3); Qwen RMSNorm inputs span too wide a dynamic range for the Cheb seed", "softmax": "still Llama placeholder ranges; not calibrated"},
+ "next": ["use Perseus blocked rational norm (method=remez, Ncoeffs/Dcoeffs, Goldschmidt+Newton) for Qwen ln1/ln2/lnf", "calibrate Qwen decoder softmax score ranges (capture attention scores/rows)", "build Qwen decoder configs and rerun 1-layer fake alignment"],
+ "not_done": ["1-layer numeric alignment", "FHE decoder", "FHE merger", "LM head 152064", "first token"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}
