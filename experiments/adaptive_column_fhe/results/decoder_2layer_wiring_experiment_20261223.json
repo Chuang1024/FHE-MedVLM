@@ -1,0 +1,11 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_2layer_wiring_experiment.v1",
+ "status": "Reordering block0 outputs (exit_var set to first group sc_blk0_12907) did not fix 2-layer FHE; hidden still invalid (rel L2 68.4). Cross-block wiring issue is not only exit-vs-first output order; 1-layer FHE remains the only validated real-CKKS decoder layer",
+ "date": "2026-12-23",
+ "experiment": {"plan": "qwen_dec2u2_wire", "change": "block0 summary.exit_var -> sc_blk0_12907 (first group); block1 unchanged", "programs": 2, "bts": 1140, "forward_s": 21.57, "compile": "clean", "fhe_hidden_max": 2570.06, "hf_layer1_max": 73.0, "rel_l2": 68.43},
+ "known": {"1layer_fhe": "valid, rel L2 2.16%", "2layer_fake": "valid, rel L2 2.61%", "2layer_fhe": "invalid (rel L2 68-69)"},
+ "next": ["inspect planned Program wiring from block0 outputs to block1 inputs (names/order/stage outputs) and compare actual FHE block0 output slots to block1 input slots", "try PLAN_ENVELOPE_STRICT / PLAN_ENTRY_MAP", "Qwen-specific planned driver for 10 grouped hidden carries"],
+ "not_done": ["validated multi-layer planned FHE", "64-layer planned FHE", "FHE LM head", "FHE merger", "client first token", "two-process isolation"],
+ "valid_farthest": {"vision": "32/32 real CKKS", "qwen_decoder": "1/64 planned FHE", "fake": "64 layers + plaintext LM head -> The"},
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}
