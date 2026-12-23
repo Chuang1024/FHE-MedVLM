@@ -1,0 +1,27 @@
+{
+ "schema": "adaptive_column_fhe.decoder_block0_pcmm_build.v1",
+ "status": "Qwen decoder block 0 PCMM linears built on the GPU VM; decoder prefill driver/calibration/LM head still missing",
+ "date": "2026-12-23",
+ "vm": "autodl-container-cvxyhxpra6-cc33243a",
+ "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition 97887 MiB",
+ "cgroup_memory_max_bytes": 118111600640,
+ "command": "decoder_onfly.build_decoder_block(store, llama_configs, 0) with PF_PCMM_SHIFT=0 (test override), LINGSHU_CONFIG=full model config",
+ "result": {
+  "wall_s": 47.9,
+  "max_rss_mb": 19400.9,
+  "linears": {
+   "qkv": {"n_in": 10, "n_out": 14, "Wd_shape": [2, 7168, 5120], "w_scale": 524288.0, "bias_len": 14},
+   "out": {"n_in": 10, "n_out": 10, "Wd_shape": [2, 5120, 5120], "w_scale": 32768.0, "bias_len": 0},
+   "gate_up": {"n_in": 10, "n_out": 108, "Wd_shape": [2, 55296, 5120], "w_scale": 524288.0, "bias_len": 0},
+   "down": {"n_in": 54, "n_out": 10, "Wd_shape": [2, 5120, 27648], "w_scale": 65536.0, "bias_len": 0}
+  }
+ },
+ "notes": [
+  "Earlier without PF_PCMM_SHIFT, build failed at band_shift for b0.qkv because decoder calibration shifts are not yet wired (PF_PCMM_CALIB_IN/PF_PCMM_SHIFT).",
+  "PF_PCMM_SHIFT=0 is a test override only; real FHE shifts must come from decoder calibration (or PF_PCMM_CALIB_IN).",
+  "Transient 19.4 GB for one block; full 64 blocks serial encode is ~51 min at 47.9 s/block (parallel workers can reduce it); data disk has 46 GB free and cgroup is 110 GiB."
+ ],
+ "not_done": ["decoder calibration shifts/intervals", "Qwen decoder prefill driver (QKV biases, GQA5, mRoPE, SwiGLU, PCMM streaming, image-row handoff)", "FHE merger", "LM head 152064", "client first token / two-process isolation"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}
