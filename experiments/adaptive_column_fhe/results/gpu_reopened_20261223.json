@@ -1,0 +1,26 @@
+{
+ "schema": "adaptive_column_fhe.gpu_reopened.v1",
+ "status": "New westb VM reopened with GPU; 14 Lingshu shards and environment are present; FHE merger/decoder/LM head still not implemented",
+ "date": "2026-12-23",
+ "vm": "autodl-container-cvxyhxpra6-cc33243a",
+ "gpu": {"name": "NVIDIA RTX PRO 6000 Blackwell Server Edition", "memory_total_mib": 97887, "memory_used_mib": 0},
+ "cgroup_memory_max_bytes": 118111600640,
+ "storage": {"data_disk": "/root/autodl-tmp", "size": "110G", "used": "65G", "avail": "46G", "dev_shm": "55G", "shards": 14, "model_dir": "/root/autodl-tmp/medveil-a32/models/Lingshu-32B"},
+ "checks_done": [
+  "nvidia-smi reports RTX PRO 6000 97887 MiB",
+  "14 shards present; previously verified 1161 index tensors, 0 missing/extra",
+  "Perseus _pc import works",
+  "Qwen layer-0 weight mapping to Perseus decoder matrices completed in 16.5 s with the 110 GiB cgroup (previously killed at 2 GiB)",
+  "decoder_onfly.build_decoder_block(block 0) reached PcmmLinear.encode but stopped at band_shift: no calibrated max |y| for b0.qkv (PF_PCMM_CALIB_IN/PF_PCMM_SHIFT not supplied)"
+ ],
+ "still_missing": [
+  "Perseus Qwen decoder prefill driver: QKV biases, GQA 5, mRoPE, PCMM streaming, image-row handoff",
+  "FHE merger 256->64 / 1280->5120",
+  "LM head 152064 and client first token",
+  "two-process isolation",
+  "decoder calibration intervals/shifts for PcmmLinear.encode"
+ ],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'",
+ "assumed defaults_from_grilling": {"Q8": "24h checkpoint", "Q9": "encrypted handoff allowed", "Q10": "minimal local Perseus patches allowed", "Q11": "top-1 'The' + all-FHE logits", "Q12": "implement decoder/merger code next"}
+}
