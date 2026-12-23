@@ -1,0 +1,19 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_meta_linears.v1",
+ "status": "All 64 Qwen decoder blocks metadata computed (256 PCMM linears) with calibrated shifts; Qwen decoder prefill driver/merger/LM head still unimplemented",
+ "date": "2026-12-23",
+ "tool": "decoder_onfly.meta_linears(store, placeholder_LlamaConfigs, 64) with PF_PCMM_CALIB_IN=decoder_shifts.json PF_PCMM_MARGIN=2.0",
+ "wall_s": 260.4,
+ "linears": 256,
+ "sample": {
+  "b0.qkv": {"n_in": 10, "n_out": 14, "nW": 2, "w_scale": 524288.0, "shift": 8},
+  "b0.out": {"n_in": 10, "n_out": 10, "nW": 2, "w_scale": 32768.0, "shift": 7},
+  "b0.gate_up": {"n_in": 10, "n_out": 108, "nW": 2, "w_scale": 524288.0, "shift": 6},
+  "b0.down": {"n_in": 54, "n_out": 10, "nW": 2, "w_scale": 65536.0, "shift": 7}
+ },
+ "artifact": "/root/autodl-tmp/medveil-a32/decoder_linears_meta.json; local work/route_a/handoff_decoder_calib_20261223/decoder_linears_meta.json",
+ "notes": ["Placeholder Llama norm/act/softmax configs were used because Qwen decoder calibration configs are not yet built; metadata (shapes/w_scale/shifts from shifts file) is independent of those configs except norm descale/act xmax in the scale factors.", "All 64 blocks build individually (block 0 and block 63 verified); full 64-block PCMM build/plan/run and the decoder prefill driver remain to be implemented."],
+ "not_done": ["Qwen decoder prefill driver (QKV biases, GQA5, mRoPE, SwiGLU, PCMM streaming, image-row handoff)", "FHE merger", "LM head 152064", "client first token", "two-process isolation"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}
