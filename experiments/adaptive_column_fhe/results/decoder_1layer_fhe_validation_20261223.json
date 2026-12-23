@@ -1,0 +1,12 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_1layer_fhe_validation.v1",
+ "status": "1-layer planned FHE hidden is numerically valid (rel L2 2.16% vs HF layer0); 2-layer no-cache-side plan compiles cleanly but hidden is invalid (rel L2 69.2), so only 1/64 is a valid real-CKKS Qwen decoder result",
+ "date": "2026-12-23",
+ "one_layer": {"plan": "qwen_dec1_prefill", "configs": "decoder_configs_qwen_softmax_all.pkl", "programs": 1, "bts": 570, "forward_s": 10.81, "setup_s": 135.8, "total_memory_mb": 63813.0, "hidden_shape": [90, 5120], "hf_layer0_ref": [91, 5120], "fhe_max": 74.923, "hf_max": 75.0, "rel_l2": 0.021581, "max_abs": 2.6157},
+ "two_layer": {"plan": "qwen_dec2u2_nocache", "patch": "planner is_cache_side_input disabled via PLAN_NO_CACHE_SIDE=1 (extra anon inputs are hidden carries, not KV cache)", "compile": "clean (no keep_going)", "programs": 2, "bts": 1140, "forward_s": 21.56, "total_memory_mb": 65463.7, "fhe_max": 2605.62, "hf_layer1_max": 73.0, "rel_l2": 69.23, "per_pos_median": 84.69},
+ "conclusion": "The 1-layer FHE path is validated quantitatively. The multi-block plan/compile can be made to compile cleanly by treating non-entry anon inputs as degree-1 hidden carries, but block1 outputs are still wrong; multi-block degree/refresh semantics remain unresolved. 2/64 is NOT a valid FHE result.",
+ "next": ["diagnose block1 semantics in plan/compile (hidden explodes; likely entry degree/refresh or KV/cache handling)", "validate 2-layer before scaling", "PCMM streaming for 64 layers", "FHE LM head/merger"],
+ "valid_farthest": {"vision": "32/32 real CKKS", "qwen_decoder": "1/64 planned FHE, hidden rel L2 2.16%", "fake": "64 layers + plaintext LM head -> The"},
+ "not_done": ["validated multi-layer planned FHE", "64-layer planned FHE", "FHE LM head", "FHE merger", "client first token", "two-process isolation"],
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}
