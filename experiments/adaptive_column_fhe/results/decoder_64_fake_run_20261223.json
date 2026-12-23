@@ -1,0 +1,12 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_64_fake_run.v1",
+ "status": "All 64 decoder layers pre-softmax scores captured and 64 Qwen softmax configs fitted; 64-layer fake alignment run started, block 0 completed; LM head comparison pending",
+ "date": "2026-12-23",
+ "softmax_all": {"scores_rows_shape": [64, 3640, 91], "fit_layers": 64, "fit_time_s": 9.9, "config_pkl": "/root/autodl-tmp/medveil-a32/decoder_configs_qwen_softmax_all.pkl"},
+ "reference": {"decoder_rows": [91, 5120], "decoder_final_pre_norm_ref": [91, 5120], "decoder_final_logits_ref": 152064, "hf_first_token": 785},
+ "run": {"script": "experiments/adaptive_column_fhe/scripts/qwen_decoder_64_fake.py", "pid_on_gpu": 13943, "log_on_gpu": "/root/medveil-a32/logs/qwen_decoder_64_fake.log", "block0_s": 60.2, "blocks_expected": 64, "estimated_min": 64},
+ "previous": {"layer0_alignment_rel_l2": 0.021349},
+ "not_done": ["64-layer fake final comparison", "64-layer LM head comparison", "planned FHE decoder", "FHE merger", "client first token", "two-process isolation"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}
