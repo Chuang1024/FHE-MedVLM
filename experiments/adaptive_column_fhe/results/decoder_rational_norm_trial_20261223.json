@@ -1,0 +1,12 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_rational_norm_trial.v1",
+ "status": "Qwen decoder rational RMSNorm configs fitted for all 64 layers; 1-layer fake prototype still produces NaN, now attributable to placeholder softmax / remaining scale issues; not aligned",
+ "date": "2026-12-23",
+ "rational_norm": {"fitter": "perseus.calibrate.approximations.norm.fit_norm", "config": "remez 3/1 + Goldschmidt gs18 + Newton nr8", "layers": 64, "entries": 129, "fit_time_s": 1.0, "config_pkl": "/root/autodl-tmp/medveil-a32/decoder_configs_qwen.pkl"},
+ "prototype": {"config_loaded": true, "wall_s": 60.3, "output": "NaN", "hf_ref_max": 75.0},
+ "diagnosis": "Chebyshev norm fit failed on Qwen dynamic range; rational norm fit succeeded and is wired in. NaN persists, so the next suspect is the still-Llama softmax config (and possibly remaining Q/K/V or bias scale issues); Qwen decoder attention score rows must be captured and fit.",
+ "next": ["capture Qwen decoder layer-0 pre-softmax attention score rows", "fit softmax config with fit_softmax_llama", "rerun 1-layer numeric alignment"],
+ "not_done": ["1-layer numeric alignment", "FHE decoder", "FHE merger", "LM head 152064", "first token"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}

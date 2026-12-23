@@ -26,14 +26,20 @@ M = "/root/autodl-tmp/medveil-a32/models/Lingshu-32B"
 REF = "/root/autodl-tmp/medveil-a32/decoder_ref"
 store = SafetensorsStore(M)
 base = load_configs(ROOT + "/perseus/python/perseus/configs/model/approximation/llama31_8b_n32_cheb1e-5_kc256s/configs.json")
-norm = {k: v for k, v in base.norm.items() if k == "lnf"}
-for b in range(64):
-    for site in ("ln1", "ln2"):
-        norm[f"layers.{b}.{site}"] = base.norm[f"layers.{b % 32}.{site}"]
-cfgs = LlamaConfigs(model=dict(base.model, n_layers=64), norm=norm,
-                    act=[base.act[b % 32] for b in range(64)],
-                    softmax=[base.softmax[b % 32] for b in range(64)],
-                    cutmax=base.cutmax, softcaps=[])
+import pickle
+_cfgp = "/root/autodl-tmp/medveil-a32/decoder_configs_qwen.pkl"
+if os.path.exists(_cfgp):
+    cfgs = pickle.load(open(_cfgp, "rb"))
+    print("loaded Qwen decoder configs (rational norm)", flush=True)
+else:
+    norm = {k: v for k, v in base.norm.items() if k == "lnf"}
+    for b in range(64):
+        for site in ("ln1", "ln2"):
+            norm[f"layers.{b}.{site}"] = base.norm[f"layers.{b % 32}.{site}"]
+    cfgs = LlamaConfigs(model=dict(base.model, n_layers=64), norm=norm,
+                        act=[base.act[b % 32] for b in range(64)],
+                        softmax=[base.softmax[b % 32] for b in range(64)],
+                        cutmax=base.cutmax, softcaps=[])
 
 rows = np.load(REF + "/decoder_rows.npy").astype(np.float64)
 pos = np.load(REF + "/decoder_position_ids.npy").astype(np.int64)
