@@ -1,0 +1,12 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_1layer_planned_fhe.v1",
+ "status": "First real-CKKS Qwen decoder layer ran under Perseus planned prefill (1-layer graph/plan/compile/session/run); 570 bootstraps, 10.8s forward, 63.8GB total memory; 64-layer scale-up and LM head/merger still pending",
+ "date": "2026-12-23",
+ "plan": "/root/medveil-a32/perseus/bootstrap_placements/qwen_dec1_prefill (1 block, 570 bootstraps; PLAN_CMD edited to remove CCMM/PAGED/SM_CHEB_GS switches for the Qwen graph)",
+ "run": {"programs": 1, "registers": 10, "plaintext_keys": 590, "pcmm_linears": 4, "record_s": 65.9, "compile_s": 11.2, "session_s": 9.7, "setup_s": 132.2, "forward_s": 10.8, "bts": 570, "total_memory_mb": 63813.0, "device_free_gb": 32.1},
+ "notes": ["Qwen 1-layer capture (Perseus fake, T=91 rows, 1 block) and make_plan prefill succeeded; planned compile + planned FHE forward succeeded on RTX PRO 6000.", "Plan runtime had to be aligned to the captured graph: removed PF_ATTN=ccmm/PF_PAGED=1/SM_CHEB_GS=1 and related switches; PF_PAGED forced off in QP.", "Hidden comparison for the FHE layer was not saved in this run; the fake 1-layer alignment is rel L2 2.13%."],
+ "next": ["capture/plan 64-layer Qwen graph (needs PCMM streaming, not materializing all 64 linears)", "FHE LM head 152064", "FHE merger + handoff", "client/evaluator"],
+ "not_done": ["64-layer planned FHE decoder", "FHE LM head", "FHE merger", "client first token", "two-process isolation"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS (true L2 2.10%, 221.9s, 78.8GB); first real FHE Qwen decoder layer now also ran (1/64)",
+ "first_token": "fake 64-layer + plaintext LM head -> The; FHE first token not yet"
+}
