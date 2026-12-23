@@ -27,10 +27,12 @@ REF = "/root/autodl-tmp/medveil-a32/decoder_ref"
 store = SafetensorsStore(M)
 base = load_configs(ROOT + "/perseus/python/perseus/configs/model/approximation/llama31_8b_n32_cheb1e-5_kc256s/configs.json")
 import pickle
-_cfgp = "/root/autodl-tmp/medveil-a32/decoder_configs_qwen.pkl"
+_cfgp = "/root/autodl-tmp/medveil-a32/decoder_configs_qwen_softmax.pkl"
+if not os.path.exists(_cfgp):
+    _cfgp = "/root/autodl-tmp/medveil-a32/decoder_configs_qwen.pkl"
 if os.path.exists(_cfgp):
     cfgs = pickle.load(open(_cfgp, "rb"))
-    print("loaded Qwen decoder configs (rational norm)", flush=True)
+    print("loaded Qwen decoder configs", _cfgp, flush=True)
 else:
     norm = {k: v for k, v in base.norm.items() if k == "lnf"}
     for b in range(64):
@@ -57,22 +59,29 @@ def qwen_block(rt, Xs, P, cfgs, ch, rope, B, layer=0):
     ln1, ln2, sm, act = cfgs
     skip = Xs
     Y = BL.norm_blocked(rt, Xs, ln1, ch, B, rms=True, max_period=512)
+    print("DBG norm1", float(np.abs(Y[0][0].vec).max()), flush=True)
     Q, Kc, V = [], [], []
     for g, y in enumerate(Y):
         o = pcmm_run(rt, y, P["qkv"])
+        print("DBG qkv", g, float(np.abs(o[0].vec).max()), flush=True)
         o = _bias_blocks(rt, o, P["qkv"], ch, g, B)
+        print("DBG qkv_bias", g, float(np.abs(o[0].vec).max()), flush=True)
         Kc.append(o[:K]); V.append(o[K:2 * K]); Q.append(o[2 * K:])
     O = BL.attention_blocked(rt, Q, Kc, V, sm, ch, B, rope=rope, prefixes=None, kv=None, layer=layer)
+    print("DBG attn", float(np.abs(O[0][0].vec).max()), flush=True)
     A = [pcmm_run(rt, o, P["out"]) for o in O]
+    print("DBG out", float(np.abs(A[0][0].vec).max()), flush=True)
     Xs = [[ops.add(a, s) for a, s in zip(ra, rs)] for ra, rs in zip(A, skip)]
     skip = Xs
     Y = BL.norm_blocked(rt, Xs, ln2, ch, B, rms=True, max_period=512)
+    print("DBG norm2", float(np.abs(Y[0][0].vec).max()), flush=True)
     out = []
     for y in Y:
         GU = pcmm_run(rt, y, P["gate_up"])
         nb = len(GU) // 2
         H = [glu_pair(rt, g, u, act, dense=True, act="silu") for g, u in zip(GU[:nb], GU[nb:])]
         out.append(pcmm_run(rt, H, P["down"]))
+    print("DBG down", float(np.abs(out[0][0].vec).max()), flush=True)
     return [[ops.add(a, s) for a, s in zip(ra, rs)] for ra, rs in zip(out, skip)]
 
 class QP(LlamaPrefill):

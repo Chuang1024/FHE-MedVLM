@@ -1,0 +1,13 @@
+﻿{
+ "schema": "adaptive_column_fhe.decoder_layer0_alignment.v1",
+ "status": "First Qwen decoder layer-0 numeric alignment through Perseus fake runtime (real weights, rational RMSNorm, Qwen layer-0 softmax, QKV bias, GQA5, mRoPE); rel L2 2.13%; this is 1 layer in fake, not FHE and not first token",
+ "date": "2026-12-23",
+ "config": {"norm": "rational Remez 3/1 + Goldschmidt gs18/nr8 for all 64 layers (ms floor 0.1)", "softmax_layer0": "fit from captured pre-softmax scores; clip [-28.78, 69.72], d1=8, d2=8", "act": "fit_silu per layer", "other_layers_softmax": "Llama placeholder (only layer 0 calibrated)"},
+ "run": {"wall_s": 59.7, "rows": [91, 5120], "hf_ref_max": 75.0, "perseus_max": 74.91, "max_abs": 2.6229, "rel_l2": 0.021349},
+ "history": {"cheb_norm_fit": "failed on [8.42e-06,1.61] at 1e-5", "placeholder_configs": "NaN", "rational_norm_plus_qwen_softmax": "finite; rel L2 2.13%"},
+ "artifacts_local": ["work/route_a/handoff_decoder_calib_20261223/decoder_scores_layer0.npy", "work/route_a/handoff_decoder_calib_20261223/decoder_configs_qwen_softmax.pkl"],
+ "next": ["capture pre-softmax scores for all 64 layers and fit Qwen softmax configs", "run 64-layer fake/planned decoder", "LM head 152064", "FHE merger + handoff", "first token"],
+ "not_done": ["64-layer numeric alignment", "FHE decoder", "FHE merger", "LM head 152064", "client first token", "two-process isolation"],
+ "farthest_chain": "Lingshu vision 32/32 blocks real CKKS; true L2 2.10%, run 221.9 s, 78.8 GB",
+ "first_token": "proxy only: FHE32 vision + plaintext merger + exact HF decoder -> 'The'"
+}
